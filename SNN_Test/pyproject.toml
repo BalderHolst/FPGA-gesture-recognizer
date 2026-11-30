@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snn-imu"
+version = "0.1.0"
+description = "Streaming SNN for IMU hand-gesture recognition (data pipeline + snnTorch training)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "torch",
+    "snntorch",
+]
+
+[project.scripts]
+snn-imu-train = "snn_imu_train:main"
+
+[tool.setuptools]
+py-modules = ["imu_pipeline", "snn_imu_train"]
