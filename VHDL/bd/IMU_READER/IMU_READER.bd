@@ -1,0 +1,477 @@
+{
+  "design": {
+    "design_info": {
+      "boundary_crc": "0xDB6B88781C8EFD45",
+      "device": "xc7z020clg400-1",
+      "gen_directory": "../../../../block_RAM.gen/sources_1/bd/IMU_READER",
+      "name": "IMU_READER",
+      "pfm_name": "xilinx:pynq-z2:imu_test:0.0",
+      "rev_ctrl_bd_flag": "RevCtrlBdOff",
+      "synth_flow_mode": "Hierarchical",
+      "tool_version": "2026.1",
+      "validated": "true"
+    },
+    "design_tree": {
+      "CTRL_0": "",
+      "Addr_ctrl_0": "",
+      "addr_counter_0": "",
+      "addr_padder_0": "",
+      "clk_divider_0": "",
+      "data_padder_0": "",
+      "div16_clk_divider_0": "",
+      "sample_clk_divider_0": ""
+    },
+    "ports": {
+      "clk": {
+        "type": "clk",
+        "direction": "I",
+        "parameters": {
+          "ASSOCIATED_RESET": {
+            "value": "rst",
+            "value_src": "default"
+          },
+          "CLK_DOMAIN": {
+            "value": "IMU_READER_clk_0",
+            "value_src": "default"
+          },
+          "FREQ_HZ": {
+            "value": "100000000",
+            "value_src": "default"
+          },
+          "FREQ_TOLERANCE_HZ": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "PHASE": {
+            "value": "0.0",
+            "value_src": "default"
+          }
+        },
+        "pfm_attributes": {
+          "CLOCK": "clk {id \"0\" is_default \"true\" proc_sys_reset \"\" status \"fixed\" freq_hz \"100000000\"}"
+        }
+      },
+      "rst": {
+        "type": "rst",
+        "direction": "I",
+        "parameters": {
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "POLARITY": {
+            "value": "ACTIVE_LOW",
+            "value_src": "default"
+          }
+        }
+      },
+      "en": {
+        "direction": "I"
+      },
+      "MISO": {
+        "direction": "I"
+      },
+      "MOSI": {
+        "direction": "O"
+      },
+      "SCLK": {
+        "direction": "O"
+      },
+      "CS": {
+        "direction": "O"
+      },
+      "data_ready": {
+        "direction": "O"
+      },
+      "addr": {
+        "direction": "O",
+        "left": "31",
+        "right": "0"
+      },
+      "data": {
+        "direction": "O",
+        "left": "31",
+        "right": "0"
+      }
+    },
+    "components": {
+      "CTRL_0": {
+        "vlnv": "xilinx.com:module_ref:CTRL:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_CTRL_0_1",
+        "xci_path": "ip\\IMU_READER_CTRL_0_1\\IMU_READER_CTRL_0_1.xci",
+        "inst_hier_path": "CTRL_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "CTRL",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "en": {
+            "direction": "I"
+          },
+          "addr1": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "data1": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          },
+          "data_ready": {
+            "direction": "O"
+          },
+          "cs": {
+            "direction": "O"
+          },
+          "SCLK": {
+            "direction": "O"
+          },
+          "MOSI": {
+            "direction": "O"
+          },
+          "MISO": {
+            "direction": "I"
+          },
+          "sample": {
+            "direction": "I"
+          }
+        }
+      },
+      "Addr_ctrl_0": {
+        "vlnv": "xilinx.com:module_ref:Addr_ctrl:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_Addr_ctrl_0_1",
+        "xci_path": "ip\\IMU_READER_Addr_ctrl_0_1\\IMU_READER_Addr_ctrl_0_1.xci",
+        "inst_hier_path": "Addr_ctrl_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "Addr_ctrl",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "CLK_DOMAIN": {
+                "value": "IMU_READER_clk_0",
+                "value_src": "default_prop"
+              }
+            }
+          },
+          "addr": {
+            "direction": "I",
+            "left": "3",
+            "right": "0"
+          },
+          "dout": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      },
+      "addr_counter_0": {
+        "vlnv": "xilinx.com:module_ref:addr_counter:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_addr_counter_0_1",
+        "xci_path": "ip\\IMU_READER_addr_counter_0_1\\IMU_READER_addr_counter_0_1.xci",
+        "inst_hier_path": "addr_counter_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "addr_counter",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I"
+          },
+          "count": {
+            "direction": "O",
+            "left": "3",
+            "right": "0"
+          }
+        }
+      },
+      "addr_padder_0": {
+        "vlnv": "xilinx.com:module_ref:addr_padder:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_addr_padder_0_1",
+        "xci_path": "ip\\IMU_READER_addr_padder_0_1\\IMU_READER_addr_padder_0_1.xci",
+        "inst_hier_path": "addr_padder_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "addr_padder",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "addr": {
+            "direction": "I",
+            "left": "3",
+            "right": "0"
+          },
+          "full_addr": {
+            "direction": "O",
+            "left": "31",
+            "right": "0"
+          }
+        }
+      },
+      "clk_divider_0": {
+        "vlnv": "xilinx.com:module_ref:clk_divider:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_clk_divider_0_0",
+        "xci_path": "ip\\IMU_READER_clk_divider_0_0\\IMU_READER_clk_divider_0_0.xci",
+        "inst_hier_path": "clk_divider_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "clk_divider",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              },
+              "CLK_DOMAIN": {
+                "value": "IMU_READER_clk_0",
+                "value_src": "default_prop"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "clk_div": {
+            "direction": "O"
+          }
+        }
+      },
+      "data_padder_0": {
+        "vlnv": "xilinx.com:module_ref:data_padder:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_data_padder_0_0",
+        "xci_path": "ip\\IMU_READER_data_padder_0_0\\IMU_READER_data_padder_0_0.xci",
+        "inst_hier_path": "data_padder_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "data_padder",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "data": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "padded": {
+            "direction": "O",
+            "left": "31",
+            "right": "0"
+          }
+        }
+      },
+      "div16_clk_divider_0": {
+        "vlnv": "xilinx.com:module_ref:div16_clk_divider:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_div16_clk_divider_0_0",
+        "xci_path": "ip\\IMU_READER_div16_clk_divider_0_0\\IMU_READER_div16_clk_divider_0_0.xci",
+        "inst_hier_path": "div16_clk_divider_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "div16_clk_divider",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "clk_div": {
+            "direction": "O"
+          }
+        }
+      },
+      "sample_clk_divider_0": {
+        "vlnv": "xilinx.com:module_ref:sample_clk_divider:1.0",
+        "ip_revision": "1",
+        "xci_name": "IMU_READER_sample_clk_divider_0_0",
+        "xci_path": "ip\\IMU_READER_sample_clk_divider_0_0\\IMU_READER_sample_clk_divider_0_0.xci",
+        "inst_hier_path": "sample_clk_divider_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "sample_clk_divider",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              },
+              "CLK_DOMAIN": {
+                "value": "IMU_READER_clk_0",
+                "value_src": "default_prop"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "clk_div": {
+            "direction": "O"
+          }
+        }
+      }
+    },
+    "nets": {
+      "Addr_ctrl_0_dout": {
+        "ports": [
+          "Addr_ctrl_0/dout",
+          "CTRL_0/addr1"
+        ]
+      },
+      "CTRL_0_MOSI": {
+        "ports": [
+          "CTRL_0/MOSI",
+          "MOSI"
+        ]
+      },
+      "CTRL_0_SCLK": {
+        "ports": [
+          "CTRL_0/SCLK",
+          "SCLK"
+        ]
+      },
+      "CTRL_0_cs": {
+        "ports": [
+          "CTRL_0/cs",
+          "CS"
+        ]
+      },
+      "CTRL_0_data1": {
+        "ports": [
+          "CTRL_0/data1",
+          "data_padder_0/data"
+        ]
+      },
+      "CTRL_0_data_ready": {
+        "ports": [
+          "CTRL_0/data_ready",
+          "data_ready",
+          "addr_counter_0/clk"
+        ]
+      },
+      "MISO_0_1": {
+        "ports": [
+          "MISO",
+          "CTRL_0/MISO"
+        ]
+      },
+      "addr_counter_0_count1": {
+        "ports": [
+          "addr_counter_0/count",
+          "addr_padder_0/addr",
+          "Addr_ctrl_0/addr"
+        ]
+      },
+      "addr_padder_0_full_addr": {
+        "ports": [
+          "addr_padder_0/full_addr",
+          "addr"
+        ]
+      },
+      "clk_1": {
+        "ports": [
+          "clk",
+          "clk_divider_0/clk",
+          "Addr_ctrl_0/clk",
+          "sample_clk_divider_0/clk"
+        ]
+      },
+      "clk_divider_0_clk_div": {
+        "ports": [
+          "clk_divider_0/clk_div",
+          "CTRL_0/clk"
+        ]
+      },
+      "data_padder_0_padded": {
+        "ports": [
+          "data_padder_0/padded",
+          "data"
+        ]
+      },
+      "en_0_1": {
+        "ports": [
+          "en",
+          "CTRL_0/en"
+        ]
+      },
+      "rst_0_1": {
+        "ports": [
+          "rst",
+          "clk_divider_0/rst",
+          "div16_clk_divider_0/rst",
+          "sample_clk_divider_0/rst",
+          "CTRL_0/rst"
+        ]
+      },
+      "sample_clk_divider_0_clk_div": {
+        "ports": [
+          "sample_clk_divider_0/clk_div",
+          "div16_clk_divider_0/clk",
+          "CTRL_0/sample"
+        ]
+      }
+    }
+  }
+}
