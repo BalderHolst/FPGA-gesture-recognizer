@@ -1,0 +1,206 @@
+{
+  "conditions": [
+    {
+      "filter": "raw",
+      "threshold": 0.3,
+      "best_epoch": 22,
+      "val_acc": 0.8222222328186035,
+      "test_acc": 0.7555555701255798,
+      "input_spikes": 367.1777648925781,
+      "hidden_spikes": 1045.6666259765625,
+      "input_activity_pct": 15.299074172973633,
+      "hidden_activity_pct": 8.169270515441895,
+      "synops": 28727.7109375,
+      "filter_delay_ms": 0.0,
+      "precision": {
+        "circle": 1.0,
+        "square": 1.0,
+        "triangle": 0.833,
+        "stroke": 0.2,
+        "idle": 0.8
+      },
+      "recall": {
+        "circle": 0.909,
+        "square": 0.9,
+        "triangle": 0.833,
+        "stroke": 0.5,
+        "idle": 0.571
+      }
+    },
+    {
+      "filter": "fir",
+      "threshold": 0.3,
+      "best_epoch": 26,
+      "val_acc": 0.9555555582046509,
+      "test_acc": 0.9777777791023254,
+      "input_spikes": 187.5111083984375,
+      "hidden_spikes": 1025.111083984375,
+      "input_activity_pct": 7.812963008880615,
+      "hidden_activity_pct": 8.00868034362793,
+      "synops": 17126.267578125,
+      "filter_delay_ms": 150.0,
+      "precision": {
+        "circle": 1.0,
+        "square": 1.0,
+        "triangle": 0.857,
+        "stroke": 1.0,
+        "idle": 1.0
+      },
+      "recall": {
+        "circle": 1.0,
+        "square": 0.9,
+        "triangle": 1.0,
+        "stroke": 1.0,
+        "idle": 1.0
+      }
+    },
+    {
+      "filter": "iir",
+      "threshold": 0.3,
+      "best_epoch": 24,
+      "val_acc": 0.9777777791023254,
+      "test_acc": 0.9777777791023254,
+      "input_spikes": 208.1777801513672,
+      "hidden_spikes": 1021.022216796875,
+      "input_activity_pct": 8.674074172973633,
+      "hidden_activity_pct": 7.976736068725586,
+      "synops": 18428.48828125,
+      "filter_delay_ms": 27.973897645968318,
+      "precision": {
+        "circle": 1.0,
+        "square": 1.0,
+        "triangle": 0.857,
+        "stroke": 1.0,
+        "idle": 1.0
+      },
+      "recall": {
+        "circle": 1.0,
+        "square": 0.9,
+        "triangle": 1.0,
+        "stroke": 1.0,
+        "idle": 1.0
+      }
+    }
+  ],
+  "threshold_sweep": [
+    {
+      "filter": "fir",
+      "threshold": 0.15,
+      "best_epoch": 15,
+      "val_acc": 0.9777777791023254,
+      "test_acc": 0.9333333373069763,
+      "input_spikes": 337.6444396972656,
+      "hidden_spikes": 1032.3333740234375,
+      "input_activity_pct": 14.06851863861084,
+      "hidden_activity_pct": 8.065104484558105,
+      "synops": 26770.91015625,
+      "filter_delay_ms": 150.0,
+      "precision": {
+        "circle": 1.0,
+        "square": 0.909,
+        "triangle": 1.0,
+        "stroke": 0.667,
+        "idle": 1.0
+      },
+      "recall": {
+        "circle": 1.0,
+        "square": 1.0,
+        "triangle": 0.833,
+        "stroke": 1.0,
+        "idle": 0.857
+      }
+    },
+    {
+      "filter": "fir",
+      "threshold": 0.3,
+      "best_epoch": 18,
+      "val_acc": 0.9333333373069763,
+      "test_acc": 0.9777777791023254,
+      "input_spikes": 187.5111083984375,
+      "hidden_spikes": 955.1777954101562,
+      "input_activity_pct": 7.812963008880615,
+      "hidden_activity_pct": 7.462326526641846,
+      "synops": 16776.599609375,
+      "filter_delay_ms": 150.0,
+      "precision": {
+        "circle": 1.0,
+        "square": 1.0,
+        "triangle": 0.857,
+        "stroke": 1.0,
+        "idle": 1.0
+      },
+      "recall": {
+        "circle": 1.0,
+        "square": 0.9,
+        "triangle": 1.0,
+        "stroke": 1.0,
+        "idle": 1.0
+      }
+    },
+    {
+      "filter": "fir",
+      "threshold": 0.5,
+      "best_epoch": 18,
+      "val_acc": 0.8666666746139526,
+      "test_acc": 0.8444444537162781,
+      "input_spikes": 110.57777404785156,
+      "hidden_spikes": 863.6666870117188,
+      "input_activity_pct": 4.607407093048096,
+      "hidden_activity_pct": 6.747396469116211,
+      "synops": 11395.3115234375,
+      "filter_delay_ms": 150.0,
+      "precision": {
+        "circle": 1.0,
+        "square": 1.0,
+        "triangle": 0.667,
+        "stroke": 0.5,
+        "idle": 1.0
+      },
+      "recall": {
+        "circle": 1.0,
+        "square": 0.7,
+        "triangle": 1.0,
+        "stroke": 1.0,
+        "idle": 0.714
+      }
+    },
+    {
+      "filter": "fir",
+      "threshold": 0.8,
+      "best_epoch": 12,
+      "val_acc": 0.7555555701255798,
+      "test_acc": 0.6222222447395325,
+      "input_spikes": 65.97777557373047,
+      "hidden_spikes": 758.7333374023438,
+      "input_activity_pct": 2.7490739822387695,
+      "hidden_activity_pct": 5.9276041984558105,
+      "synops": 8016.24462890625,
+      "filter_delay_ms": 150.0,
+      "precision": {
+        "circle": 0.917,
+        "square": 1.0,
+        "triangle": 0.833,
+        "stroke": 0.211,
+        "idle": 0.0
+      },
+      "recall": {
+        "circle": 1.0,
+        "square": 0.8,
+        "triangle": 0.833,
+        "stroke": 1.0,
+        "idle": 0.0
+      }
+    }
+  ],
+  "config": {
+    "HIDDEN": 64,
+    "BETA_HIDDEN": 0.95,
+    "BETA_OUT": 0.98,
+    "EPOCHS": 40,
+    "LR": 0.002,
+    "BATCH": 32,
+    "FS": 100.0,
+    "WINDOW": 200,
+    "DELTA_THRESHOLD": 0.3
+  }
+}
