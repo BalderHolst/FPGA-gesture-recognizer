@@ -12,8 +12,6 @@
 #define MAX_BRIGHTNESS 255.0f
 
 #define INT_DT 0.01f
-#define ACCEL_SCALE 100.0f
-#define GYRO_SCALE 100.0f
 
 #define CENTER_X (IMG_W / 2)
 #define CENTER_Y (IMG_H / 2)
@@ -29,6 +27,15 @@ typedef struct {
 static Vec2 acc_vel = {0.0f, 0.0f};
 static Vec2 acc_pos = {0.0f, 0.0f};
 static Vec2 gyro_pos = {0.0f, 0.0f};
+
+static inline void reset_imu_integrators(void) {
+    acc_vel.x = 0.0f;
+    acc_vel.y = 0.0f;
+    acc_pos.x = 0.0f;
+    acc_pos.y = 0.0f;
+    gyro_pos.x = 0.0f;
+    gyro_pos.y = 0.0f;
+}
 
 static inline void update_field_pos(Field *field, float x, float y) {
     // Dim the existing field a little on every update.
@@ -54,15 +61,15 @@ static inline void update_field_from_imu(Field *acc_field, Field *gyro_field,
                                          float gyro_x, float gyro_y,
                                          float dt) {
     // Integrate accelerometer data to get velocity and position.
-    acc_vel.x += acc_x * dt * ACCEL_SCALE;
-    acc_vel.y += acc_y * dt * ACCEL_SCALE;
+    acc_vel.x += acc_x * dt;
+    acc_vel.y += acc_y * dt;
 
     acc_pos.x += acc_vel.x * dt;
     acc_pos.y += acc_vel.y * dt;
 
     // Integrate gyroscope data to get position.
-    gyro_pos.x += gyro_x * dt * GYRO_SCALE;
-    gyro_pos.y += gyro_y * dt * GYRO_SCALE;
+    gyro_pos.x += gyro_x * dt;
+    gyro_pos.y += gyro_y * dt;
 
     // Update the field with the new position.
     update_field_pos(acc_field, acc_pos.x, acc_pos.y);
