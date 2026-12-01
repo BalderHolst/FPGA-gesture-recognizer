@@ -9,11 +9,16 @@ class SerialDataCollector:
         self.window_seconds = window_seconds
         self.timestamps = deque()
         self.values = [deque() for _ in range(num_channels)]
+        self.new_samples = []
 
         self._start_time = time.monotonic()
         self._line_buffer = ""
 
+    def elapsed_seconds(self):
+        return time.monotonic() - self._start_time
+
     def read_available(self):
+        self.new_samples = []
         raw_bytes = self.serial_port.read(self.serial_port.in_waiting or 1)
         if raw_bytes:
             self._line_buffer += raw_bytes.decode("utf-8", errors="ignore")
@@ -34,12 +39,13 @@ class SerialDataCollector:
                 except ValueError:
                     continue
 
-                timestamp = time.monotonic() - self._start_time
+                timestamp = self.elapsed_seconds()
                 self.timestamps.append(timestamp)
                 for channel_index, value in enumerate(parsed_values):
                     self.values[channel_index].append(value)
+                self.new_samples.append((timestamp, tuple(parsed_values)))
 
-        now = time.monotonic() - self._start_time
+        now = self.elapsed_seconds()
         cutoff = now - self.window_seconds
         while self.timestamps and self.timestamps[0] < cutoff:
             self.timestamps.popleft()
