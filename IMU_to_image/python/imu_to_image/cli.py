@@ -1,5 +1,5 @@
 import argparse
-import subprocess
+import csv
 import sys
 from pathlib import Path
 
@@ -15,36 +15,40 @@ def main() -> None:
     input_group.add_argument("--csv", type=Path, help="read IMU samples from a CSV file")
     input_group.add_argument("--stdin", action="store_true", help="read IMU samples from standard input")
     parser.add_argument("--force-compile", action="store_true")
-    parser.add_argument("--acc-out", default="accelerometer.png")
-    parser.add_argument("--gyro-out", default="gyro.png")
+    parser.add_argument("--out", default="accelerometer.png")
     args = parser.parse_args()
 
-    runner = ImuToImage()
+    if args.csv and not args.csv.is_file():
+        parser.error(f"CSV file does not exist or is not a file: {args.csv}")
 
+    input_stream = args.csv.open(newline="", encoding="utf-8") if args.csv else sys.stdin
     try:
-        if args.csv:
-            if not args.csv.is_file():
-                parser.error(f"CSV file does not exist or is not a file: {args.csv}")
-            acc_path, gyro_path = runner.process_csv(
-                args.csv,
-                acc_output=args.acc_out,
-                gyro_output=args.gyro_out,
-                force_compile=args.force_compile,
-            )
-        else:
-            samples = sys.stdin
-            acc_path, gyro_path = runner.process_stdin(
-                samples,
-                acc_output=args.acc_out,
-                gyro_output=args.gyro_out,
-                force_compile=args.force_compile,
-            )
-    except FileNotFoundError as error:
-        parser.exit(2, f"imu-to-image: error: required file not found: {error.filename}\n")
-    except subprocess.CalledProcessError as error:
-        parser.exit(2, f"imu-to-image: error: command failed with exit code {error.returncode}\n")
+        reader = csv.DictReader(input_stream)
+        if reader.fieldnames is None:
+            parser.error("CSV input must include a header")
 
-    print(f"Wrote {acc_path} and {gyro_path}")
+        columns = {name.strip().upper(): name for name in reader.fieldnames}
+        required_columns = ("ACC_X", "ACC_Z", "GYRO_Y")
+        missing_columns = set(required_columns) - columns.keys()
+        if missing_columns:
+            parser.error(f"CSV input is missing columns: {sorted(missing_columns)}")
+
+        runner = ImuToImage()
+        runner.compile_program(force=args.force_compile)
+        with runner as imu:
+            imu.add_samples(
+                (
+                    float(row[columns["ACC_X"]]),
+                    float(row[columns["ACC_Z"]]),
+                    float(row[columns["GYRO_Y"]]),
+                )
+                for row in reader
+            )
+            image_path = imu.generate_png(args.out)
+        print(f"Wrote {image_path}")
+    finally:
+        if args.csv:
+            input_stream.close()
 
 
 if __name__ == "__main__":
