@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -47,6 +48,11 @@ def main():
         default=20,
         help="Plot refresh rate in frames per second (default: 20)",
     )
+    parser.add_argument(
+        "--field-window",
+        action="store_true",
+        help="Show live accelerometer and gyroscope fields in a Raylib window",
+    )
     args = parser.parse_args()
 
     ser = serial.Serial(
@@ -56,6 +62,13 @@ def main():
     )
 
     data_collector = SerialDataCollector(ser, NUM_CHANNELS, WINDOW_SECONDS)
+    field_renderer = None
+    if args.field_window:
+        project_dir = Path(__file__).resolve().parents[1] / "IMU_to_image"
+        sys.path.insert(0, str(project_dir / "python"))
+        from imu_to_image import ImuToImage
+
+        field_renderer = ImuToImage(project_dir=project_dir)
 
     # Set up figure and plot lines
     fig, ax = plt.subplots(figsize=(10, 6))
@@ -252,6 +265,7 @@ def main():
     fig.canvas.mpl_connect("key_press_event", handle_key_press)
 
     def update(_frame):
+        nonlocal field_renderer
         now = data_collector.read_available()
 
         if recording_start_time is not None:
@@ -268,6 +282,19 @@ def main():
             if data_collector.new_samples:
                 active_recording["file"].flush()
 
+        if field_renderer is not None:
+            try:
+                field_renderer.add_samples(
+                    (
+                        (values[0], values[1], values[3], values[4])
+                        for _, values in data_collector.new_samples
+                    )
+                )
+            except RuntimeError as error:
+                print(f"Live field view stopped: {error}", file=sys.stderr)
+                field_renderer.close()
+                field_renderer = None
+
         # Update line artists
         if data_collector.timestamps:
             x = [timestamp - now for timestamp in data_collector.timestamps]
@@ -281,8 +308,12 @@ def main():
             if active_recording is not None:
                 end_recording()
         finally:
-            if ser.is_open:
-                ser.close()
+            try:
+                if field_renderer is not None:
+                    field_renderer.close()
+            finally:
+                if ser.is_open:
+                    ser.close()
 
     fig.canvas.mpl_connect("close_event", close_resources)
 
@@ -295,6 +326,8 @@ def main():
     )
 
     try:
+        if field_renderer is not None:
+            field_renderer.open(live_window=True)
         plt.show()
     finally:
         close_resources(None)

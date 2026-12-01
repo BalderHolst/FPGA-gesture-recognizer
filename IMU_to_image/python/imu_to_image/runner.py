@@ -5,6 +5,8 @@ from pathlib import Path
 class ImuToImage:
     """Persistent Python API for the C IMU-to-image executable."""
 
+    SAMPLE_BATCH_SIZE = 64
+
     def __init__(
         self,
         project_dir: Path | None = None,
@@ -20,33 +22,59 @@ class ImuToImage:
         self.build_dir.mkdir(parents=True, exist_ok=True)
         self.image_dir.mkdir(parents=True, exist_ok=True)
 
-    def compile_program(self, force: bool = False) -> None:
+    def compile_program(self, force: bool = False, raylib: bool = False) -> Path:
         source = self.c_dir / "main.c"
         header = self.c_dir / "imu_to_image.h"
+        image_writer = self.c_dir / "thirdparty" / "stb_image_write.h"
+        if raylib:
+            live_build_dir = self.build_dir / "raylib"
+            subprocess.run(
+                [
+                    "cmake",
+                    "-S", str(self.c_dir),
+                    "-B", str(live_build_dir),
+                    "-DCMAKE_BUILD_TYPE=Release",
+                ],
+                check=True,
+            )
+            build_command = [
+                "cmake", "--build", str(live_build_dir),
+                "--target", "imu_demo_live",
+            ]
+            if force:
+                build_command.append("--clean-first")
+            subprocess.run(build_command, check=True)
+            return live_build_dir / "imu_demo_live"
 
-        rebuild = force or not self.executable.exists()
-        if self.executable.exists():
-            executable_time = self.executable.stat().st_mtime
+        executable = self.executable
+
+        rebuild = force or not executable.exists()
+        if executable.exists():
+            executable_time = executable.stat().st_mtime
             rebuild = rebuild or source.stat().st_mtime > executable_time
             rebuild = rebuild or header.stat().st_mtime > executable_time
+            rebuild = rebuild or image_writer.stat().st_mtime > executable_time
 
         if rebuild:
             subprocess.run(
                 [
                     "gcc", "-std=c11", "-Wall", "-Wextra", "-Wpedantic",
-                    str(source), "-lm", "-o", str(self.executable),
+                    str(source), "-lm", "-o", str(executable),
                 ],
                 cwd=self.c_dir,
                 check=True,
             )
+        return executable
 
-    def open(self, force_compile: bool = False) -> "ImuToImage":
+    def open(
+        self, force_compile: bool = False, live_window: bool = False
+    ) -> "ImuToImage":
         if self.process is not None:
             raise RuntimeError("The IMU connection is already open")
 
-        self.compile_program(force=force_compile)
+        executable = self.compile_program(force=force_compile, raylib=live_window)
         self.process = subprocess.Popen(
-            [str(self.executable), "--server"],
+            [str(executable), "--live-server" if live_window else "--server"],
             cwd=self.project_dir,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -60,8 +88,11 @@ class ImuToImage:
         if self.process is None or self.process.stdin is None or self.process.stdout is None:
             raise RuntimeError("Open the IMU connection before sending commands")
 
-        self.process.stdin.write(command + "\n")
-        self.process.stdin.flush()
+        try:
+            self.process.stdin.write(command + "\n")
+            self.process.stdin.flush()
+        except BrokenPipeError as error:
+            raise RuntimeError("The C process stopped unexpectedly") from error
 
         response = self.process.stdout.readline().strip()
         if not response:
@@ -84,10 +115,48 @@ class ImuToImage:
             raise RuntimeError(response)
 
     def add_samples(self, samples) -> None:
+        commands = []
         for sample in samples:
             if len(sample) != 4:
+                if commands:
+                    self._send_sample_batch(commands)
                 raise ValueError("Each sample must contain acc_x, acc_y, gyro_x, and gyro_y")
-            self.add_sample(*sample)
+            try:
+                commands.append(
+                    f"SAMPLE {sample[0]:.9g} {sample[1]:.9g} "
+                    f"{sample[2]:.9g} {sample[3]:.9g}"
+                )
+            except (TypeError, ValueError, OverflowError):
+                if commands:
+                    self._send_sample_batch(commands)
+                raise
+            if len(commands) == self.SAMPLE_BATCH_SIZE:
+                self._send_sample_batch(commands)
+                commands.clear()
+
+        if commands:
+            self._send_sample_batch(commands)
+
+    def _send_sample_batch(self, commands: list[str]) -> None:
+        if self.process is None or self.process.stdin is None or self.process.stdout is None:
+            raise RuntimeError("Open the IMU connection before sending commands")
+
+        try:
+            self.process.stdin.write("".join(command + "\n" for command in commands))
+            self.process.stdin.flush()
+        except BrokenPipeError as error:
+            raise RuntimeError("The C process stopped unexpectedly") from error
+
+        failure: RuntimeError | None = None
+        for _ in commands:
+            response = self.process.stdout.readline().strip()
+            if not response:
+                raise RuntimeError("The C process stopped unexpectedly")
+            if response != "SAMPLE OK" and failure is None:
+                failure = RuntimeError(response)
+
+        if failure is not None:
+            raise failure
 
     def generate_png(
         self,
@@ -112,14 +181,18 @@ class ImuToImage:
             return
 
         try:
-            if self.process.stdin is not None:
-                self.process.stdin.write("EXIT\n")
-                self.process.stdin.flush()
-            if self.process.stdout is not None:
+            if self.process.stdin is not None and self.process.poll() is None:
+                try:
+                    self.process.stdin.write("EXIT\n")
+                    self.process.stdin.flush()
+                except BrokenPipeError:
+                    pass
+            if self.process.stdout is not None and self.process.poll() is None:
                 self.process.stdout.readline()
         finally:
             self.process.stdin.close() if self.process.stdin is not None else None
-            self.process.terminate()
+            if self.process.poll() is None:
+                self.process.terminate()
             self.process.wait(timeout=2)
             self.process = None
 
