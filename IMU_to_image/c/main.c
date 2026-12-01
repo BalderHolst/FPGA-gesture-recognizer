@@ -8,7 +8,10 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
-#define LINE_SIZE 256
+#define LINE_SIZE 1024
+
+static Field acc_field;
+static Field gyro_field;
 
 static void usage(const char *program) {
     fprintf(stderr,
@@ -42,6 +45,8 @@ static int process_stream(FILE *input, Field *acc_field, Field *gyro_field) {
     char line[LINE_SIZE];
 
     reset_imu_integrators();
+    clear_field(acc_field);
+    clear_field(gyro_field);
 
     while (fgets(line, sizeof(line), input) != NULL) {
         float acc_x, acc_y, gyro_x, gyro_y;
@@ -67,13 +72,13 @@ static int process_stream(FILE *input, Field *acc_field, Field *gyro_field) {
         float dt = INT_DT;
 
         update_field_from_imu(acc_field, gyro_field,
-                             acc_x, acc_y, gyro_x, gyro_y, dt);
+                              acc_x, acc_y, gyro_x, gyro_y, dt);
     }
 
     return 0;
 }
 
-static int write_png(const char *path, Field *field) {
+static int write_png(const char *path, const Field *field) {
     unsigned char image[IMG_W * IMG_H];
 
     ensure_output_directory(path);
@@ -88,10 +93,10 @@ static int write_png(const char *path, Field *field) {
 }
 
 static int run_server(void) {
-    Field acc_field = {0};
-    Field gyro_field = {0};
     char line[LINE_SIZE];
 
+    clear_field(&acc_field);
+    clear_field(&gyro_field);
     reset_imu_integrators();
     setvbuf(stdout, NULL, _IONBF, 0);
 
@@ -109,8 +114,8 @@ static int run_server(void) {
         }
 
         if (strcmp(command, "RESET") == 0) {
-            memset(&acc_field, 0, sizeof(acc_field));
-            memset(&gyro_field, 0, sizeof(gyro_field));
+            clear_field(&acc_field);
+            clear_field(&gyro_field);
             reset_imu_integrators();
             printf("RESET OK\n");
             continue;
@@ -217,26 +222,26 @@ int main(int argc, char **argv) {
         input = stdin;
     }
 
-    Field acc_field = {0};
-    Field gyro_field = {0};
-
-    process_stream(input, &acc_field, &gyro_field);
+    int process_status = process_stream(
+        input, &acc_field, &gyro_field
+    );
 
     if (close_input) {
         fclose(input);
     }
 
+    if (process_status != 0) {
+        return 1;
+    }
+
     ensure_output_directory(acc_output);
     ensure_output_directory(gyro_output);
 
-    if (write_png(acc_output, &acc_field) != 0) {
-        return 1;
+    int status = write_png(acc_output, &acc_field) != 0 ||
+                 write_png(gyro_output, &gyro_field) != 0;
+    if (status == 0) {
+        printf("Wrote %s and %s\n", acc_output, gyro_output);
     }
 
-    if (write_png(gyro_output, &gyro_field) != 0) {
-        return 1;
-    }
-
-    printf("Wrote %s and %s\n", acc_output, gyro_output);
-    return 0;
+    return status;
 }
