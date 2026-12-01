@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imu-recorder"
+version = "0.1.0"
+description = "Serial IMU data recording and plotting tools"
+requires-python = ">=3.9"
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "pyserial",
+]
+
+[project.scripts]
+imu-monitor = "monitor:main"
+imu-accelerometer-plot = "accelerometer_plot:main"
+
+[tool.setuptools]
+py-modules = ["accelerometer_plot", "data_collector", "monitor"]
