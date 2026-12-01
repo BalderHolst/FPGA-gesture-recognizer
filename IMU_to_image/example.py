@@ -5,36 +5,38 @@ import random
 
 from imu_to_image import ImuToImage
 
-SCALE = 60
+SAMPLE_DT = 0.01
+GYRO_COUNTS_PER_DPS = 131.0
 
 def main() -> None:
     rng = random.Random(42)
     radius = 15.0
-    sample_count = 120
+    sample_count = 240
+    circle_rate = 2.0 * math.pi / (sample_count * SAMPLE_DT)
+    frame_rotation_rate = 0.5
+    gyro_y = frame_rotation_rate * 180.0 / math.pi * GYRO_COUNTS_PER_DPS
 
     with ImuToImage() as imu:
         for batch_number, start in enumerate(range(0, sample_count, 30), start=1):
             batch = []
 
             for i in range(start, start + 30):
-                angle = 2.0 * math.pi * i / sample_count
+                angle = (i + 1) * SAMPLE_DT * circle_rate
+                frame_angle = (i + 1) * SAMPLE_DT * frame_rotation_rate
+                world_acc_x = -radius * circle_rate**2 * math.cos(angle)
+                world_acc_z = -radius * circle_rate**2 * math.sin(angle)
+                cos_frame = math.cos(frame_angle)
+                sin_frame = math.sin(frame_angle)
+                acc_x = cos_frame * world_acc_x - sin_frame * world_acc_z
+                acc_z = sin_frame * world_acc_x + cos_frame * world_acc_z
 
-                # The gyroscope is integrated directly into image position.
-                # A noisy tangent is used to avoid an unrealistically perfect circle.
-                gyro_x = -radius * 2.0 * math.pi / sample_count * math.sin(angle) * SCALE
-                gyro_y = radius * 2.0 * math.pi / sample_count * math.cos(angle) * SCALE
-
-                gyro_x += rng.uniform(-1, 1) * 1 * SCALE
-                gyro_y += rng.uniform(-1, 1) * 1* SCALE
-
-                batch.append((0.0, 0.0, gyro_x, gyro_y))
+                acc_x += rng.uniform(-1.0, 1.0)
+                acc_z += rng.uniform(-1.0, 1.0)
+                batch.append((acc_x, acc_z, gyro_y))
 
             imu.add_samples(batch)
-            acc, gyro = imu.generate_png(
-                f"circle_acc_{batch_number}.png",
-                f"circle_gyro_{batch_number}.png",
-            )
-            print(f"Generated circle stage {batch_number}: {acc}, {gyro}")
+            image = imu.generate_png(f"circle_{batch_number}.png")
+            print(f"Generated circle stage {batch_number}: {image}")
 
 
 if __name__ == "__main__":
