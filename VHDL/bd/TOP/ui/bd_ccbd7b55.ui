@@ -1,0 +1,45 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"1.01506",
+   "Default View_TopLeft":"-301,40",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:24.0
+#  -string -flagsOSRD
+preplace port DDR -pg 1 -lvl 5 -x 1350 -y 290 -defaultsOSRD
+preplace port FIXED_IO -pg 1 -lvl 5 -x 1350 -y 320 -defaultsOSRD
+preplace port port-id_MISO -pg 1 -lvl 0 -x -10 -y 600 -defaultsOSRD
+preplace port port-id_MOSI -pg 1 -lvl 5 -x 1350 -y 630 -defaultsOSRD
+preplace port port-id_SCLK -pg 1 -lvl 5 -x 1350 -y 660 -defaultsOSRD
+preplace port port-id_CS -pg 1 -lvl 5 -x 1350 -y 350 -defaultsOSRD
+preplace inst processing_system7_0 -pg 1 -lvl 1 -x 210 -y 350 -defaultsOSRD
+preplace inst smartconnect_0 -pg 1 -lvl 2 -x 580 -y 190 -defaultsOSRD
+preplace inst proc_sys_reset_0 -pg 1 -lvl 1 -x 210 -y 160 -defaultsOSRD
+preplace inst axi_bram_ctrl_0 -pg 1 -lvl 3 -x 920 -y 240 -defaultsOSRD
+preplace inst blk_mem_gen_0 -pg 1 -lvl 4 -x 1210 -y 490 -defaultsOSRD
+preplace inst FALSE_BIT -pg 1 -lvl 1 -x 210 -y 680 -defaultsOSRD
+preplace inst TRUE_BIT -pg 1 -lvl 1 -x 210 -y 780 -defaultsOSRD
+preplace inst IMU_READER_wrapper_0 -pg 1 -lvl 2 -x 580 -y 670 -defaultsOSRD
+preplace inst TRUE_BITS -pg 1 -lvl 3 -x 920 -y 780 -defaultsOSRD
+preplace netloc IMU_READER_wrapper_0_MOSI 1 2 3 740 630 N 630 N
+preplace netloc IMU_READER_wrapper_0_SCLK 1 2 3 N 660 N 660 N
+preplace netloc IMU_READER_wrapper_0_addr 1 2 2 720 500 1060
+preplace netloc IMU_READER_wrapper_0_cs 1 2 3 710 490 1050 350 N
+preplace netloc IMU_READER_wrapper_0_data 1 2 2 730 510 1070
+preplace netloc IMU_READER_wrapper_0_data_ready 1 2 2 750 520 N
+preplace netloc MISO_1 1 0 2 NJ 600 400J
+preplace netloc TRUE_BITS_dout 1 3 1 1050 560n
+preplace netloc ilconstant_0_dout 1 1 3 440 540 N 540 N
+preplace netloc ilconstant_1_dout 1 1 1 450 680n
+preplace netloc proc_sys_reset_0_peripheral_aresetn 1 1 2 440J 270 710
+preplace netloc processing_system7_0_FCLK_CLK0 1 0 4 20 60 430 280 790 480 N
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 0 2 10 50 400
+preplace netloc axi_bram_ctrl_0_BRAM_PORTA 1 3 1 1060 240n
+preplace netloc processing_system7_0_DDR 1 1 4 NJ 300 710J 330 1050 290 N
+preplace netloc processing_system7_0_FIXED_IO 1 1 4 NJ 320 NJ 320 N 320 N
+preplace netloc processing_system7_0_M_AXI_GP0 1 1 1 410 170n
+preplace netloc smartconnect_0_M00_AXI 1 2 1 750 190n
+levelinfo -pg 1 -10 210 580 920 1210 1350
+pagesize -pg 1 -db -bbox -sgen -100 0 1460 840
+"
+}
+0

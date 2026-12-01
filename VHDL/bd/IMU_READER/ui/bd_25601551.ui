@@ -1,0 +1,45 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"2.14737",
+   "Default View_TopLeft":"241,391",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:24.0
+#  -string -flagsOSRD
+preplace port port-id_clk -pg 1 -lvl 0 -x -10 -y 100 -defaultsOSRD
+preplace port port-id_rst -pg 1 -lvl 0 -x -10 -y 70 -defaultsOSRD
+preplace port port-id_en -pg 1 -lvl 0 -x -10 -y 40 -defaultsOSRD
+preplace port port-id_MISO -pg 1 -lvl 0 -x -10 -y 10 -defaultsOSRD
+preplace port port-id_MOSI -pg 1 -lvl 5 -x 1400 -y 190 -defaultsOSRD
+preplace port port-id_SCLK -pg 1 -lvl 5 -x 1400 -y 160 -defaultsOSRD
+preplace port port-id_CS -pg 1 -lvl 5 -x 1400 -y 130 -defaultsOSRD
+preplace port port-id_data_ready -pg 1 -lvl 5 -x 1400 -y 20 -defaultsOSRD
+preplace portBus addr -pg 1 -lvl 5 -x 1400 -y 300 -defaultsOSRD
+preplace portBus data -pg 1 -lvl 5 -x 1400 -y 80 -defaultsOSRD
+preplace inst CTRL_0 -pg 1 -lvl 3 -x 970 -y 140 -defaultsOSRD
+preplace inst Addr_ctrl_0 -pg 1 -lvl 2 -x 660 -y 230 -defaultsOSRD
+preplace inst addr_counter_0 -pg 1 -lvl 1 -x 390 -y 230 -defaultsOSRD
+preplace inst addr_padder_0 -pg 1 -lvl 3 -x 970 -y 300 -defaultsOSRD
+preplace inst clk_divider_0 -pg 1 -lvl 2 -x 660 -y 110 -defaultsOSRD
+preplace inst data_padder_0 -pg 1 -lvl 4 -x 1250 -y 80 -defaultsOSRD
+preplace inst div16_clk_divider_0 -pg 1 -lvl 2 -x 660 -y -40 -defaultsOSRD
+preplace inst sample_clk_divider_0 -pg 1 -lvl 2 -x 660 -y -160 -defaultsOSRD
+preplace netloc Addr_ctrl_0_dout 1 2 1 820 150n
+preplace netloc CTRL_0_MOSI 1 3 2 NJ 180 1380
+preplace netloc CTRL_0_SCLK 1 3 2 NJ 160 N
+preplace netloc CTRL_0_cs 1 3 2 NJ 140 1380
+preplace netloc CTRL_0_data1 1 3 1 1110 80n
+preplace netloc CTRL_0_data_ready 1 0 5 290 360 N 360 N 360 1100J 20 N
+preplace netloc MISO_0_1 1 0 3 NJ 10 530J 30 790J
+preplace netloc addr_counter_0_count1 1 1 2 510J 300 N
+preplace netloc addr_padder_0_full_addr 1 3 2 NJ 300 N
+preplace netloc clk_1 1 0 2 N 100 540
+preplace netloc clk_divider_0_clk_div 1 2 1 770 90n
+preplace netloc data_padder_0_padded 1 4 1 N 80
+preplace netloc en_0_1 1 0 3 NJ 40 NJ 40 780J
+preplace netloc rst_0_1 1 0 3 NJ 70 520J 310 810J
+preplace netloc sample_clk_divider_0_clk_div 1 1 2 550 -230 800
+levelinfo -pg 1 -10 390 660 970 1250 1400
+pagesize -pg 1 -db -bbox -sgen -100 -310 1520 440
+"
+}
+0
