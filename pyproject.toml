@@ -1,0 +1,25 @@
+[project]
+name = "fpga-gesture-recognizer"
+version = "0.1.0"
+description = "Python projects for FPGA gesture recognition"
+requires-python = ">=3.10"
+dependencies = [
+    "imu-recorder",
+    "imu-to-image",
+    "snn-imu",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "IMU_recorder",
+    "IMU_to_image",
+    "SNN_Test",
+]
+
+[tool.uv.sources]
+imu-recorder = { workspace = true }
+imu-to-image = { workspace = true }
+snn-imu = { workspace = true }
