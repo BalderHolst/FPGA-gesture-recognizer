@@ -141,20 +141,23 @@ def make_synthetic_dataset(n_per_class=60, n_users=3, seed=0):
 # 2) SPLIT BY RECORDING (before windowing!)
 # ============================================================
 def split_recordings(recs, test_user=None, val_frac=0.15, test_frac=0.15, seed=1):
-    """Split whole recordings into train/val/test. With test_user set, that user
-    goes entirely to test (claims about NEW users are then allowed)."""
+    """Split whole recordings into train/val/test, STRATIFIED: every class gets the
+    same share in each split. With test_user set, that user goes entirely to test
+    (claims about NEW users are then allowed); the rest is split per class into train/val."""
     rng = np.random.default_rng(seed)
+    labels = sorted({r["label"] for r in recs})
+    train, val, test = [], [], []
     if test_user is not None:
         test = [r for r in recs if r["user"] == test_user]
-        rest = [r for r in recs if r["user"] != test_user]
-        rng.shuffle(rest)
-        nv = int(len(rest) * val_frac)
-        return rest[nv:], rest[:nv], test
-    idx = rng.permutation(len(recs))
-    nt, nv = int(len(recs) * test_frac), int(len(recs) * val_frac)
-    test = [recs[i] for i in idx[:nt]]
-    val = [recs[i] for i in idx[nt:nt + nv]]
-    train = [recs[i] for i in idx[nt + nv:]]
+        recs = [r for r in recs if r["user"] != test_user]
+        test_frac = 0.0
+    for lab in labels:                                  # split each class separately
+        cls = [r for r in recs if r["label"] == lab]
+        idx = rng.permutation(len(cls))
+        nt, nv = int(round(len(cls) * test_frac)), int(round(len(cls) * val_frac))
+        test += [cls[i] for i in idx[:nt]]
+        val += [cls[i] for i in idx[nt:nt + nv]]
+        train += [cls[i] for i in idx[nt + nv:]]
     return train, val, test
 
 
