@@ -73,28 +73,34 @@ class ImuToImage:
     def add_sample(
         self,
         acc_x: float,
-        acc_z: float,
+        acc_y: float,
+        gyro_x: float,
         gyro_y: float,
     ) -> None:
         response = self._command(
-            f"SAMPLE {acc_x:.9g} {acc_z:.9g} {gyro_y:.9g}"
+            f"SAMPLE {acc_x:.9g} {acc_y:.9g} {gyro_x:.9g} {gyro_y:.9g}"
         )
         if response != "SAMPLE OK":
             raise RuntimeError(response)
 
     def add_samples(self, samples) -> None:
         for sample in samples:
-            if len(sample) != 3:
-                raise ValueError("Each sample must contain acc_x, acc_z, and gyro_y")
+            if len(sample) != 4:
+                raise ValueError("Each sample must contain acc_x, acc_y, gyro_x, and gyro_y")
             self.add_sample(*sample)
 
-    def generate_png(self, output: str = "accelerometer.png") -> Path:
-        image_path = self.image_dir / output
-        response = self._command(f"PNG {image_path}")
+    def generate_png(
+        self,
+        acc_output: str = "accelerometer.png",
+        gyro_output: str = "gyro.png",
+    ) -> tuple[Path, Path]:
+        acc_path = self.image_dir / acc_output
+        gyro_path = self.image_dir / gyro_output
+        response = self._command(f"PNG {acc_path} {gyro_path}")
 
         if not response.startswith("PNG OK"):
             raise RuntimeError(response)
-        return image_path
+        return acc_path, gyro_path
 
     def reset(self) -> None:
         response = self._command("RESET")
