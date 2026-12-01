@@ -107,6 +107,14 @@ def main():
         wrap=True,
         fontsize="small",
     )
+    recording_counts = fig.text(
+        0.70,
+        0.02,
+        "",
+        ha="left",
+        va="bottom",
+        fontsize="x-small",
+    )
     active_recording = None
     recording_start_time = None
     recording_end_time = None
@@ -115,14 +123,26 @@ def main():
         recording_status.set_text(message)
         fig.canvas.draw_idle()
 
+    def update_recording_counts():
+        counts = []
+        for class_name in CLASS_NAMES:
+            class_dir = RECORDINGS_DIR / class_name
+            count = sum(
+                path.is_file() for path in class_dir.glob("*.csv")
+            )
+            counts.append(f"{class_name}: {count}")
+        recording_counts.set_text("Recordings:\n" + "\n".join(counts))
+        fig.canvas.draw_idle()
+
+    update_recording_counts()
+
     def start_recording(class_name):
         nonlocal active_recording, recording_start_time, recording_end_time
         if active_recording is not None:
-            update_status(
-                f"Already recording {active_recording['class_name']}. "
-                "End that recording before starting another."
-            )
-            return
+            if active_recording["class_name"] == class_name:
+                end_recording()
+                return
+            end_recording()
 
         output_dir = RECORDINGS_DIR / class_name
         filename = datetime.now().strftime("%Y%m%d_%H%M%S_%f.csv")
@@ -140,6 +160,7 @@ def main():
             output_file.flush()
         except OSError as error:
             output_file.close()
+            update_recording_counts()
             update_status(f"Could not write recording: {error}")
             return
 
@@ -155,6 +176,7 @@ def main():
         start_marker.set_visible(True)
         end_marker.set_visible(False)
         ax.set_facecolor(RECORDING_FACE_COLOR)
+        update_recording_counts()
         update_status(f"Recording {class_name}")
 
     def end_recording(_event=None):
@@ -169,10 +191,37 @@ def main():
         recording_end_time = data_collector.elapsed_seconds()
         end_marker.set_visible(True)
         ax.set_facecolor(normal_face_color)
+        update_recording_counts()
         update_status(
             f"Saved {recording['sample_count']} samples to "
             f"{recording['path'].relative_to(RECORDINGS_DIR.parent)}"
         )
+
+    def discard_recording(_event=None):
+        nonlocal active_recording, recording_start_time, recording_end_time
+        if active_recording is None:
+            update_status("No active recording to discard")
+            return
+
+        recording = active_recording
+        recording["file"].close()
+        active_recording = None
+        ax.set_facecolor(normal_face_color)
+        try:
+            recording["path"].unlink()
+        except OSError as error:
+            recording_end_time = data_collector.elapsed_seconds()
+            end_marker.set_visible(True)
+            update_recording_counts()
+            update_status(f"Could not discard recording: {error}")
+            return
+
+        recording_start_time = None
+        recording_end_time = None
+        start_marker.set_visible(False)
+        end_marker.set_visible(False)
+        update_recording_counts()
+        update_status("Recording discarded")
 
     recording_buttons = []
     for index, class_name in enumerate(CLASS_NAMES):
@@ -187,11 +236,18 @@ def main():
     end_button = Button(end_button_ax, "End recording [0]")
     end_button.on_clicked(end_recording)
 
+    discard_button_ax = fig.add_axes([0.70, 0.23, 0.27, 0.05])
+    discard_button = Button(discard_button_ax, "Discard recording [D]")
+    discard_button.on_clicked(discard_recording)
+
     def handle_key_press(event):
-        if event.key in CLASS_KEYS:
-            start_recording(CLASS_KEYS[event.key])
-        elif event.key == "0":
+        key = event.key.lower() if event.key else ""
+        if key in CLASS_KEYS:
+            start_recording(CLASS_KEYS[key])
+        elif key == "0":
             end_recording()
+        elif key == "d":
+            discard_recording()
 
     fig.canvas.mpl_connect("key_press_event", handle_key_press)
 
