@@ -51,10 +51,10 @@ COLUMNS = ["ACC_X", "ACC_Y", "ACC_Z", "GYRO_X", "GYRO_Y", "GYRO_Z"]
 # Number of TRAINING samples per class (originals + augmented copies).
 # Example: 38 original circles and TRAIN_SAMPLES_PER_CLASS = 400 -> 362 copies are made.
 # Set to None to use a fixed number of copies per recording instead (--copies).
-TRAIN_SAMPLES_PER_CLASS = 400
+TRAIN_SAMPLES_PER_CLASS = 1000
  
-VAL_FRAC = 0.15                             # share of recordings per class for validation
-TEST_FRAC = 0.15                            # share of recordings per class for test
+VAL_FRAC = 0.2                             # share of recordings per class for validation
+TEST_FRAC = 0.2                            # share of recordings per class for test
  
 # Augmentation ranges (each copy draws random values inside these ranges)
 SPEED_RANGE = (0.8, 1.2)                    # 0.8 = drawn 20 % slower, 1.2 = 20 % faster
