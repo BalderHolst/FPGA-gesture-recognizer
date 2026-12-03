@@ -32,7 +32,7 @@ constexpr int POOL2_LENGTH = POOL1_LENGTH / CNN_POOL2_SIZE;
 constexpr int CONV1_PAD_LEFT = (CONV1_KERNEL_SIZE - 1) / 2;
 constexpr int CONV2_PAD_LEFT = (CONV2_KERNEL_SIZE - 1) / 2;
 constexpr int CONV3_PAD_LEFT = (CONV3_KERNEL_SIZE - 1) / 2;
-using cnn_recip_t = ap_ufixed<16, 1, AP_RND, AP_WRAP>;
+using cnn_recip_t = ap_ufixed<24, 1, AP_RND, AP_WRAP>;
 static const cnn_recip_t POOL2_RECIPROCAL =
     cnn_recip_t(1.0 / POOL2_LENGTH);
 
@@ -210,15 +210,24 @@ static void dense_classifier(
     cnn_data_t logits[DENSE_CLASSES]
 ) {
 #pragma HLS INLINE off
+    constexpr int ACCUMULATOR_LANES = 4;
     for (int class_index = 0; class_index < DENSE_CLASSES; ++class_index) {
 #pragma HLS UNROLL off
-        cnn_acc_t sum = cnn_acc_t(cnn_classifier_fused_bias[class_index]);
+        cnn_acc_t partial_sums[ACCUMULATOR_LANES] = {};
+#pragma HLS ARRAY_PARTITION variable=partial_sums complete
 #pragma HLS PIPELINE II=1
         for (int feature = 0; feature < DENSE_INPUTS; ++feature) {
             const cnn_data_t weight =
                 cnn_classifier_fused_kernel[feature][class_index];
-            sum += features[feature] * weight;
+            const int lane = feature % ACCUMULATOR_LANES;
+            partial_sums[lane] += features[feature] * weight;
         }
+        const cnn_acc_t pair0 =
+            cnn_acc_t(partial_sums[0] + partial_sums[1]);
+        const cnn_acc_t pair1 =
+            cnn_acc_t(partial_sums[2] + partial_sums[3]);
+        const cnn_acc_t sum = cnn_acc_t(
+            cnn_classifier_fused_bias[class_index] + pair0 + pair1);
         logits[class_index] = cnn_data_t(sum);
     }
 }
