@@ -119,7 +119,7 @@ bool read_recording(
     return true;
 }
 
-void prepare_input(const std::vector<Sample>& samples, float input[]) {
+void prepare_input(const std::vector<Sample>& samples, cnn_data_t input[]) {
     const std::size_t target_length = CNN_NORM_INPUT_SAMPLES;
     std::size_t start = 0;
 
@@ -162,8 +162,10 @@ void prepare_input(const std::vector<Sample>& samples, float input[]) {
         for (int channel = 0; channel < CNN_NORM_CHANNEL_COUNT; ++channel) {
             const float raw = samples[source_index][channel];
             input[sample_index * CNN_NORM_CHANNEL_COUNT + channel] =
-                (raw - cnn_normalization_mean[channel]) /
-                cnn_normalization_std[channel];
+                cnn_data_t(
+                    (raw - cnn_normalization_mean[channel]) /
+                    cnn_normalization_std[channel]
+                );
         }
     }
 }
@@ -220,8 +222,8 @@ int main(int argc, char** argv) {
                 return 2;
             }
 
-            float input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS];
-            float logits[CNN_CLASS_COUNT];
+            cnn_data_t input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS];
+            cnn_data_t logits[CNN_CLASS_COUNT];
             prepare_input(samples, input);
             const int predicted = cnn_vitis(input, logits);
             if (predicted < 0 || predicted >= CNN_NORM_CLASS_COUNT) {

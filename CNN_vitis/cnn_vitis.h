@@ -1,13 +1,18 @@
 #ifndef CNN_VITIS_H
 #define CNN_VITIS_H
 
+#include <ap_fixed.h>
+
 #include "gesture_cnn_1d_network.h"
 
-// input is row-major, already normalized, in the exported channel order.
-// Returns the argmax class index and writes the unnormalized class logits.
+using cnn_data_t = ap_fixed<12, 6, AP_RND, AP_SAT>;
+using cnn_acc_t = ap_fixed<16, 8, AP_RND, AP_SAT>;
+
+// Input is row-major, normalized, fixed-point data in the exported channel order.
+// Returns the argmax class index and writes fixed-point class logits.
 int cnn_vitis(
-    const float input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS],
-    float logits[CNN_CLASS_COUNT]
+    const cnn_data_t input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS],
+    cnn_data_t logits[CNN_CLASS_COUNT]
 );
 
 #endif
