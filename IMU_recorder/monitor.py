@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 
@@ -97,6 +98,18 @@ def main():
         fontsize="small",
     )
     fig.subplots_adjust(right=0.66)
+
+    sample_rate_text = fig.text(
+        0.70,
+        0.94,
+        "0.0 S/sec",
+        ha="left",
+        va="center",
+        fontsize="medium",
+        fontweight="bold",
+    )
+    sample_rate_window = 1.0
+    rate_samples = deque()
 
     recording_status = fig.text(
         0.70,
@@ -253,6 +266,15 @@ def main():
 
     def update(_frame):
         now = data_collector.read_available()
+        rate_samples.extend(
+            timestamp for timestamp, _values in data_collector.new_samples
+        )
+        cutoff = now - sample_rate_window
+        while rate_samples and rate_samples[0] < cutoff:
+            rate_samples.popleft()
+        elapsed = min(now, sample_rate_window)
+        sample_rate = len(rate_samples) / elapsed if elapsed > 0 else 0
+        sample_rate_text.set_text(f"{sample_rate:.1f} S/sec")
 
         if recording_start_time is not None:
             marker_x = recording_start_time - now
