@@ -7,6 +7,7 @@ dependencies = [
     "imu-recorder",
     "imu-to-image",
     "snn-imu",
+    "gesture-filters",
     "tensorflow",
     "ipykernel",
 ]
@@ -19,9 +20,11 @@ members = [
     "IMU_recorder",
     "IMU_to_image",
     "SNN_Test",
+    "Filters",
 ]
 
 [tool.uv.sources]
 imu-recorder = { workspace = true }
 imu-to-image = { workspace = true }
 snn-imu = { workspace = true }
+gesture-filters = { workspace = true }

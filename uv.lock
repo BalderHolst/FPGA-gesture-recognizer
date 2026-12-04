@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 members = [
     "fpga-gesture-recognizer",
+    "gesture-filters",
     "imu-recorder",
     "imu-to-image",
     "snn-imu",
@@ -1057,6 +1058,7 @@ name = "fpga-gesture-recognizer"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "gesture-filters" },
     { name = "imu-recorder" },
     { name = "imu-to-image" },
     { name = "ipykernel", version = "7.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -1067,6 +1069,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "gesture-filters", editable = "Filters" },
     { name = "imu-recorder", editable = "IMU_recorder" },
     { name = "imu-to-image", editable = "IMU_to_image" },
     { name = "ipykernel" },
@@ -1090,6 +1093,25 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/91/f6/e73969782a2ecec280f8a176f2476149dd9dba69d5f8779ec6108a7721e6/gast-0.7.0.tar.gz", hash = "sha256:0bb14cd1b806722e91ddbab6fb86bba148c22b40e7ff11e248974e04c8adfdae", size = 33630, upload-time = "2025-11-29T15:30:05.266Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1d/33/f1c6a276de27b7d7339a34749cc33fa87f077f921969c47185d34a887ae2/gast-0.7.0-py3-none-any.whl", hash = "sha256:99cbf1365633a74099f69c59bd650476b96baa5ef196fec88032b00b31ba36f7", size = 22966, upload-time = "2025-11-29T15:30:03.983Z" },
+]
+
+[[package]]
+name = "gesture-filters"
+version = "0.1.0"
+source = { editable = "Filters" }
+dependencies = [
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "numpy" },
+    { name = "scipy" },
 ]
 
 [[package]]

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gesture-filters"
+version = "0.1.0"
+description = "Configurable FIR and IIR low-pass filters for NumPy arrays"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+]
+
+[tool.setuptools]
+packages = ["Filters"]
+package-dir = {Filters = "."}
