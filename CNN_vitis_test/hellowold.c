@@ -5,8 +5,14 @@
 #include "xil_types.h"
 #include "xcnn_vitis.h"
 #include "gesture_cnn_1d_network.h"
+#include "gesture_cnn_1d_normalization.h"
 
+#include <ctype.h>
+#include <errno.h>
+#include <math.h>
 #include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 
 #if defined(XPAR_XCNN_VITIS_0_BASEADDR)
 #define CNN_BASEADDR XPAR_XCNN_VITIS_0_BASEADDR
@@ -18,128 +24,251 @@
 
 #define CNN_TIMEOUT_POLLS 100000000U
 #define CNN_LOGIT_CANARY INT16_MIN
+#define UART_LINE_CAPACITY 160U
+
+#if CNN_INPUT_SAMPLES != CNN_NORM_INPUT_SAMPLES || \
+    CNN_INPUT_CHANNELS != CNN_NORM_CHANNEL_COUNT || \
+    CNN_CLASS_COUNT != CNN_NORM_CLASS_COUNT
+#error "CNN network and normalization dimensions must match"
+#endif
 
 static int16_t cnn_input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS]
     __attribute__((aligned(64)));
 static int16_t cnn_logits[CNN_CLASS_COUNT] __attribute__((aligned(64)));
 
-int main(void) {
-    Xil_DCacheDisable();
+static int read_line(char *buffer, size_t capacity)
+{
+    size_t length = 0;
+    int overflow = 0;
 
-    XCnn_vitis cnn;
+    for (;;) {
+        const char character = (char)inbyte();
+        if (character == '\r') {
+            continue;
+        }
+        if (character == '\n') {
+            break;
+        }
+        if (length + 1U < capacity && !overflow) {
+            buffer[length++] = character;
+        } else {
+            overflow = 1;
+        }
+    }
+
+    if (overflow) {
+        return -1;
+    }
+    buffer[length] = '\0';
+    return 1;
+}
+
+static int parse_upload_header(const char *line)
+{
+    static const char command[] = "infer-upload";
+    const char *cursor = line + sizeof(command) - 1U;
+    char *end = NULL;
+    unsigned long sample_count;
+
+    if (strncmp(line, command, sizeof(command) - 1U) != 0 ||
+        !isspace((unsigned char)*cursor)) {
+        return 0;
+    }
+    while (isspace((unsigned char)*cursor)) {
+        ++cursor;
+    }
+    if (!isdigit((unsigned char)*cursor)) {
+        return 0;
+    }
+
+    errno = 0;
+    sample_count = strtoul(cursor, &end, 10);
+    if (errno == ERANGE || end == cursor) {
+        return 0;
+    }
+    while (isspace((unsigned char)*end)) {
+        ++end;
+    }
+    if (*end != '\0') {
+        return 0;
+    }
+    return sample_count == CNN_INPUT_SAMPLES ? 1 : -1;
+}
+
+static int parse_sample_line(const char *line, float sample[CNN_INPUT_CHANNELS])
+{
+    const char *cursor = line;
+
+    for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
+        char *end = NULL;
+
+        while (isspace((unsigned char)*cursor)) {
+            ++cursor;
+        }
+        errno = 0;
+        sample[channel] = strtof(cursor, &end);
+        if (end == cursor || errno == ERANGE || !isfinite(sample[channel])) {
+            return 0;
+        }
+        if (channel + 1 < CNN_INPUT_CHANNELS) {
+            if (!isspace((unsigned char)*end)) {
+                return 0;
+            }
+            cursor = end;
+        } else {
+            cursor = end;
+        }
+    }
+
+    while (isspace((unsigned char)*cursor)) {
+        ++cursor;
+    }
+    return *cursor == '\0';
+}
+
+static int16_t normalize_sample(float raw, int channel)
+{
+    const float normalized =
+        (raw - cnn_normalization_mean[channel]) /
+        cnn_normalization_std[channel];
+    const float scaled = normalized * 256.0f;
+    int32_t fixed_value;
+
+    if (scaled >= (float)INT16_MAX) {
+        return INT16_MAX;
+    }
+    if (scaled <= (float)INT16_MIN) {
+        return INT16_MIN;
+    }
+    fixed_value = (int32_t)(scaled + (scaled >= 0.0f ? 0.5f : -0.5f));
+    return (int16_t)fixed_value;
+}
+
+static void discard_samples(u32 count)
+{
+    char line[UART_LINE_CAPACITY];
+    while (count-- > 0U) {
+        (void)read_line(line, sizeof(line));
+    }
+}
+
+static int run_inference(XCnn_vitis *cnn)
+{
     u32 timeout;
-    u64 expected_input_address;
-    u64 expected_logits_address;
-    u64 programmed_input_address;
-    u64 programmed_logits_address;
     int predicted_from_logits = 0;
     int returned_prediction;
-
-    xil_printf("\r\n===== CNN Vitis accelerator smoke test =====\r\n");
-    xil_printf("Input: all-zero normalized samples\r\n");
 
     for (int i = 0; i < CNN_CLASS_COUNT; ++i) {
         cnn_logits[i] = CNN_LOGIT_CANARY;
     }
 
-    if (XCnn_vitis_Initialize(&cnn, CNN_BASEADDR) != XST_SUCCESS) {
-        xil_printf("ERROR: CNN driver initialization failed\r\n");
-        return XST_FAILURE;
-    }
-
-    // UINTPTR t = cnn.Control_BaseAddress;
-    // cnn.Control_BaseAddress = cnn.Control_r_BaseAddress;
-    // cnn.Control_r_BaseAddress = t;
-
-    u32 ap = XCnn_vitis_ReadReg(cnn.Control_BaseAddress, XCNN_VITIS_CONTROL_ADDR_AP_CTRL);
-    if (!(ap & 0x4)) {
-        xil_printf("ERROR: no ap_idle at Control base 0x%08x (read 0x%08x)\r\n",
-                (u32)cnn.Control_BaseAddress, ap);
-        return XST_FAILURE;
-    }
-
-
-
-    //Xil_DCacheFlushRange((INTPTR)cnn_input, sizeof(cnn_input));
-    //Xil_DCacheFlushRange((INTPTR)cnn_logits, sizeof(cnn_logits));
-
-    xil_printf("Control   base = 0x%08x\r\n", (u32)cnn.Control_BaseAddress);
-    xil_printf("Control_r base = 0x%08x\r\n", (u32)cnn.Control_r_BaseAddress);
-    for (u32 off = 0; off < 0x30; off += 4) {
-        xil_printf("C  +0x%02x = 0x%08x   Cr +0x%02x = 0x%08x\r\n",
-            off, Xil_In32(cnn.Control_BaseAddress + off),
-            off, Xil_In32(cnn.Control_r_BaseAddress + off));
-    }   
-
-    expected_input_address = (u64)(UINTPTR)cnn_input;
-    expected_logits_address = (u64)(UINTPTR)cnn_logits;
-    XCnn_vitis_Set_input_r(&cnn, expected_input_address);
-    XCnn_vitis_Set_logits(&cnn, expected_logits_address);
-    programmed_input_address = XCnn_vitis_Get_input_r(&cnn);
-    programmed_logits_address = XCnn_vitis_Get_logits(&cnn);
-
-    xil_printf("input address : expected=0x%08x%08x read=0x%08x%08x\r\n",
-               (u32)(expected_input_address >> 32),
-               (u32)expected_input_address,
-               (u32)(programmed_input_address >> 32),
-               (u32)programmed_input_address);
-    xil_printf("logits address: expected=0x%08x%08x read=0x%08x%08x\r\n",
-               (u32)(expected_logits_address >> 32),
-               (u32)expected_logits_address,
-               (u32)(programmed_logits_address >> 32),
-               (u32)programmed_logits_address);
-    if (programmed_input_address != expected_input_address ||
-        programmed_logits_address != expected_logits_address) {
-        xil_printf("ERROR: CNN pointer registers did not retain the buffer addresses\r\n");
-        return XST_FAILURE;
-    }
-
-    XCnn_vitis_Start(&cnn);
-
+    XCnn_vitis_Start(cnn);
     for (timeout = 0; timeout < CNN_TIMEOUT_POLLS; ++timeout) {
-        if (XCnn_vitis_IsDone(&cnn)) {
+        if (XCnn_vitis_IsDone(cnn)) {
             break;
         }
     }
     if (timeout == CNN_TIMEOUT_POLLS) {
-        const u32 control = XCnn_vitis_ReadReg(
-            cnn.Control_BaseAddress, XCNN_VITIS_CONTROL_ADDR_AP_CTRL);
-        const u64 input_address = XCnn_vitis_Get_input_r(&cnn);
-        const u64 logits_address = XCnn_vitis_Get_logits(&cnn);
-        xil_printf("ERROR: CNN timed out waiting for completion\r\n");
-        xil_printf("AP_CTRL @ 0x%08x = 0x%08x\r\n",
-                   (u32)cnn.Control_BaseAddress, control);
-        xil_printf("input = 0x%08x%08x, logits = 0x%08x%08x\r\n",
-                   (u32)(input_address >> 32), (u32)input_address,
-                   (u32)(logits_address >> 32), (u32)logits_address);
         return XST_FAILURE;
     }
 
-    Xil_DCacheInvalidateRange((INTPTR)cnn_logits, sizeof(cnn_logits));
-    returned_prediction = (int)XCnn_vitis_Get_return(&cnn);
-
+    returned_prediction = (int)XCnn_vitis_Get_return(cnn);
     for (int class_index = 0; class_index < CNN_CLASS_COUNT; ++class_index) {
         if (cnn_logits[class_index] == CNN_LOGIT_CANARY) {
-            xil_printf("ERROR: logit %d was not written\r\n", class_index);
             return XST_FAILURE;
         }
-        xil_printf("logit[%d] raw Q8.8 = %d\r\n",
-                   class_index, (int)cnn_logits[class_index]);
         if (cnn_logits[class_index] > cnn_logits[predicted_from_logits]) {
             predicted_from_logits = class_index;
         }
     }
-
-    xil_printf("Returned prediction: %d\r\n", returned_prediction);
-    xil_printf("Argmax of logits  : %d\r\n", predicted_from_logits);
-
     if (returned_prediction < 0 ||
         returned_prediction >= CNN_CLASS_COUNT ||
         returned_prediction != predicted_from_logits) {
-        xil_printf("FAIL: prediction does not match the output logits\r\n");
         return XST_FAILURE;
     }
 
-    xil_printf("PASS: accelerator completed and returned consistent outputs\r\n");
+    xil_printf("RESULT %d %s", returned_prediction,
+               cnn_gesture_names[returned_prediction]);
+    for (int class_index = 0; class_index < CNN_CLASS_COUNT; ++class_index) {
+        xil_printf(" %d", (int)cnn_logits[class_index]);
+    }
+    xil_printf("\r\n");
     return XST_SUCCESS;
+}
+
+int main(void)
+{
+    XCnn_vitis cnn;
+    const u64 input_address = (u64)(UINTPTR)cnn_input;
+    const u64 logits_address = (u64)(UINTPTR)cnn_logits;
+
+    Xil_DCacheDisable();
+    if (XCnn_vitis_Initialize(&cnn, CNN_BASEADDR) != XST_SUCCESS) {
+        xil_printf("ERROR CNN driver initialization failed\r\n");
+        return XST_FAILURE;
+    }
+
+    XCnn_vitis_Set_input_r(&cnn, input_address);
+    XCnn_vitis_Set_logits(&cnn, logits_address);
+    if (XCnn_vitis_Get_input_r(&cnn) != input_address ||
+        XCnn_vitis_Get_logits(&cnn) != logits_address) {
+        xil_printf("ERROR CNN buffer addresses were not accepted\r\n");
+        return XST_FAILURE;
+    }
+    xil_printf("UART ready; send ping or infer-upload %d\r\n",
+               CNN_INPUT_SAMPLES);
+
+    for (;;) {
+        char line[UART_LINE_CAPACITY];
+        int line_status = read_line(line, sizeof(line));
+        if (line_status < 0) {
+            xil_printf("ERROR command line too long\r\n");
+            continue;
+        }
+        if (line[0] == '\0') {
+            continue;
+        }
+        if (strcmp(line, "ping") == 0) {
+            xil_printf("pong!\r\n");
+            continue;
+        }
+
+        const int header_status = parse_upload_header(line);
+        if (header_status == 0) {
+            xil_printf("ERROR expected infer-upload <sample-count>\r\n");
+            continue;
+        }
+        if (header_status < 0) {
+            xil_printf("ERROR sample-count must be %d\r\n", CNN_INPUT_SAMPLES);
+            continue;
+        }
+
+        xil_printf("READY %d %d\r\n", CNN_INPUT_SAMPLES, CNN_INPUT_CHANNELS);
+        u32 sample_index = 0;
+        for (sample_index = 0;
+             sample_index < CNN_INPUT_SAMPLES;
+             ++sample_index) {
+            float sample[CNN_INPUT_CHANNELS];
+            line_status = read_line(line, sizeof(line));
+            if (line_status < 0 ||
+                !parse_sample_line(line, sample)) {
+                discard_samples(CNN_INPUT_SAMPLES - sample_index - 1U);
+                xil_printf("ERROR invalid sample at index %d; expected %d finite values\r\n",
+                           (int)sample_index, CNN_INPUT_CHANNELS);
+                break;
+            }
+            for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
+                cnn_input[sample_index * CNN_INPUT_CHANNELS + channel] =
+                    normalize_sample(sample[channel], channel);
+            }
+        }
+        if (sample_index != CNN_INPUT_SAMPLES) {
+            continue;
+        }
+
+        xil_printf("OK upload-complete\r\n");
+        if (run_inference(&cnn) != XST_SUCCESS) {
+            xil_printf("ERROR CNN inference failed or returned invalid output\r\n");
+        }
+    }
 }
