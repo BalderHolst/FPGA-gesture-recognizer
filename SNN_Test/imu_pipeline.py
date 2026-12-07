@@ -27,10 +27,10 @@ WINDOW = int(WINDOW_S * FS)    # 208 samples = 208 SNN time steps
  
 # Real recordings: one folder per class inside DATA_DIR, e.g. data/circle/*.csv
 # If DATA_DIR does not exist, synthetic gestures are used instead.
-DATA_DIR = Path(__file__).resolve().parent / "data"
+DATA_DIR = Path(__file__).resolve().parent.parent / "Data_augment" / "data"
 # Already split (and augmented) data from augment_data.py: data_split/{train,val,test}/<class>/*.csv
 # If this folder exists it is used first, and its split is taken as it is.
-DATA_SPLIT_DIR = Path(__file__).resolve().parent / "data_split"
+DATA_SPLIT_DIR = Path(__file__).resolve().parent.parent / "Data_augment" / "data_split"
 CSV_COLUMNS = ["ACC_X", "ACC_Y", "ACC_Z", "GYRO_X", "GYRO_Y", "GYRO_Z"]
 CHANNELS = ["ax", "ay", "az", "gx", "gy", "gz"]
 CLASSES = ["circle", "square", "triangle", "stroke", "idle"]   # order = label
