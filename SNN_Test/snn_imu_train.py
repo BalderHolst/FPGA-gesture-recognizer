@@ -41,7 +41,7 @@ BATCH = 32
 LR = 2e-3
 SEED = 42
 FILTERS = ["raw", "fir", "iir"]
-SWEEP_FILTER = "fir"                       # filter used for the threshold trade-off
+SWEEP_FILTER = "iir"                       # filter used for the threshold trade-off
 SWEEP_THRESHOLDS = [0.15, 0.3, 0.5, 0.8]   # delta-encoding thresholds to compare
 OUT = Path(__file__).resolve().parent / "snn_imu_out"
 
