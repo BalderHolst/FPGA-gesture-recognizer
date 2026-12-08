@@ -1,11 +1,13 @@
 #include "xparameters.h"
+#include "xdevcfg.h"
 #include "xil_cache.h"
+#include "xil_io.h"
 #include "xil_printf.h"
 #include "xstatus.h"
 #include "xil_types.h"
-#include "xcnn_vitis.h"
-#include "gesture_cnn_1d_network.h"
-#include "gesture_cnn_1d_normalization.h"
+
+#include "raw/gesture_cnn_1d_network.h"
+#include "raw/gesture_cnn_1d_normalization.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -14,27 +16,54 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if defined(XPAR_XCNN_VITIS_0_BASEADDR)
+// Partial configurations for network (RAW version)
+#include "partial_bitstreams/rm1.h"
+
+#if defined(XPAR_CNN_RAW_0_BASEADDR)
+#define CNN_BASEADDR XPAR_CNN_RAW_0_BASEADDR
+#elif defined(XPAR_HLS_NETWORK_0_BASEADDR)
+#define CNN_BASEADDR XPAR_HLS_NETWORK_0_BASEADDR
+#elif defined(XPAR_XHLS_NETWORK_0_BASEADDR)
+#define CNN_BASEADDR XPAR_XHLS_NETWORK_0_BASEADDR
+#elif defined(XPAR_XCNN_VITIS_0_BASEADDR)
 #define CNN_BASEADDR XPAR_XCNN_VITIS_0_BASEADDR
 #elif defined(XPAR_CNN_VITIS_0_BASEADDR)
 #define CNN_BASEADDR XPAR_CNN_VITIS_0_BASEADDR
 #else
-#error "CNN base address not found; check xparameters.h for the cnn_vitis IP"
+#error "CNN base address not found; regenerate the Vitis platform from the Vivado XSA"
 #endif
 
 #define CNN_TIMEOUT_POLLS 100000000U
 #define CNN_LOGIT_CANARY INT16_MIN
 #define UART_LINE_CAPACITY 160U
+#define CNN_CONTROL_BASEADDR CNN_BASEADDR
+#define CNN_CONTROL_R_BASEADDR (CNN_BASEADDR + 0x10000U)
+#define CNN_AP_CTRL_OFFSET 0x00U
+#define CNN_AP_RETURN_OFFSET 0x10U
+#define CNN_INPUT_OFFSET 0x10U
+#define CNN_LOGITS_OFFSET 0x1cU
+#define PCAP_LAST_TRANSFER 1U
+#define DFX_GPIO_DATA_OFFSET 0x00U
+#define DFX_GPIO_TRI_OFFSET 0x04U
+#define DFX_DECOUPLE_MASK 0x1U
+#define DFX_RESET_RELEASED_MASK 0x2U
+#define DFX_ISOLATED_STATE DFX_DECOUPLE_MASK
+#define DFX_RESET_RELEASED_STATE \
+    (DFX_DECOUPLE_MASK | DFX_RESET_RELEASED_MASK)
+#define DFX_RUNNING_STATE DFX_RESET_RELEASED_MASK
 
-#if CNN_INPUT_SAMPLES != CNN_NORM_INPUT_SAMPLES || \
-    CNN_INPUT_CHANNELS != CNN_NORM_CHANNEL_COUNT || \
-    CNN_CLASS_COUNT != CNN_NORM_CLASS_COUNT
-#error "CNN network and normalization dimensions must match"
+#if !defined(CNN_INPUT_SAMPLES) || !defined(CNN_INPUT_CHANNELS) || !defined(CNN_CLASS_COUNT)
+#error "CNN network dimensions not properly defined"
 #endif
+
+_Static_assert(sizeof(rm1_bin) % sizeof(u32) == 0,
+               "partial bitstream must contain complete 32-bit words");
 
 static int16_t cnn_input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS]
     __attribute__((aligned(64)));
 static int16_t cnn_logits[CNN_CLASS_COUNT] __attribute__((aligned(64)));
+static XDcfg devcfg;
+static int cnn_configured;
 
 static int read_line(char *buffer, size_t capacity)
 {
@@ -43,10 +72,7 @@ static int read_line(char *buffer, size_t capacity)
 
     for (;;) {
         const char character = (char)inbyte();
-        if (character == '\r') {
-            continue;
-        }
-        if (character == '\n') {
+        if (character == '\r' || character == '\n') {
             break;
         }
         if (length + 1U < capacity && !overflow) {
@@ -152,19 +178,103 @@ static void discard_samples(u32 count)
     }
 }
 
-static int run_inference(XCnn_vitis *cnn)
+static void cnn_write_u64(UINTPTR address, u64 value)
+{
+    Xil_Out32(address, (u32)value);
+    Xil_Out32(address + 4U, (u32)(value >> 32));
+}
+
+static u64 cnn_read_u64(UINTPTR address)
+{
+    return (u64)Xil_In32(address) |
+           ((u64)Xil_In32(address + 4U) << 32);
+}
+
+static int configure_cnn_region(void)
+{
+    XDcfg_Config *config;
+    u32 timeout;
+    u32 interrupt_status;
+
+    if (cnn_configured) {
+        return XST_SUCCESS;
+    }
+
+    Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_TRI_OFFSET, 0x0U);
+    Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
+              DFX_ISOLATED_STATE);
+
+    xil_printf("Loading CNN partial bitstream\r\n");
+    config = XDcfg_LookupConfig(XPAR_XDEVCFG_0_BASEADDR);
+    if (config == NULL ||
+        XDcfg_CfgInitialize(&devcfg, config, config->BaseAddr) != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
+
+    XDcfg_SelectPcapInterface(&devcfg);
+    XDcfg_EnablePCAP(&devcfg);
+    XDcfg_IntrClear(&devcfg, XDCFG_IXR_ALL_MASK);
+
+    if (XDcfg_Transfer(
+            &devcfg,
+            (void *)((UINTPTR)rm1_bin | PCAP_LAST_TRANSFER),
+            rm1_bin_len / sizeof(u32),
+            (void *)(XDCFG_DMA_INVALID_ADDRESS | PCAP_LAST_TRANSFER),
+            0U,
+            XDCFG_NON_SECURE_PCAP_WRITE) != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
+
+    for (timeout = 0; timeout < CNN_TIMEOUT_POLLS; ++timeout) {
+        interrupt_status = XDcfg_IntrGetStatus(&devcfg);
+        if (interrupt_status & XDCFG_IXR_ERROR_FLAGS_MASK) {
+            return XST_FAILURE;
+        }
+        if (interrupt_status & XDCFG_IXR_D_P_DONE_MASK) {
+            Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
+                      DFX_RESET_RELEASED_STATE);
+            for (volatile u32 settle = 0; settle < 10000U; ++settle) {
+            }
+            Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
+                      DFX_RUNNING_STATE);
+            cnn_configured = 1;
+            return XST_SUCCESS;
+        }
+    }
+
+    return XST_FAILURE;
+}
+
+static int run_inference(void)
 {
     u32 timeout;
     int predicted_from_logits = 0;
     int returned_prediction;
+    const u64 input_address = (u64)(UINTPTR)cnn_input;
+    const u64 logits_address = (u64)(UINTPTR)cnn_logits;
+
+    if (configure_cnn_region() != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
 
     for (int i = 0; i < CNN_CLASS_COUNT; ++i) {
         cnn_logits[i] = CNN_LOGIT_CANARY;
     }
 
-    XCnn_vitis_Start(cnn);
+    cnn_write_u64(CNN_CONTROL_R_BASEADDR + CNN_INPUT_OFFSET, input_address);
+    cnn_write_u64(CNN_CONTROL_R_BASEADDR + CNN_LOGITS_OFFSET, logits_address);
+    if (cnn_read_u64(CNN_CONTROL_R_BASEADDR + CNN_INPUT_OFFSET) !=
+            input_address ||
+        cnn_read_u64(CNN_CONTROL_R_BASEADDR + CNN_LOGITS_OFFSET) !=
+            logits_address) {
+        return XST_FAILURE;
+    }
+
+    const u32 control = Xil_In32(CNN_CONTROL_BASEADDR + CNN_AP_CTRL_OFFSET);
+    Xil_Out32(CNN_CONTROL_BASEADDR + CNN_AP_CTRL_OFFSET,
+              (control & 0x80U) | 0x01U);
     for (timeout = 0; timeout < CNN_TIMEOUT_POLLS; ++timeout) {
-        if (XCnn_vitis_IsDone(cnn)) {
+        if (Xil_In32(CNN_CONTROL_BASEADDR + CNN_AP_CTRL_OFFSET) & 0x02U) {
             break;
         }
     }
@@ -172,7 +282,8 @@ static int run_inference(XCnn_vitis *cnn)
         return XST_FAILURE;
     }
 
-    returned_prediction = (int)XCnn_vitis_Get_return(cnn);
+    returned_prediction =
+        (int)Xil_In32(CNN_CONTROL_BASEADDR + CNN_AP_RETURN_OFFSET);
     for (int class_index = 0; class_index < CNN_CLASS_COUNT; ++class_index) {
         if (cnn_logits[class_index] == CNN_LOGIT_CANARY) {
             return XST_FAILURE;
@@ -198,23 +309,7 @@ static int run_inference(XCnn_vitis *cnn)
 
 int main(void)
 {
-    XCnn_vitis cnn;
-    const u64 input_address = (u64)(UINTPTR)cnn_input;
-    const u64 logits_address = (u64)(UINTPTR)cnn_logits;
-
     Xil_DCacheDisable();
-    if (XCnn_vitis_Initialize(&cnn, CNN_BASEADDR) != XST_SUCCESS) {
-        xil_printf("ERROR CNN driver initialization failed\r\n");
-        return XST_FAILURE;
-    }
-
-    XCnn_vitis_Set_input_r(&cnn, input_address);
-    XCnn_vitis_Set_logits(&cnn, logits_address);
-    if (XCnn_vitis_Get_input_r(&cnn) != input_address ||
-        XCnn_vitis_Get_logits(&cnn) != logits_address) {
-        xil_printf("ERROR CNN buffer addresses were not accepted\r\n");
-        return XST_FAILURE;
-    }
     xil_printf("UART ready; send ping or infer-upload %d\r\n",
                CNN_INPUT_SAMPLES);
 
@@ -267,7 +362,7 @@ int main(void)
         }
 
         xil_printf("OK upload-complete\r\n");
-        if (run_inference(&cnn) != XST_SUCCESS) {
+        if (run_inference() != XST_SUCCESS) {
             xil_printf("ERROR CNN inference failed or returned invalid output\r\n");
         }
     }

@@ -1,6 +1,6 @@
 # CNN Vitis HLS
 
-`cnn_vitis` implements inference for the trained 1D CNN using the network arrays in `train_CNN/hls_export/gesture_cnn_1d_network.h`.
+`hls_network` implements inference for the trained 1D CNN using the network arrays in `train_CNN/hls_export/gesture_cnn_1d_network.h`.
 
 ## Interface
 
@@ -16,7 +16,7 @@ The implementation follows the network's Conv1D → batch normalization → ReLU
 
 Batch normalization uses Keras' inference formula. The classifier returns logits; it does not calculate softmax.
 
-Add `cnn_vitis.cpp` as the Vitis HLS top source and select `cnn_vitis` as the top function. Set include paths for `CNN_vitis/` and `train_CNN/hls_export/`; source files use header names without relative paths.
+Add `cnn_vitis.cpp` as the Vitis HLS top source and select `hls_network` as the top function. Set include paths for `CNN_vitis/` and `train_CNN/hls_export/`; source files use header names without relative paths.
 
 ## C simulation testbench
 

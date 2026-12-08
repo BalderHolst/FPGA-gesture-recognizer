@@ -245,7 +245,7 @@ static int argmax_class(const cnn_data_t logits[DENSE_CLASSES]) {
     return predicted_class;
 }
 
-int cnn_vitis(
+int hls_network(
     const cnn_data_t input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS],
     cnn_data_t logits[CNN_CLASS_COUNT]
 ) {

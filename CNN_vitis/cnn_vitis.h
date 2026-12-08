@@ -10,7 +10,7 @@ using cnn_acc_t = ap_fixed<20, 12, AP_RND, AP_WRAP>;
 
 // Input is row-major, normalized, fixed-point data in the exported channel order.
 // Returns the argmax class index and writes fixed-point class logits.
-int cnn_vitis(
+int hls_network(
     const cnn_data_t input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS],
     cnn_data_t logits[CNN_CLASS_COUNT]
 );
