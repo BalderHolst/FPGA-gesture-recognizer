@@ -20,14 +20,7 @@
 
 namespace {
 
-using Sample = std::array<float, CNN_NORM_CHANNEL_COUNT>;
-
-static_assert(CNN_NORM_INPUT_SAMPLES == CNN_INPUT_SAMPLES,
-              "normalization and network sample counts differ");
-static_assert(CNN_NORM_CHANNEL_COUNT == CNN_INPUT_CHANNELS,
-              "normalization and network channel counts differ");
-static_assert(CNN_NORM_CLASS_COUNT == CNN_CLASS_COUNT,
-              "normalization and network class counts differ");
+using Sample = std::array<float, CNN_INPUT_CHANNELS>;
 
 std::string trim(const std::string& value) {
     const std::string whitespace = " \t\r\n";
@@ -66,8 +59,8 @@ bool read_recording(
         return false;
     }
     const std::vector<std::string> header = split_csv_line(line);
-    int channel_columns[CNN_NORM_CHANNEL_COUNT];
-    for (int channel = 0; channel < CNN_NORM_CHANNEL_COUNT; ++channel) {
+    int channel_columns[CNN_INPUT_CHANNELS];
+    for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
         channel_columns[channel] = -1;
         for (std::size_t column = 0; column < header.size(); ++column) {
             if (header[column] == cnn_channel_names[channel]) {
@@ -90,7 +83,7 @@ bool read_recording(
         }
         const std::vector<std::string> fields = split_csv_line(line);
         Sample sample;
-        for (int channel = 0; channel < CNN_NORM_CHANNEL_COUNT; ++channel) {
+        for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
             const int column = channel_columns[channel];
             if (static_cast<std::size_t>(column) >= fields.size()) {
                 error = "too few columns at " + path + ":" +
@@ -120,14 +113,14 @@ bool read_recording(
 }
 
 void prepare_input(const std::vector<Sample>& samples, cnn_data_t input[]) {
-    const std::size_t target_length = CNN_NORM_INPUT_SAMPLES;
+    const std::size_t target_length = CNN_INPUT_SAMPLES;
     std::size_t start = 0;
 
     if (samples.size() > target_length) {
         const std::size_t window_width = target_length - 1;
         std::vector<double> movement(samples.size() - 1, 0.0);
         for (std::size_t index = 0; index + 1 < samples.size(); ++index) {
-            for (int channel = 0; channel < CNN_NORM_CHANNEL_COUNT; ++channel) {
+            for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
                 movement[index] += std::fabs(
                     static_cast<double>(samples[index + 1][channel]) -
                     samples[index][channel]
@@ -159,9 +152,9 @@ void prepare_input(const std::vector<Sample>& samples, cnn_data_t input[]) {
          ++sample_index) {
         const std::size_t source_index =
             sample_index < padding ? 0 : start + sample_index - padding;
-        for (int channel = 0; channel < CNN_NORM_CHANNEL_COUNT; ++channel) {
+        for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
             const float raw = samples[source_index][channel];
-            input[sample_index * CNN_NORM_CHANNEL_COUNT + channel] =
+            input[sample_index * CNN_INPUT_CHANNELS + channel] =
                 cnn_data_t(
                     (raw - cnn_normalization_mean[channel]) /
                     cnn_normalization_std[channel]
@@ -186,11 +179,11 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    int confusion[CNN_NORM_CLASS_COUNT][CNN_NORM_CLASS_COUNT] = {};
+    int confusion[CNN_CLASS_COUNT][CNN_CLASS_COUNT] = {};
     int total = 0;
     int correct = 0;
 
-    for (int expected = 0; expected < CNN_NORM_CLASS_COUNT; ++expected) {
+    for (int expected = 0; expected < CNN_CLASS_COUNT; ++expected) {
         const std::string class_directory =
             test_root + "/" + cnn_gesture_names[expected];
         DIR* directory = opendir(class_directory.c_str());
@@ -225,8 +218,8 @@ int main(int argc, char** argv) {
             cnn_data_t input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS];
             cnn_data_t logits[CNN_CLASS_COUNT];
             prepare_input(samples, input);
-            const int predicted = cnn_vitis(input, logits);
-            if (predicted < 0 || predicted >= CNN_NORM_CLASS_COUNT) {
+            const int predicted = hls_network(input, logits);
+            if (predicted < 0 || predicted >= CNN_CLASS_COUNT) {
                 std::cerr << "Invalid class index " << predicted
                           << " returned for " << paths[file_index] << '\n';
                 return 2;
@@ -249,10 +242,10 @@ int main(int argc, char** argv) {
         std::cout << " (" << (100.0 * correct / total) << "%)";
     }
     std::cout << "\nConfusion matrix (rows=true, columns=predicted):\n";
-    for (int row = 0; row < CNN_NORM_CLASS_COUNT; ++row) {
-        for (int column = 0; column < CNN_NORM_CLASS_COUNT; ++column) {
+    for (int row = 0; row < CNN_CLASS_COUNT; ++row) {
+        for (int column = 0; column < CNN_CLASS_COUNT; ++column) {
             std::cout << confusion[row][column]
-                      << (column + 1 == CNN_NORM_CLASS_COUNT ? '\n' : ' ');
+                      << (column + 1 == CNN_CLASS_COUNT ? '\n' : ' ');
         }
     }
 
