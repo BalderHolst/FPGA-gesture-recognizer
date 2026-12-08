@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Evaluate CNN and SNN filter variants over a serial UART.
 
-The board protocol is line-oriented:
+The board uses line-oriented commands and a binary sample payload:
   CNN|SNN RAW|FIR|IIR
   infer-upload <sample-count>
-  ACC_X ACC_Y ACC_Z GYRO_X GYRO_Y GYRO_Z
-  ... (350 CNN or 208 SNN sample lines)
+  READY <sample-count> <channel-count> f32le
+  ... little-endian IEEE-754 float32 sample bytes
 
 CNN samples come from the post-filter, pre-normalization exports made by
 train_CNN/train_CNNs.ipynb. SNN samples are raw six-channel windows from the
@@ -41,12 +41,6 @@ DEFAULT_RESULTS_PATH = Path(__file__).resolve().parent / "results.csv"
 DEFAULT_REPORT_PATH = Path(__file__).resolve().parent / "confusion_matrices.txt"
 
 Config = tuple[str, str]
-
-
-def format_sample(value: np.float32, network: str, network_filter: str) -> str:
-    if network == "SNN" or network_filter == "RAW":
-        return f"{value:.9g}"
-    return str(int(value))
 
 
 def load_cnn_test_signals(
@@ -258,6 +252,7 @@ def request_upload(
                     "READY",
                     str(input_samples),
                     str(input_channels),
+                    "f32le",
                 ]:
                     raise RuntimeError(
                         f"unexpected board readiness response: {response}"
@@ -349,15 +344,20 @@ def run(
                     timeout,
                 )
 
-                payload = "".join(
-                    " ".join(
-                        format_sample(value, network, network_filter)
-                        for value in sample
-                    )
-                    + "\n"
-                    for sample in recording
+                payload = np.asarray(
+                    recording,
+                    dtype="<f4",
+                    order="C",
+                ).tobytes(
+                    order="C",
                 )
-                connection.write(payload.replace("\n", "\r").encode("ascii"))
+                expected_bytes = input_samples * len(channel_names) * 4
+                if len(payload) != expected_bytes:
+                    raise RuntimeError(
+                        f"{command}: encoded {len(payload)} bytes, "
+                        f"expected {expected_bytes}"
+                    )
+                connection.write(payload)
                 connection.flush()
 
                 read_response(connection, "OK upload-complete", timeout)

@@ -303,35 +303,23 @@ static int parse_upload_header(const char *line)
     return sample_count == network_input_samples(active_network) ? 1 : -1;
 }
 
-static int parse_sample_line(const char *line, float *sample, int channels)
+static_assert(sizeof(float) == sizeof(u32), "binary upload requires 32-bit float");
+
+static float read_float32_le(void)
 {
-    const char *cursor = line;
+    const u32 byte0 = (u32)(u8)inbyte();
+    const u32 byte1 = (u32)(u8)inbyte();
+    const u32 byte2 = (u32)(u8)inbyte();
+    const u32 byte3 = (u32)(u8)inbyte();
+    const u32 bits =
+        byte0 |
+        (byte1 << 8) |
+        (byte2 << 16) |
+        (byte3 << 24);
+    float value;
 
-    for (int channel = 0; channel < channels; ++channel) {
-        char *end = NULL;
-
-        while (isspace((unsigned char)*cursor)) {
-            ++cursor;
-        }
-        errno = 0;
-        sample[channel] = strtof(cursor, &end);
-        if (end == cursor || errno == ERANGE || !isfinite(sample[channel])) {
-            return 0;
-        }
-        if (channel + 1 < channels) {
-            if (!isspace((unsigned char)*end)) {
-                return 0;
-            }
-            cursor = end;
-        } else {
-            cursor = end;
-        }
-    }
-
-    while (isspace((unsigned char)*cursor)) {
-        ++cursor;
-    }
-    return *cursor == '\0';
+    memcpy(&value, &bits, sizeof(value));
+    return value;
 }
 
 static int16_t normalize_sample(float raw_value, int channel)
@@ -369,14 +357,6 @@ static int16_t normalize_sample(float raw_value, int channel)
     }
     fixed_value = (int32_t)(scaled + (scaled >= 0.0f ? 0.5f : -0.5f));
     return (int16_t)fixed_value;
-}
-
-static void discard_samples(u32 count)
-{
-    char line[UART_LINE_CAPACITY];
-    while (count-- > 0U) {
-        (void)read_line(line, sizeof(line));
-    }
 }
 
 static void cnn_write_u64(UINTPTR address, u64 value)
@@ -849,28 +829,25 @@ int main(void)
             continue;
         }
 
-        xil_printf("READY %d %d\r\n",
+        xil_printf("READY %d %d f32le\r\n",
                    (int)network_input_samples(active_network),
                    (int)network_input_channels(active_network));
         u32 sample_index = 0;
+        int invalid_sample = -1;
         for (sample_index = 0;
              sample_index < network_input_samples(active_network);
              ++sample_index) {
             float sample[SNN_INPUT_CHANNELS];
-            line_status = read_line(line, sizeof(line));
-            if (line_status < 0 ||
-                !parse_sample_line(
-                    line,
-                    sample,
-                    network_input_channels(active_network))) {
-                discard_samples(
-                    network_input_samples(active_network) -
-                    sample_index -
-                    1U);
-                xil_printf("ERROR invalid sample at index %d; expected %d finite values\r\n",
-                           (int)sample_index,
-                           (int)network_input_channels(active_network));
-                break;
+            for (int channel = 0;
+                 channel < (int)network_input_channels(active_network);
+                 ++channel) {
+                sample[channel] = read_float32_le();
+                if (!isfinite(sample[channel]) && invalid_sample < 0) {
+                    invalid_sample = (int)sample_index;
+                }
+            }
+            if (invalid_sample >= 0) {
+                continue;
             }
             for (int channel = 0;
                  channel < (int)network_input_channels(active_network);
@@ -886,7 +863,11 @@ int main(void)
                 }
             }
         }
-        if (sample_index != network_input_samples(active_network)) {
+        if (invalid_sample >= 0) {
+            xil_printf(
+                "ERROR invalid binary sample at index %d; expected %d finite f32le values\r\n",
+                invalid_sample,
+                (int)network_input_channels(active_network));
             continue;
         }
 
