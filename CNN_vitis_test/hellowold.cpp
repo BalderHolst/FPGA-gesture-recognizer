@@ -6,8 +6,44 @@
 #include "xstatus.h"
 #include "xil_types.h"
 
-#include "raw/gesture_cnn_1d_network.h"
-#include "raw/gesture_cnn_1d_normalization.h"
+namespace raw {
+    #include "raw/gesture_cnn_1d_network.h"
+    #include "raw/gesture_cnn_1d_normalization.h"
+    constexpr int input_samples = CNN_INPUT_SAMPLES;
+    constexpr int input_channels = CNN_INPUT_CHANNELS;
+    constexpr int class_count = CNN_CLASS_COUNT;
+#undef CNN_INPUT_SAMPLES
+#undef CNN_INPUT_CHANNELS
+#undef CNN_CLASS_COUNT
+#undef CNN_POOL1_SIZE
+#undef CNN_POOL2_SIZE
+}
+
+namespace fir {
+    #include "fir/gesture_cnn_1d_network.h"
+    #include "fir/gesture_cnn_1d_normalization.h"
+    constexpr int input_samples = CNN_INPUT_SAMPLES;
+    constexpr int input_channels = CNN_INPUT_CHANNELS;
+    constexpr int class_count = CNN_CLASS_COUNT;
+#undef CNN_INPUT_SAMPLES
+#undef CNN_INPUT_CHANNELS
+#undef CNN_CLASS_COUNT
+#undef CNN_POOL1_SIZE
+#undef CNN_POOL2_SIZE
+}
+
+namespace iir {
+    #include "iir/gesture_cnn_1d_network.h"
+    #include "iir/gesture_cnn_1d_normalization.h"
+    constexpr int input_samples = CNN_INPUT_SAMPLES;
+    constexpr int input_channels = CNN_INPUT_CHANNELS;
+    constexpr int class_count = CNN_CLASS_COUNT;
+#undef CNN_INPUT_SAMPLES
+#undef CNN_INPUT_CHANNELS
+#undef CNN_CLASS_COUNT
+#undef CNN_POOL1_SIZE
+#undef CNN_POOL2_SIZE
+}
 
 #include <ctype.h>
 #include <errno.h>
@@ -16,8 +52,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Partial configurations for network (RAW version)
+// Partial configurations for the three CNN variants.
 #include "partial_bitstreams/rm1.h"
+#include "partial_bitstreams/rm2.h"
+#include "partial_bitstreams/rm3.h"
 
 #if defined(XPAR_CNN_RAW_0_BASEADDR)
 #define CNN_BASEADDR XPAR_CNN_RAW_0_BASEADDR
@@ -34,7 +72,6 @@
 #endif
 
 #define CNN_TIMEOUT_POLLS 100000000U
-#define CNN_LOGIT_CANARY INT16_MIN
 #define UART_LINE_CAPACITY 160U
 #define CNN_CONTROL_BASEADDR CNN_BASEADDR
 #define CNN_CONTROL_R_BASEADDR (CNN_BASEADDR + 0x10000U)
@@ -52,18 +89,79 @@
     (DFX_DECOUPLE_MASK | DFX_RESET_RELEASED_MASK)
 #define DFX_RUNNING_STATE DFX_RESET_RELEASED_MASK
 
-#if !defined(CNN_INPUT_SAMPLES) || !defined(CNN_INPUT_CHANNELS) || !defined(CNN_CLASS_COUNT)
-#error "CNN network dimensions not properly defined"
-#endif
+static_assert(raw::input_samples == fir::input_samples &&
+              raw::input_samples == iir::input_samples,
+              "network sample counts differ");
+static_assert(raw::input_channels == fir::input_channels &&
+              raw::input_channels == iir::input_channels,
+              "network channel counts differ");
+static_assert(raw::class_count == fir::class_count &&
+              raw::class_count == iir::class_count,
+              "network class counts differ");
 
-_Static_assert(sizeof(rm1_bin) % sizeof(u32) == 0,
-               "partial bitstream must contain complete 32-bit words");
+static_assert(sizeof(rm1_bin) % sizeof(u32) == 0,
+              "partial bitstream must contain complete 32-bit words");
+static_assert(sizeof(rm2_bin) % sizeof(u32) == 0,
+              "partial bitstream must contain complete 32-bit words");
+static_assert(sizeof(rm3_bin) % sizeof(u32) == 0,
+              "partial bitstream must contain complete 32-bit words");
 
-static int16_t cnn_input[CNN_INPUT_SAMPLES * CNN_INPUT_CHANNELS]
+static int16_t cnn_input[raw::input_samples * raw::input_channels]
     __attribute__((aligned(64)));
-static int16_t cnn_logits[CNN_CLASS_COUNT] __attribute__((aligned(64)));
+static int16_t cnn_logits[raw::class_count] __attribute__((aligned(64)));
 static XDcfg devcfg;
-static int cnn_configured;
+
+enum class Network {
+    raw,
+    fir,
+    iir,
+    none
+};
+
+static Network active_network = Network::raw;
+static Network loaded_network = Network::none;
+
+static bool command_equals(const char *left, const char *right)
+{
+    while (*left != '\0' && *right != '\0') {
+        if (tolower(static_cast<unsigned char>(*left)) !=
+            tolower(static_cast<unsigned char>(*right))) {
+            return false;
+        }
+        ++left;
+        ++right;
+    }
+    return *left == '\0' && *right == '\0';
+}
+
+static Network parse_network_command(const char *line)
+{
+    if (command_equals(line, "CNN RAW")) {
+        return Network::raw;
+    }
+    if (command_equals(line, "CNN FIR")) {
+        return Network::fir;
+    }
+    if (command_equals(line, "CNN IIR")) {
+        return Network::iir;
+    }
+    return Network::none;
+}
+
+static const char *network_name(Network network)
+{
+    switch (network) {
+        case Network::raw:
+            return "RAW";
+        case Network::fir:
+            return "FIR";
+        case Network::iir:
+            return "IIR";
+        case Network::none:
+            return "NONE";
+    }
+    return "NONE";
+}
 
 static int read_line(char *buffer, size_t capacity)
 {
@@ -118,14 +216,14 @@ static int parse_upload_header(const char *line)
     if (*end != '\0') {
         return 0;
     }
-    return sample_count == CNN_INPUT_SAMPLES ? 1 : -1;
+    return sample_count == raw::input_samples ? 1 : -1;
 }
 
-static int parse_sample_line(const char *line, float sample[CNN_INPUT_CHANNELS])
+static int parse_sample_line(const char *line, float sample[raw::input_channels])
 {
     const char *cursor = line;
 
-    for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
+    for (int channel = 0; channel < raw::input_channels; ++channel) {
         char *end = NULL;
 
         while (isspace((unsigned char)*cursor)) {
@@ -136,7 +234,7 @@ static int parse_sample_line(const char *line, float sample[CNN_INPUT_CHANNELS])
         if (end == cursor || errno == ERANGE || !isfinite(sample[channel])) {
             return 0;
         }
-        if (channel + 1 < CNN_INPUT_CHANNELS) {
+        if (channel + 1 < raw::input_channels) {
             if (!isspace((unsigned char)*end)) {
                 return 0;
             }
@@ -152,11 +250,27 @@ static int parse_sample_line(const char *line, float sample[CNN_INPUT_CHANNELS])
     return *cursor == '\0';
 }
 
-static int16_t normalize_sample(float raw, int channel)
+static int16_t normalize_sample(float raw_value, int channel)
 {
-    const float normalized =
-        (raw - cnn_normalization_mean[channel]) /
-        cnn_normalization_std[channel];
+    float mean;
+    float standard_deviation;
+    switch (active_network) {
+        case Network::raw:
+            mean = raw::cnn_normalization_mean[channel];
+            standard_deviation = raw::cnn_normalization_std[channel];
+            break;
+        case Network::fir:
+            mean = fir::cnn_normalization_mean[channel];
+            standard_deviation = fir::cnn_normalization_std[channel];
+            break;
+        case Network::iir:
+            mean = iir::cnn_normalization_mean[channel];
+            standard_deviation = iir::cnn_normalization_std[channel];
+            break;
+        case Network::none:
+            return INT16_MIN;
+    }
+    const float normalized = (raw_value - mean) / standard_deviation;
     const float scaled = normalized * 256.0f;
     int32_t fixed_value;
 
@@ -190,21 +304,41 @@ static u64 cnn_read_u64(UINTPTR address)
            ((u64)Xil_In32(address + 4U) << 32);
 }
 
-static int configure_cnn_region(void)
+static int configure_cnn_region(Network network)
 {
     XDcfg_Config *config;
     u32 timeout;
     u32 interrupt_status;
+    const unsigned char *bitstream;
+    unsigned int bitstream_length;
 
-    if (cnn_configured) {
+    if (loaded_network == network) {
         return XST_SUCCESS;
+    }
+
+    switch (network) {
+        case Network::raw:
+            bitstream = rm1_bin;
+            bitstream_length = rm1_bin_len;
+            break;
+        case Network::fir:
+            bitstream = rm2_bin;
+            bitstream_length = rm2_bin_len;
+            break;
+        case Network::iir:
+            bitstream = rm3_bin;
+            bitstream_length = rm3_bin_len;
+            break;
+        case Network::none:
+            return XST_FAILURE;
     }
 
     Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_TRI_OFFSET, 0x0U);
     Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
               DFX_ISOLATED_STATE);
 
-    xil_printf("Loading CNN partial bitstream\r\n");
+    xil_printf("Loading CNN %s partial bitstream\r\n",
+               network_name(network));
     config = XDcfg_LookupConfig(XPAR_XDEVCFG_0_BASEADDR);
     if (config == NULL ||
         XDcfg_CfgInitialize(&devcfg, config, config->BaseAddr) != XST_SUCCESS) {
@@ -217,8 +351,8 @@ static int configure_cnn_region(void)
 
     if (XDcfg_Transfer(
             &devcfg,
-            (void *)((UINTPTR)rm1_bin | PCAP_LAST_TRANSFER),
-            rm1_bin_len / sizeof(u32),
+            (void *)((UINTPTR)bitstream | PCAP_LAST_TRANSFER),
+            bitstream_length / sizeof(u32),
             (void *)(XDCFG_DMA_INVALID_ADDRESS | PCAP_LAST_TRANSFER),
             0U,
             XDCFG_NON_SECURE_PCAP_WRITE) != XST_SUCCESS) {
@@ -237,7 +371,7 @@ static int configure_cnn_region(void)
             }
             Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
                       DFX_RUNNING_STATE);
-            cnn_configured = 1;
+            loaded_network = network;
             return XST_SUCCESS;
         }
     }
@@ -253,12 +387,8 @@ static int run_inference(void)
     const u64 input_address = (u64)(UINTPTR)cnn_input;
     const u64 logits_address = (u64)(UINTPTR)cnn_logits;
 
-    if (configure_cnn_region() != XST_SUCCESS) {
+    if (configure_cnn_region(active_network) != XST_SUCCESS) {
         return XST_FAILURE;
-    }
-
-    for (int i = 0; i < CNN_CLASS_COUNT; ++i) {
-        cnn_logits[i] = CNN_LOGIT_CANARY;
     }
 
     cnn_write_u64(CNN_CONTROL_R_BASEADDR + CNN_INPUT_OFFSET, input_address);
@@ -284,23 +414,33 @@ static int run_inference(void)
 
     returned_prediction =
         (int)Xil_In32(CNN_CONTROL_BASEADDR + CNN_AP_RETURN_OFFSET);
-    for (int class_index = 0; class_index < CNN_CLASS_COUNT; ++class_index) {
-        if (cnn_logits[class_index] == CNN_LOGIT_CANARY) {
-            return XST_FAILURE;
-        }
+    for (int class_index = 0; class_index < raw::class_count; ++class_index) {
         if (cnn_logits[class_index] > cnn_logits[predicted_from_logits]) {
             predicted_from_logits = class_index;
         }
     }
     if (returned_prediction < 0 ||
-        returned_prediction >= CNN_CLASS_COUNT ||
+        returned_prediction >= raw::class_count ||
         returned_prediction != predicted_from_logits) {
         return XST_FAILURE;
     }
 
-    xil_printf("RESULT %d %s", returned_prediction,
-               cnn_gesture_names[returned_prediction]);
-    for (int class_index = 0; class_index < CNN_CLASS_COUNT; ++class_index) {
+    const char *gesture_name;
+    switch (active_network) {
+        case Network::raw:
+            gesture_name = raw::cnn_gesture_names[returned_prediction];
+            break;
+        case Network::fir:
+            gesture_name = fir::cnn_gesture_names[returned_prediction];
+            break;
+        case Network::iir:
+            gesture_name = iir::cnn_gesture_names[returned_prediction];
+            break;
+        case Network::none:
+            return XST_FAILURE;
+    }
+    xil_printf("RESULT %d %s", returned_prediction, gesture_name);
+    for (int class_index = 0; class_index < raw::class_count; ++class_index) {
         xil_printf(" %d", (int)cnn_logits[class_index]);
     }
     xil_printf("\r\n");
@@ -311,7 +451,7 @@ int main(void)
 {
     Xil_DCacheDisable();
     xil_printf("UART ready; send ping or infer-upload %d\r\n",
-               CNN_INPUT_SAMPLES);
+               raw::input_samples);
 
     for (;;) {
         char line[UART_LINE_CAPACITY];
@@ -323,8 +463,20 @@ int main(void)
         if (line[0] == '\0') {
             continue;
         }
-        if (strcmp(line, "ping") == 0) {
+        if (command_equals(line, "ping")) {
             xil_printf("pong!\r\n");
+            continue;
+        }
+
+        const Network requested_network = parse_network_command(line);
+        if (requested_network != Network::none) {
+            if (configure_cnn_region(requested_network) != XST_SUCCESS) {
+                xil_printf("ERROR failed to load CNN %s\r\n",
+                           network_name(requested_network));
+                continue;
+            }
+            active_network = requested_network;
+            xil_printf("OK CNN %s\r\n", network_name(active_network));
             continue;
         }
 
@@ -334,30 +486,31 @@ int main(void)
             continue;
         }
         if (header_status < 0) {
-            xil_printf("ERROR sample-count must be %d\r\n", CNN_INPUT_SAMPLES);
+            xil_printf("ERROR sample-count must be %d\r\n", raw::input_samples);
             continue;
         }
 
-        xil_printf("READY %d %d\r\n", CNN_INPUT_SAMPLES, CNN_INPUT_CHANNELS);
+        xil_printf("READY %d %d\r\n",
+                   raw::input_samples, raw::input_channels);
         u32 sample_index = 0;
         for (sample_index = 0;
-             sample_index < CNN_INPUT_SAMPLES;
+             sample_index < raw::input_samples;
              ++sample_index) {
-            float sample[CNN_INPUT_CHANNELS];
+            float sample[raw::input_channels];
             line_status = read_line(line, sizeof(line));
             if (line_status < 0 ||
                 !parse_sample_line(line, sample)) {
-                discard_samples(CNN_INPUT_SAMPLES - sample_index - 1U);
+                discard_samples(raw::input_samples - sample_index - 1U);
                 xil_printf("ERROR invalid sample at index %d; expected %d finite values\r\n",
-                           (int)sample_index, CNN_INPUT_CHANNELS);
+                           (int)sample_index, raw::input_channels);
                 break;
             }
-            for (int channel = 0; channel < CNN_INPUT_CHANNELS; ++channel) {
-                cnn_input[sample_index * CNN_INPUT_CHANNELS + channel] =
+            for (int channel = 0; channel < raw::input_channels; ++channel) {
+                cnn_input[sample_index * raw::input_channels + channel] =
                     normalize_sample(sample[channel], channel);
             }
         }
-        if (sample_index != CNN_INPUT_SAMPLES) {
+        if (sample_index != raw::input_samples) {
             continue;
         }
 
