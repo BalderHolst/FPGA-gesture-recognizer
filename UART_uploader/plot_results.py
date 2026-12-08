@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plot FPGA-collected CNN confusion matrices from UART results."""
+"""Plot FPGA-collected CNN and SNN confusion matrices from UART results."""
 
 from __future__ import annotations
 
@@ -20,20 +20,18 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_RESULTS_PATH = ROOT / "results.csv"
 DEFAULT_OUTPUT_PATH = ROOT / "fpga_confusion_matrices.png"
 CLASS_NAMES = ("circle", "square", "triangle", "stroke", "idle")
-NETWORK_NAMES = ("RAW", "FIR", "IIR")
+NETWORK_NAMES = ("CNN", "SNN")
+FILTER_NAMES = ("RAW", "FIR", "IIR")
 
 
 def load_confusion_matrices(
     results_path: Path,
-) -> dict[str, np.ndarray]:
-    matrices = {
-        network: np.zeros((len(CLASS_NAMES), len(CLASS_NAMES)), dtype=int)
-        for network in NETWORK_NAMES
-    }
-    counts = {network: 0 for network in NETWORK_NAMES}
+) -> dict[tuple[str, str], np.ndarray]:
+    matrices: dict[tuple[str, str], np.ndarray] = {}
 
     with results_path.open(newline="", encoding="utf-8") as results_file:
         reader = csv.DictReader(results_file)
+        has_filter = "filter" in (reader.fieldnames or ())
         required = {
             "network",
             "expected_index",
@@ -46,11 +44,23 @@ def load_confusion_matrices(
             )
 
         for line_number, row in enumerate(reader, start=2):
-            network = row["network"].strip().upper()
-            if network not in matrices:
+            network_value = row["network"].strip().upper()
+            if has_filter:
+                network = network_value
+                network_filter = row["filter"].strip().upper()
+            else:
+                network = "CNN"
+                network_filter = network_value
+            if network not in NETWORK_NAMES or network_filter not in FILTER_NAMES:
                 raise ValueError(
-                    f"{results_path}:{line_number}: unknown network {network!r}"
+                    f"{results_path}:{line_number}: unknown configuration "
+                    f"{network} {network_filter}"
                 )
+            config = (network, network_filter)
+            matrix = matrices.setdefault(
+                config,
+                np.zeros((len(CLASS_NAMES), len(CLASS_NAMES)), dtype=int),
+            )
             try:
                 expected = int(row["expected_index"])
                 predicted = int(row["predicted_index"])
@@ -65,34 +75,34 @@ def load_confusion_matrices(
                 raise ValueError(
                     f"{results_path}:{line_number}: class index out of range"
                 )
-            matrices[network][expected, predicted] += 1
-            counts[network] += 1
+            matrix[expected, predicted] += 1
 
-    missing_results = [network for network in NETWORK_NAMES if counts[network] == 0]
-    if missing_results:
-        raise ValueError(
-            f"{results_path} has no results for: {', '.join(missing_results)}"
-        )
+    if not matrices:
+        raise ValueError(f"{results_path} contains no results")
     return matrices
 
 
 def plot_confusion_matrices(
-    matrices: dict[str, np.ndarray],
+    matrices: dict[tuple[str, str], np.ndarray],
     output_path: Path,
 ) -> None:
     pink_cmap = LinearSegmentedColormap.from_list(
         "fpga_pink",
         ["#fff4f8", "#f8b4ca", "#cc3d78", "#65163e"],
     )
+    configs = list(matrices)
+    column_count = min(3, len(configs))
+    row_count = (len(configs) + column_count - 1) // column_count
     figure, axes = plt.subplots(
-        1,
-        len(NETWORK_NAMES),
-        figsize=(18, 5.8),
+        row_count,
+        column_count,
+        figsize=(6 * column_count, 5.8 * row_count),
         constrained_layout=True,
     )
+    axes = np.atleast_1d(axes).ravel()
 
-    for axis, network in zip(axes, NETWORK_NAMES):
-        matrix = matrices[network]
+    for axis, (network, network_filter) in zip(axes, configs):
+        matrix = matrices[(network, network_filter)]
         image = axis.imshow(matrix, cmap=pink_cmap, vmin=0)
         correct = int(np.trace(matrix))
         total = int(matrix.sum())
@@ -114,7 +124,8 @@ def plot_confusion_matrices(
                 )
 
         axis.set_title(
-            f"CNN {network}\nAccuracy: {correct}/{total} ({accuracy:.2f}%)",
+            f"{network} {network_filter}\n"
+            f"Accuracy: {correct}/{total} ({accuracy:.2f}%)",
             fontsize=13,
             fontweight="bold",
             color="#65163e",
@@ -125,8 +136,11 @@ def plot_confusion_matrices(
         axis.set_ylabel("True class")
         axis.grid(False)
 
+    for axis in axes[len(configs):]:
+        axis.set_visible(False)
+
     figure.suptitle(
-        "CNN gesture recognition — FPGA hardware results",
+        "Gesture recognition — FPGA hardware results",
         fontsize=17,
         fontweight="bold",
         color="#4d1231",
