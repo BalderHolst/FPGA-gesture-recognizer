@@ -2,7 +2,7 @@
 <spirit:component xmlns:xilinx="http://www.xilinx.com" xmlns:spirit="http://www.spiritconsortium.org/XMLSchema/SPIRIT/1685-2009" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <spirit:vendor>xilinx.com</spirit:vendor>
   <spirit:library>hls</spirit:library>
-  <spirit:name>snn_imu</spirit:name>
+  <spirit:name>SNN_IIR</spirit:name>
   <spirit:version>1.0</spirit:version>
   <spirit:busInterfaces>
     <spirit:busInterface>
@@ -3096,7 +3096,7 @@
     <spirit:fileSet>
       <spirit:name>xilinx_xpgui_view_fileset</spirit:name>
       <spirit:file>
-        <spirit:name>xgui/snn_imu_v1_0.tcl</spirit:name>
+        <spirit:name>xgui/SNN_IIR_v1_0.tcl</spirit:name>
         <spirit:fileType>tclSource</spirit:fileType>
         <spirit:userFileType>CHECKSUM_e5f97e34</spirit:userFileType>
         <spirit:userFileType>XGUI_VERSION_2</spirit:userFileType>
@@ -3224,7 +3224,7 @@
     </spirit:parameter>
     <spirit:parameter>
       <spirit:name>Component_Name</spirit:name>
-      <spirit:value spirit:resolve="user" spirit:id="PARAM_VALUE.Component_Name" spirit:order="1">snn_imu_v1_0</spirit:value>
+      <spirit:value spirit:resolve="user" spirit:id="PARAM_VALUE.Component_Name" spirit:order="1">SNN_IIR_v1_0</spirit:value>
     </spirit:parameter>
     <spirit:parameter>
       <spirit:name>clk_period</spirit:name>
@@ -3255,10 +3255,10 @@
       <xilinx:taxonomies>
         <xilinx:taxonomy>/VITIS_HLS_IP</xilinx:taxonomy>
       </xilinx:taxonomies>
-      <xilinx:displayName>SNN_IIR</xilinx:displayName>
+      <xilinx:displayName>Snn_iir</xilinx:displayName>
       <xilinx:definitionSource>HLS</xilinx:definitionSource>
-      <xilinx:coreRevision>2114907883</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-12-08T09:44:19Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>2114908027</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2026-12-08T12:07:53Z</xilinx:coreCreationDateTime>
       <xilinx:sdxKernelAttributes>
         <xilinx:sdx_kernel>true</xilinx:sdx_kernel>
         <xilinx:sdx_kernel_type>hls</xilinx:sdx_kernel_type>
@@ -3272,7 +3272,7 @@
       <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="ec897287"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="c30d6e54"/>
       <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="1004fa1e"/>
-      <xilinx:checksum xilinx:scope="parameters" xilinx:value="b03c0430"/>
+      <xilinx:checksum xilinx:scope="parameters" xilinx:value="334553cc"/>
     </xilinx:packagingInfo>
   </spirit:vendorExtensions>
 </spirit:component>
