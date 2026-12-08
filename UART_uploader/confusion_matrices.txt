@@ -8,3 +8,23 @@ true\pred    circle    square  triangle    stroke      idle
    stroke         0         0         0        43         1
      idle         0         0         0         0        40
 
+SNN FIR
+Accuracy: 190/206 (92.23%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        36         0         0         4         0
+   square         0        34         6         1         0
+ triangle         2         0        38         1         0
+   stroke         0         0         0        42         2
+     idle         0         0         0         0        40
+
+SNN IIR
+Accuracy: 196/206 (95.15%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        37         0         1         1         1
+   square         0        38         3         0         0
+ triangle         1         0        40         0         0
+   stroke         0         0         2        41         1
+     idle         0         0         0         0        40
+
