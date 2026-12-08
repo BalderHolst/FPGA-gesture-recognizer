@@ -1,0 +1,46 @@
+INFO: [Common 17-3922] A valid Vivado Design Suite BASIC license has been detected. Your current license is active and will expire on 01-sep-2027.
+#-----------------------------------------------------------
+# Vivado v2026.1 (64-bit)
+# SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
+# IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+# SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+# Start of session at: Tue Dec  8 10:46:30 2026
+# Process ID         : 8040
+# Current directory  : C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip
+# Command line       : vivado.exe -notrace -mode batch -source run_ippack.tcl
+# Log file           : C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/vivado.log
+# Journal file       : C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip\vivado.jou
+# Running On         : DESKTOP-994O9H7
+# Platform           : Windows 11
+# Operating System   : 26300
+# Processor Detail   : Intel(R) Core(TM) i7-9850H CPU @ 2.60GHz
+# CPU Frequency      : 2592 MHz
+# CPU Physical cores : 6
+# CPU Logical cores  : 6
+# Host memory        : 16951 MB
+# Swap memory        : 6442 MB
+# Total Virtual      : 23393 MB
+# Available Virtual  : 7758 MB
+#-----------------------------------------------------------
+source run_ippack.tcl -notrace
+INFO: calling package_hls_ip ip_types=vitis sysgen json_file=C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/hls_data.json outdir=C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip srcdir=C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls ippack_options_dict= ippack_options_dict=
+INFO: Copied 1 ipmisc file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/misc
+INFO: Copied 42 verilog file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/hdl/verilog
+INFO: Copied 27 vhdl file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/hdl/vhdl
+INFO: Copied 10 swdriver file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/drivers
+ipx::create_core: Time (s): cpu = 00:00:15 ; elapsed = 00:00:13 . Memory (MB): peak = 613.316 ; gain = 271.926
+INFO: Import ports from HDL: C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/hdl/vhdl/snn_imu.vhd (snn_imu)
+INFO: Add axi4lite interface s_axi_control
+INFO: Add clock interface ap_clk
+INFO: Add reset interface ap_rst_n
+INFO: Add interrupt interface interrupt
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'C:/AMDDesignTools/2026.1/Vivado/data/ip'.
+INFO: Add axi4full interface m_axi_gmem
+INFO: Calling post_process_vitis to specialize IP
+INFO: Calling post_process_sysgen to specialize IP
+Generating sysgen info xml from json file
+INFO: Created IP C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/component.xml
+INFO: Created IP archive C:/Users/Test/Documents/Vitis/vitis_imu/SNN_RAW/SNN_RAW/hls/impl/ip/xilinx_com_hls_SNN_RAW_1_0.zip
+INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 10:46:57 2026...

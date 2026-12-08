@@ -3,8 +3,8 @@
 #ifndef SNN_IMU_PREPROC_H
 #define SNN_IMU_PREPROC_H
 
-static const float NORM_MEAN[6] = {-2.015375977e+02f, -3.785032959e+02f, -8.018431641e+03f, -1.058180523e+01f, 7.503481293e+01f, -1.280518799e+02f};
-static const float NORM_STD[6]  = {2.086471191e+03f, 1.377019409e+03f, 2.285609619e+03f, 3.956278809e+03f, 2.282541016e+03f, 5.088392090e+03f};
+static const float NORM_MEAN[6] = {-3.956162643e+01f, -5.145866089e+02f, -8.017519043e+03f, 1.395678558e+02f, 6.535025787e+01f, -1.690462341e+02f};
+static const float NORM_STD[6]  = {2.329991699e+03f, 1.819048950e+03f, 2.600809570e+03f, 4.567803711e+03f, 2.652133301e+03f, 5.761416504e+03f};
 static const float DELTA_THRESHOLD = 3.000000000e-01f;
 // IIR filter coefficients (float): y = sum(b*x) - sum(a[1:]*y)
 static const float FILT_B[3] = {4.310673133e-02f, 8.621346267e-02f, 4.310673133e-02f};
