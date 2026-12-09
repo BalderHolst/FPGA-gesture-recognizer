@@ -43,7 +43,7 @@ entity sample_clk_divider is
 end sample_clk_divider;
 
 architecture Behavioral of sample_clk_divider is
-signal divisor: unsigned(23 downto 0)   := x"125703"; -- 4800 b/s (125M/16/4800=1627) --115200 
+signal divisor: unsigned(23 downto 0)   := x"0eac02"; -- 4800 b/s (125M/16/4800=1627) --115200 
 signal count_sig: unsigned(23 downto 0) := x"000000";
 signal clk_div_sig: std_logic :='1';
 begin

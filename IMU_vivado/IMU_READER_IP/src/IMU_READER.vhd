@@ -2,7 +2,7 @@
 --Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------
 --Tool Version: Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
---Date        : Wed Dec  9 09:26:24 2026
+--Date        : Wed Dec  9 12:34:49 2026
 --Host        : adam running 64-bit major release  (build 9200)
 --Command     : generate_target IMU_READER.bd
 --Design      : IMU_READER
@@ -17,14 +17,12 @@ entity IMU_READER is
     CS : out STD_LOGIC;
     MISO : in STD_LOGIC;
     MOSI : out STD_LOGIC;
-    Output_1 : out STD_LOGIC;
     SCLK : out STD_LOGIC;
     acc_x : out STD_LOGIC_VECTOR ( 15 downto 0 );
     acc_y : out STD_LOGIC_VECTOR ( 15 downto 0 );
     acc_z : out STD_LOGIC_VECTOR ( 15 downto 0 );
-    addr : out STD_LOGIC_VECTOR ( 31 downto 0 );
     clk : in STD_LOGIC;
-    data_ready : out STD_LOGIC;
+    data_valid : out STD_LOGIC;
     en : in STD_LOGIC;
     gyro_x : out STD_LOGIC_VECTOR ( 15 downto 0 );
     gyro_y : out STD_LOGIC_VECTOR ( 15 downto 0 );
@@ -52,12 +50,6 @@ architecture STRUCTURE of IMU_READER is
     dout : out STD_LOGIC_VECTOR ( 7 downto 0 )
   );
   end component IMU_READER_Addr_ctrl_0_0;
-  component IMU_READER_addr_padder_0_0 is
-  port (
-    addr : in STD_LOGIC_VECTOR ( 3 downto 0 );
-    full_addr : out STD_LOGIC_VECTOR ( 31 downto 0 )
-  );
-  end component IMU_READER_addr_padder_0_0;
   component IMU_READER_clk_divider_0_0 is
   port (
     clk : in STD_LOGIC;
@@ -124,11 +116,11 @@ architecture STRUCTURE of IMU_READER is
   end component IMU_READER_falling_edge_detector_0_0;
   signal Addr_ctrl_0_dout : STD_LOGIC_VECTOR ( 7 downto 0 );
   signal CTRL_0_data1 : STD_LOGIC_VECTOR ( 7 downto 0 );
+  signal CTRL_0_data_ready : STD_LOGIC;
   signal addr_counter_1_count : STD_LOGIC_VECTOR ( 3 downto 0 );
   signal clk_divider_0_clk_div : STD_LOGIC;
   signal clk_divider_IMU_reg_0_clk_div : STD_LOGIC;
   signal counter_0_pulse : STD_LOGIC;
-  signal \^data_ready\ : STD_LOGIC;
   signal sample_clk_divider_0_clk_div : STD_LOGIC;
   attribute X_INTERFACE_INFO : string;
   attribute X_INTERFACE_INFO of clk : signal is "xilinx.com:signal:clock:1.0 CLK.CLK CLK";
@@ -137,7 +129,6 @@ architecture STRUCTURE of IMU_READER is
   attribute X_INTERFACE_INFO of rst : signal is "xilinx.com:signal:reset:1.0 RST.RST RST";
   attribute X_INTERFACE_PARAMETER of rst : signal is "XIL_INTERFACENAME RST.RST, INSERT_VIP 0, POLARITY ACTIVE_LOW";
 begin
-  data_ready <= \^data_ready\;
 Addr_ctrl_0: component IMU_READER_Addr_ctrl_0_0
      port map (
       addr(3 downto 0) => addr_counter_1_count(3 downto 0),
@@ -153,20 +144,15 @@ CTRL_0: component IMU_READER_CTRL_0_0
       clk => clk_divider_0_clk_div,
       cs => CS,
       data1(7 downto 0) => CTRL_0_data1(7 downto 0),
-      data_ready => \^data_ready\,
+      data_ready => CTRL_0_data_ready,
       en => en,
       rst => rst,
       sample => counter_0_pulse
     );
 addr_counter_1: component IMU_READER_addr_counter_1_0
      port map (
-      clk => \^data_ready\,
+      clk => CTRL_0_data_ready,
       count(3 downto 0) => addr_counter_1_count(3 downto 0)
-    );
-addr_padder_0: component IMU_READER_addr_padder_0_0
-     port map (
-      addr(3 downto 0) => addr_counter_1_count(3 downto 0),
-      full_addr(31 downto 0) => addr(31 downto 0)
     );
 clk_divider_0: component IMU_READER_clk_divider_0_0
      port map (
@@ -192,7 +178,7 @@ data_splitter_0: component IMU_READER_data_splitter_0_0
       acc_y(15 downto 0) => acc_y(15 downto 0),
       acc_z(15 downto 0) => acc_z(15 downto 0),
       data(7 downto 0) => CTRL_0_data1(7 downto 0),
-      data_ready => \^data_ready\,
+      data_ready => CTRL_0_data_ready,
       gyro_x(15 downto 0) => gyro_x(15 downto 0),
       gyro_y(15 downto 0) => gyro_y(15 downto 0),
       gyro_z(15 downto 0) => gyro_z(15 downto 0),
@@ -202,7 +188,7 @@ data_splitter_0: component IMU_READER_data_splitter_0_0
 falling_edge_detector_0: component IMU_READER_falling_edge_detector_0_0
      port map (
       Input_1 => sample_clk_divider_0_clk_div,
-      Output_1 => Output_1,
+      Output_1 => data_valid,
       clk => clk
     );
 sample_clk_divider_0: component IMU_READER_sample_clk_divider_0_0
