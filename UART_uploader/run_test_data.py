@@ -13,7 +13,7 @@ shared test split; the board applies the selected SNN preprocessing.
 
 Examples:
   python UART_uploader/run_test_data.py --port /dev/ttyUSB0
-  python UART_uploader/run_test_data.py --port /dev/ttyUSB0 --networks CNN SNN
+  python UART_uploader/run_test_data.py --port /dev/ttyUSB0 -n 5
   python UART_uploader/run_test_data.py --port /dev/ttyUSB0 \
       --combos CNN:RAW SNN:FIR SNN:IIR
 """
@@ -41,6 +41,35 @@ DEFAULT_RESULTS_PATH = Path(__file__).resolve().parent / "results.csv"
 DEFAULT_REPORT_PATH = Path(__file__).resolve().parent / "confusion_matrices.txt"
 
 Config = tuple[str, str]
+
+
+def positive_int(value: str) -> int:
+    parsed = int(value)
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("value must be at least 1")
+    return parsed
+
+
+def limit_samples_per_class(
+    samples: np.ndarray,
+    labels: np.ndarray,
+    filenames: np.ndarray,
+    limit: int | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    if limit is None:
+        return samples, labels, filenames
+
+    class_counts = np.zeros(len(CLASS_NAMES), dtype=np.int32)
+    selected_indices = []
+    for index, label in enumerate(labels):
+        if class_counts[label] < limit:
+            selected_indices.append(index)
+            class_counts[label] += 1
+    return (
+        samples[selected_indices],
+        labels[selected_indices],
+        filenames[selected_indices],
+    )
 
 
 def load_cnn_test_signals(
@@ -278,6 +307,7 @@ def run(
     timeout: float,
     results_path: Path,
     report_path: Path,
+    samples_per_class: int | None,
 ) -> None:
     try:
         import serial
@@ -325,6 +355,18 @@ def run(
                 samples, labels, filenames = load_snn_test_signals(snn_data_root)
                 input_samples = SNN_INPUT_SAMPLES
                 channel_names = SNN_CHANNEL_NAMES
+
+            samples, labels, filenames = limit_samples_per_class(
+                samples,
+                labels,
+                filenames,
+                samples_per_class,
+            )
+            if samples_per_class is not None:
+                print(
+                    f"Uploading at most {samples_per_class} samples per class "
+                    f"({len(samples)} total)"
+                )
 
             command = f"{network} {network_filter}"
             print(f"\n=== {command} ===")
@@ -483,8 +525,8 @@ def main() -> int:
         nargs="+",
         choices=[name.lower() for name in NETWORK_NAMES],
         type=str.lower,
-        default=["cnn"],
-        help="network types to test (default: cnn)",
+        default=[name.lower() for name in NETWORK_NAMES],
+        help="network types to test (default: cnn snn)",
     )
     parser.add_argument(
         "--filters",
@@ -499,6 +541,12 @@ def main() -> int:
         nargs="+",
         metavar="NETWORK:FILTER",
         help="exact combinations, overriding --networks and --filters",
+    )
+    parser.add_argument(
+        "-n",
+        type=positive_int,
+        metavar="N",
+        help="maximum samples to upload for each class (default: all)",
     )
     parser.add_argument("--timeout", type=float, default=30.0,
                         help="seconds to wait for each board response")
@@ -531,6 +579,7 @@ def main() -> int:
             args.timeout,
             args.results,
             args.report,
+            args.n,
         )
     except (OSError, RuntimeError, TimeoutError, ValueError) as error:
         print(f"ERROR: {error}", file=sys.stderr)

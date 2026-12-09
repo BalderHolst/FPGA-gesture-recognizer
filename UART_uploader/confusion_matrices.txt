@@ -1,30 +1,30 @@
-SNN RAW
-Accuracy: 197/206 (95.63%)
+CNN RAW
+Accuracy: 21/25 (84.00%)
 Confusion matrix (rows=true, columns=predicted):
 true\pred    circle    square  triangle    stroke      idle
-   circle        38         1         0         0         1
-   square         0        41         0         0         0
- triangle         1         4        35         1         0
-   stroke         0         0         0        43         1
-     idle         0         0         0         0        40
+   circle         4         0         0         1         0
+   square         0         5         0         0         0
+ triangle         0         1         4         0         0
+   stroke         0         0         0         3         2
+     idle         0         0         0         0         5
 
-SNN FIR
-Accuracy: 190/206 (92.23%)
+CNN FIR
+Accuracy: 20/25 (80.00%)
 Confusion matrix (rows=true, columns=predicted):
 true\pred    circle    square  triangle    stroke      idle
-   circle        36         0         0         4         0
-   square         0        34         6         1         0
- triangle         2         0        38         1         0
-   stroke         0         0         0        42         2
-     idle         0         0         0         0        40
+   circle         3         0         0         2         0
+   square         0         5         0         0         0
+ triangle         0         0         5         0         0
+   stroke         0         0         0         2         3
+     idle         0         0         0         0         5
 
-SNN IIR
-Accuracy: 196/206 (95.15%)
+CNN IIR
+Accuracy: 21/25 (84.00%)
 Confusion matrix (rows=true, columns=predicted):
 true\pred    circle    square  triangle    stroke      idle
-   circle        37         0         1         1         1
-   square         0        38         3         0         0
- triangle         1         0        40         0         0
-   stroke         0         0         2        41         1
-     idle         0         0         0         0        40
+   circle         2         0         0         3         0
+   square         0         5         0         0         0
+ triangle         0         0         5         0         0
+   stroke         0         0         0         4         1
+     idle         0         0         0         0         5
 
