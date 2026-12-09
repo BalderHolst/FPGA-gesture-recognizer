@@ -106,12 +106,15 @@ namespace snn_iir {
 #define SNN_PREDICTION_OFFSET 0x1cU
 #define SNN_SCORES_OFFSET 0x40U
 #if defined(XPAR_AXI_BRAM_CTRL_0_BASEADDR)
-#define SNN_SPIKE_BUFFER_CPU_ADDR XPAR_AXI_BRAM_CTRL_0_BASEADDR
+#define SNN_SPIKE_BUFFER_BRAM_BASE XPAR_AXI_BRAM_CTRL_0_BASEADDR
 #elif defined(XPAR_AXI_BRAM_CTRL_0_CTRL_BASEADDR)
-#define SNN_SPIKE_BUFFER_CPU_ADDR XPAR_AXI_BRAM_CTRL_0_CTRL_BASEADDR
+#define SNN_SPIKE_BUFFER_BRAM_BASE XPAR_AXI_BRAM_CTRL_0_CTRL_BASEADDR
 #else
-#define SNN_SPIKE_BUFFER_CPU_ADDR 0x40020000U
+#define SNN_SPIKE_BUFFER_BRAM_BASE 0x40020000U
 #endif
+#define SNN_SPIKE_BUFFER_OFFSET 0x100U
+#define SNN_SPIKE_BUFFER_CPU_ADDR \
+    (SNN_SPIKE_BUFFER_BRAM_BASE + SNN_SPIKE_BUFFER_OFFSET)
 #define SNN_SPIKE_BUFFER_IP_ADDR SNN_SPIKE_BUFFER_CPU_ADDR
 #define SNN_INPUT_SAMPLES 208U
 #define SNN_INPUT_CHANNELS 6U
@@ -148,6 +151,14 @@ static_assert(sizeof(snn_fir_bit) % sizeof(u32) == 0,
               "SNN FIR partial bitstream must contain complete 32-bit words");
 static_assert(sizeof(snn_iir_bit) % sizeof(u32) == 0,
               "SNN IIR partial bitstream must contain complete 32-bit words");
+static_assert(
+    SNN_SPIKE_BUFFER_OFFSET >= 0x18U,
+    "SNN spike buffer overlaps the six live IMU samples"
+);
+static_assert(
+    SNN_SPIKE_BUFFER_OFFSET + (SNN_INPUT_SAMPLES / 2U) * sizeof(u32) <= 0x2000U,
+    "SNN spike buffer exceeds the 8 KiB BRAM"
+);
 static int16_t cnn_input[raw::input_samples * raw::input_channels]
     __attribute__((aligned(64)));
 static int16_t cnn_logits[raw::class_count] __attribute__((aligned(64)));
