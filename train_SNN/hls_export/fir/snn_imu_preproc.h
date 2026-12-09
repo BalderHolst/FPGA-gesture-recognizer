@@ -1,0 +1,14 @@
+#ifndef SNN_IMU_PREPROC_H_FIR
+#define SNN_IMU_PREPROC_H_FIR
+static const float SNN_NORM_MEAN[3] = {-32.2720528f, -550.514526f, 66.8781433f};
+
+static const float SNN_NORM_STD[3] = {2467.20728f, 1932.57812f, 2783.16943f};
+
+static const float SNN_DELTA_THRESHOLD = 0.3f;
+static const float SNN_FILTER_B[31] = {0.00139191289f, 0.000947942864f, -7.15589978e-19f, -0.0020613991f, -0.00550912607f, -0.00975900644f, -0.013107516f, -0.012930569f, -0.00637578681f, 0.00862820344f, 0.0323844552f, 0.0628455633f, 0.0957167358f, 0.125302292f, 0.145891057f, 0.153270482f, 0.145891057f, 0.125302292f, 0.0957167358f, 0.0628455633f, 0.0323844552f, 0.00862820344f, -0.00637578681f, -0.012930569f, -0.013107516f, -0.00975900644f, -0.00550912607f, -0.0020613991f, -7.15589978e-19f, 0.000947942864f, 0.00139191289f};
+
+static const float SNN_FILTER_A[1] = {1.0f};
+
+static const char* const snn_channel_names[3] = {"ACC_X", "ACC_Y", "GYRO_Y"};
+static const char* const snn_gesture_names[5] = {"circle", "square", "triangle", "stroke", "idle"};
+#endif  // SNN_IMU_PREPROC_H_FIR
