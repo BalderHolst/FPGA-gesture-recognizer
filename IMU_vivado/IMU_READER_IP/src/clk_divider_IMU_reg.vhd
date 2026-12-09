@@ -43,7 +43,7 @@ entity clk_divider_IMU_reg is
 end clk_divider_IMU_reg;
 
 architecture Behavioral of clk_divider_IMU_reg is
-signal divisor: unsigned(15 downto 0) := x"012c"; -- 4800 b/s (125M/16/4800=1627) --115200 
+signal divisor: unsigned(15 downto 0) := x"0127"; -- 4800 b/s (125M/16/4800=1627) --115200 
 signal count_sig: unsigned(15 downto 0) := x"0000";
 signal clk_div_sig: std_logic :='1';
 begin
