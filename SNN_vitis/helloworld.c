@@ -17,7 +17,37 @@
 #include "xparameters.h"
 #include "xil_printf.h"
 #include "xil_io.h"
-#include "xsnn_imu.h"            // driver generated from the HLS IP
+// ---------------------------------------------------------------------------
+// SNN IP registers, accessed directly (no generated driver needed, so the
+// code works for every IP name: snn_imu, SNN_RAW, SNN_FIR, SNN_IIR).
+// Offsets from the HLS synthesis report (s_axi_control):
+// ---------------------------------------------------------------------------
+#include "xil_types.h"
+#include "xstatus.h"
+#define SNN_CTRL      0x00U   // bit 0 ap_start, bit 1 ap_done, bit 2 ap_idle
+#define SNN_SPIKES_LO 0x10U   // address of the spike buffer, low 32 bit
+#define SNN_SPIKES_HI 0x14U   // address of the spike buffer, high 32 bit
+#define SNN_PRED      0x1CU   // predicted class (argmax)
+#define SNN_SCORES    0x40U   // 5 x int64 scores, low word first
+
+typedef struct { UINTPTR base; } XSnn;
+
+static int XSnn_Initialize(XSnn *s, UINTPTR base) { s->base = base; return XST_SUCCESS; }
+static void XSnn_Set_spikes(XSnn *s, u64 addr) {
+    Xil_Out32(s->base + SNN_SPIKES_LO, (u32)addr);
+    Xil_Out32(s->base + SNN_SPIKES_HI, (u32)(addr >> 32));
+}
+static void XSnn_Start(XSnn *s) {
+    u32 ctrl = Xil_In32(s->base + SNN_CTRL) & 0x80U;       // keep auto_restart bit
+    Xil_Out32(s->base + SNN_CTRL, ctrl | 0x01U);
+}
+static u32 XSnn_IsDone(XSnn *s) { return (Xil_In32(s->base + SNN_CTRL) >> 1) & 0x1U; }
+static u32 XSnn_Get_pred_r(XSnn *s) { return Xil_In32(s->base + SNN_PRED); }
+static void XSnn_Read_scores_Words(XSnn *s, int offset, u32 *data, int length) {
+    for (int i = 0; i < length; i++)
+        data[i] = Xil_In32(s->base + SNN_SCORES + 4U * (u32)(offset + i));
+}
+
 #include "snn_imu_testdata.h"    // from train_SNN/hls_export/<variant>/ (train_SNNs.ipynb)
 #include "snn_imu_preproc.h"     // snn_gesture_names (same folder)
 
@@ -35,7 +65,7 @@
 #elif defined(XPAR_SNN_RAW_0_BASEADDR)
 #define SNN_BASEADDR XPAR_SNN_RAW_0_BASEADDR
 #else
-#error "Base address not found: open xparameters.h, search for SNN_IMU and set SNN_BASEADDR by hand"
+#define SNN_BASEADDR 0x43C00000U   // from the Vivado Address Editor (s_axi_control)
 #endif
 
 // ---------------------------------------------------------------------------
@@ -75,7 +105,7 @@ static ticks_t timer_now(void) {
 }
 
 // ---------------------------------------------------------------------------
-#define T_STEPS (sizeof(SNN_TEST_SPIKES[0]) / sizeof(SNN_TEST_SPIKES[0][0]))   // 350
+#define T_STEPS (sizeof(SNN_TEST_SPIKES[0]) / sizeof(SNN_TEST_SPIKES[0][0]))   // 208 in the current export
 #define N_CLASS 5
 
 // Spike buffer in the AXI BRAM (see Vivado Address Editor: axi_bram_ctrl_0 at 0x4000_0000, 8K).
@@ -98,23 +128,23 @@ static void send_bytes(const void *data, int n) {
 // ---------------------------------------------------------------------------
 // Run the SNN on the window that is already in the BRAM
 // ---------------------------------------------------------------------------
-static int run_snn(XSnn_imu *snn, long long scores[N_CLASS], ticks_t *ticks) {
+static int run_snn(XSnn *snn, long long scores[N_CLASS], ticks_t *ticks) {
     ticks_t t0 = timer_now();
-    XSnn_imu_Start(snn);
-    while (!XSnn_imu_IsDone(snn)) { }
+    XSnn_Start(snn);
+    while (!XSnn_IsDone(snn)) { }
     *ticks = timer_now() - t0;
 
     u32 words[2 * N_CLASS];
-    XSnn_imu_Read_scores_Words(snn, 0, (word_type *)words, 2 * N_CLASS);
+    XSnn_Read_scores_Words(snn, 0, words, 2 * N_CLASS);
     for (int c = 0; c < N_CLASS; c++)
         scores[c] = (long long)(((u64)words[2 * c + 1] << 32) | words[2 * c]);
-    return (int)XSnn_imu_Get_pred_r(snn);
+    return (int)XSnn_Get_pred_r(snn);
 }
 
 // ---------------------------------------------------------------------------
 // 1) Self-test with the test windows in snn_imu_testdata.h
 // ---------------------------------------------------------------------------
-static void self_test(XSnn_imu *snn) {
+static void self_test(XSnn *snn) {
     int correct = 0, pred_mismatch = 0, score_mismatch = 0;
     int cm[N_CLASS][N_CLASS] = {{0}};
     ticks_t t_total = 0;
@@ -163,7 +193,7 @@ static void self_test(XSnn_imu *snn) {
 // ---------------------------------------------------------------------------
 // 2) UART replay: receive a window from the PC, run the SNN, send the result
 // ---------------------------------------------------------------------------
-static void uart_replay(XSnn_imu *snn) {
+static void uart_replay(XSnn *snn) {
     xil_printf("\r\nREADY: waiting for spike windows from uart_test.py (%d words each)\r\n", (int)T_STEPS);
 
     while (1) {
@@ -194,16 +224,16 @@ static void uart_replay(XSnn_imu *snn) {
 
 // ---------------------------------------------------------------------------
 int main(void) {
-    XSnn_imu snn;
+    XSnn snn;
 
     xil_printf("\r\n===== SNN IMU board test =====\r\n");
     timer_start();
 
-    if (XSnn_imu_Initialize(&snn, SNN_BASEADDR) != XST_SUCCESS) {
-        xil_printf("ERROR: XSnn_imu_Initialize failed\r\n");
+    if (XSnn_Initialize(&snn, SNN_BASEADDR) != XST_SUCCESS) {
+        xil_printf("ERROR: SNN driver Initialize failed\r\n");
         return -1;
     }
-    XSnn_imu_Set_spikes(&snn, (u64)SPIKE_BUF_ADDR);              // where the IP reads the spikes
+    XSnn_Set_spikes(&snn, (u64)SPIKE_BUF_ADDR);              // where the IP reads the spikes
 
     self_test(&snn);        // 1) built-in test windows
     uart_replay(&snn);      // 2) windows from the PC (never returns)
