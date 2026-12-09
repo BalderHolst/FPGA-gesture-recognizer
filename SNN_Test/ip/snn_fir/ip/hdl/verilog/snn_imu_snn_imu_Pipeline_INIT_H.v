@@ -46,13 +46,13 @@ reg ap_idle;
 (* fsm_encoding = "none" *) reg   [0:0] ap_CS_fsm;
 wire    ap_CS_fsm_state1;
 reg    ap_block_state1_pp0_stage0_iter0;
-wire   [0:0] icmp_ln21_fu_72_p2;
+wire   [0:0] icmp_ln22_fu_72_p2;
 reg    ap_condition_exit_pp0_iter0_stage0;
 wire    ap_loop_exit_ready;
 reg    ap_ready_int;
-wire   [63:0] zext_ln21_fu_84_p1;
+wire   [63:0] zext_ln22_fu_84_p1;
 reg   [6:0] h_fu_32;
-wire   [6:0] add_ln21_fu_78_p2;
+wire   [6:0] add_ln22_fu_78_p2;
 wire    ap_loop_init;
 reg   [6:0] ap_sig_allocacmp_h_1;
 reg    mem1_we0_local;
@@ -113,8 +113,8 @@ end
 
 always @ (posedge ap_clk) begin
     if (((1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
-        if ((icmp_ln21_fu_72_p2 == 1'd0)) begin
-            h_fu_32 <= add_ln21_fu_78_p2;
+        if ((icmp_ln22_fu_72_p2 == 1'd0)) begin
+            h_fu_32 <= add_ln22_fu_78_p2;
         end else if ((ap_loop_init == 1'b1)) begin
             h_fu_32 <= 7'd0;
         end
@@ -130,7 +130,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((icmp_ln21_fu_72_p2 == 1'd1) & (1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
+    if (((icmp_ln22_fu_72_p2 == 1'd1) & (1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
         ap_condition_exit_pp0_iter0_stage0 = 1'b1;
     end else begin
         ap_condition_exit_pp0_iter0_stage0 = 1'b0;
@@ -178,7 +178,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((icmp_ln21_fu_72_p2 == 1'd0) & (1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
+    if (((icmp_ln22_fu_72_p2 == 1'd0) & (1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
         mem1_we0_local = 1'b1;
     end else begin
         mem1_we0_local = 1'b0;
@@ -194,7 +194,7 @@ always @ (*) begin
 end
 
 always @ (*) begin
-    if (((icmp_ln21_fu_72_p2 == 1'd0) & (1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
+    if (((icmp_ln22_fu_72_p2 == 1'd0) & (1'b0 == ap_block_state1_pp0_stage0_iter0) & (1'b1 == ap_CS_fsm_state1))) begin
         spk1_we0_local = 1'b1;
     end else begin
         spk1_we0_local = 1'b0;
@@ -212,7 +212,7 @@ always @ (*) begin
     endcase
 end
 
-assign add_ln21_fu_78_p2 = (ap_sig_allocacmp_h_1 + 7'd1);
+assign add_ln22_fu_78_p2 = (ap_sig_allocacmp_h_1 + 7'd1);
 
 assign ap_CS_fsm_state1 = ap_CS_fsm[32'd0];
 
@@ -226,9 +226,9 @@ assign ap_loop_exit_ready = ap_condition_exit_pp0_iter0_stage0;
 
 assign ap_ready = ap_ready_sig;
 
-assign icmp_ln21_fu_72_p2 = ((ap_sig_allocacmp_h_1 == 7'd64) ? 1'b1 : 1'b0);
+assign icmp_ln22_fu_72_p2 = ((ap_sig_allocacmp_h_1 == 7'd64) ? 1'b1 : 1'b0);
 
-assign mem1_address0 = zext_ln21_fu_84_p1;
+assign mem1_address0 = zext_ln22_fu_84_p1;
 
 assign mem1_ce0 = mem1_ce0_local;
 
@@ -236,7 +236,7 @@ assign mem1_d0 = 32'd0;
 
 assign mem1_we0 = mem1_we0_local;
 
-assign spk1_address0 = zext_ln21_fu_84_p1;
+assign spk1_address0 = zext_ln22_fu_84_p1;
 
 assign spk1_ce0 = spk1_ce0_local;
 
@@ -244,6 +244,6 @@ assign spk1_d0 = 1'd0;
 
 assign spk1_we0 = spk1_we0_local;
 
-assign zext_ln21_fu_84_p1 = ap_sig_allocacmp_h_1;
+assign zext_ln22_fu_84_p1 = ap_sig_allocacmp_h_1;
 
 endmodule //snn_imu_snn_imu_Pipeline_INIT_H

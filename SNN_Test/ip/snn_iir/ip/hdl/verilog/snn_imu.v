@@ -6,7 +6,7 @@
 
 `timescale 1 ns / 1 ps 
 
-(* CORE_GENERATION_INFO="snn_imu_snn_imu,hls_ip_2026_1,{HLS_INPUT_TYPE=cxx,HLS_INPUT_FLOAT=0,HLS_INPUT_FIXED=0,HLS_INPUT_PART=xc7z020-clg400-1,HLS_INPUT_CLOCK=10.000000,HLS_INPUT_ARCH=others,HLS_SYN_CLOCK=7.300000,HLS_SYN_LAT=92021,HLS_SYN_TPT=none,HLS_SYN_MEM=6,HLS_SYN_DSP=0,HLS_SYN_FF=3352,HLS_SYN_LUT=3691,HLS_VERSION=2026_1}" *)
+(* CORE_GENERATION_INFO="snn_imu_snn_imu,hls_ip_2026_1,{HLS_INPUT_TYPE=cxx,HLS_INPUT_FLOAT=0,HLS_INPUT_FIXED=0,HLS_INPUT_PART=xc7z020-clg400-1,HLS_INPUT_CLOCK=10.000000,HLS_INPUT_ARCH=others,HLS_SYN_CLOCK=7.300000,HLS_SYN_LAT=92021,HLS_SYN_TPT=none,HLS_SYN_MEM=13,HLS_SYN_DSP=0,HLS_SYN_FF=3269,HLS_SYN_LUT=3617,HLS_VERSION=2026_1}" *)
 
 (* DowngradeIPIdentifiedWarnings="yes" *)
 module snn_imu (
@@ -194,16 +194,16 @@ wire    ap_CS_fsm_state1;
 reg    ap_ready;
 wire   [63:0] spikes;
 reg    pred_r_ap_vld;
-wire   [2:0] B2_address0;
-wire   [10:0] B2_q0;
+wire   [2:0] SNN_B2_address0;
+wire   [11:0] SNN_B2_q0;
 reg    gmem_blk_n_AR;
 wire    ap_CS_fsm_state3;
 reg    gmem_blk_n_R;
 wire    ap_CS_fsm_state12;
 reg   [63:0] gmem_addr_reg_949;
 wire    ap_CS_fsm_state2;
-wire   [7:0] add_ln26_fu_488_p2;
-reg   [7:0] add_ln26_reg_958;
+wire   [7:0] add_ln27_fu_488_p2;
+reg   [7:0] add_ln27_reg_958;
 wire    ap_CS_fsm_state11;
 reg   [63:0] best_val_reg_963;
 reg   [63:0] score_1_load_reg_968;
@@ -226,7 +226,7 @@ reg   [0:0] tmp_27_reg_1043;
 wire   [2:0] add_ln47_fu_604_p2;
 reg   [2:0] add_ln47_reg_1051;
 wire    ap_CS_fsm_state14;
-reg   [10:0] acc_reg_1061;
+reg   [11:0] acc_reg_1061;
 wire    ap_CS_fsm_state15;
 wire  signed [31:0] tmp_1_fu_634_p13;
 reg  signed [31:0] tmp_1_reg_1066;
@@ -316,13 +316,13 @@ wire    ap_CS_fsm_state19;
 wire    ap_CS_fsm_state13;
 reg    grp_snn_imu_Pipeline_INIT_H_fu_310_ap_start_reg;
 reg    grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg;
-wire   [0:0] icmp_ln26_fu_482_p2;
+wire   [0:0] icmp_ln27_fu_482_p2;
 wire    ap_CS_fsm_state20;
 reg    grp_snn_imu_Pipeline_HIDDEN_fu_330_ap_start_reg;
 reg    grp_snn_imu_Pipeline_HID_fu_374_ap_start_reg;
 wire   [63:0] zext_ln47_fu_610_p1;
 wire   [0:0] icmp_ln47_fu_598_p2;
-wire  signed [63:0] sext_ln26_fu_469_p1;
+wire  signed [63:0] sext_ln27_fu_469_p1;
 reg   [7:0] t_fu_200;
 wire    ap_CS_fsm_state21;
 reg   [31:0] mem2_fu_220;
@@ -336,7 +336,7 @@ reg   [63:0] score_1_fu_244;
 reg   [63:0] score_2_fu_248;
 reg   [63:0] score_3_fu_252;
 reg   [63:0] score_4_fu_256;
-reg    B2_ce0_local;
+reg    SNN_B2_ce0_local;
 wire   [62:0] trunc_ln_fu_459_p4;
 wire   [31:0] tmp_1_fu_634_p11;
 wire   [40:0] tmp_28_fu_670_p3;
@@ -407,16 +407,16 @@ initial begin
 #0 score_4_fu_256 = 64'd0;
 end
 
-snn_imu_B2_ROM_AUTO_1R #(
-    .DataWidth( 11 ),
+snn_imu_SNN_B2_ROM_AUTO_1R #(
+    .DataWidth( 12 ),
     .AddressRange( 5 ),
     .AddressWidth( 3 ))
-B2_U(
+SNN_B2_U(
     .clk(ap_clk),
     .reset(ap_rst_n_inv),
-    .address0(B2_address0),
-    .ce0(B2_ce0_local),
-    .q0(B2_q0)
+    .address0(SNN_B2_address0),
+    .ce0(SNN_B2_ce0_local),
+    .q0(SNN_B2_q0)
 );
 
 snn_imu_mem1_RAM_AUTO_1R1W #(
@@ -736,7 +736,7 @@ always @ (posedge ap_clk) begin
     if (ap_rst_n_inv == 1'b1) begin
         grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg <= 1'b0;
     end else begin
-        if (((icmp_ln26_fu_482_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state11))) begin
+        if (((icmp_ln27_fu_482_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state11))) begin
             grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg <= 1'b1;
         end else if ((grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_ready == 1'b1)) begin
             grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg <= 1'b0;
@@ -872,13 +872,13 @@ always @ (posedge ap_clk) begin
     if (((ap_start == 1'b1) & (1'b1 == ap_CS_fsm_state1))) begin
         t_fu_200 <= 8'd0;
     end else if (((icmp_ln47_fu_598_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state14))) begin
-        t_fu_200 <= add_ln26_reg_958;
+        t_fu_200 <= add_ln27_reg_958;
     end
 end
 
 always @ (posedge ap_clk) begin
     if ((1'b1 == ap_CS_fsm_state15)) begin
-        acc_reg_1061 <= B2_q0;
+        acc_reg_1061 <= SNN_B2_q0;
         sub_ln54_reg_1073[46 : 9] <= sub_ln54_fu_682_p2[46 : 9];
         tmp_1_reg_1066 <= tmp_1_fu_634_p13;
     end
@@ -886,7 +886,7 @@ end
 
 always @ (posedge ap_clk) begin
     if ((1'b1 == ap_CS_fsm_state11)) begin
-        add_ln26_reg_958 <= add_ln26_fu_488_p2;
+        add_ln27_reg_958 <= add_ln27_fu_488_p2;
         best_val_reg_963 <= score_fu_240;
         score_1_load_reg_968 <= score_1_fu_244;
         score_2_load_reg_973 <= score_2_fu_248;
@@ -903,7 +903,7 @@ end
 
 always @ (posedge ap_clk) begin
     if ((1'b1 == ap_CS_fsm_state2)) begin
-        gmem_addr_reg_949 <= sext_ln26_fu_469_p1;
+        gmem_addr_reg_949 <= sext_ln27_fu_469_p1;
     end
 end
 
@@ -945,9 +945,9 @@ end
 
 always @ (*) begin
     if ((1'b1 == ap_CS_fsm_state14)) begin
-        B2_ce0_local = 1'b1;
+        SNN_B2_ce0_local = 1'b1;
     end else begin
-        B2_ce0_local = 1'b0;
+        SNN_B2_ce0_local = 1'b0;
     end
 end
 
@@ -1244,7 +1244,7 @@ always @ (*) begin
             ap_NS_fsm = ap_ST_fsm_state11;
         end
         ap_ST_fsm_state11 : begin
-            if (((icmp_ln26_fu_482_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state11))) begin
+            if (((icmp_ln27_fu_482_p2 == 1'd1) & (1'b1 == ap_CS_fsm_state11))) begin
                 ap_NS_fsm = ap_ST_fsm_state20;
             end else begin
                 ap_NS_fsm = ap_ST_fsm_state12;
@@ -1306,9 +1306,9 @@ always @ (*) begin
     endcase
 end
 
-assign B2_address0 = zext_ln47_fu_610_p1;
+assign SNN_B2_address0 = zext_ln47_fu_610_p1;
 
-assign add_ln26_fu_488_p2 = (t_fu_200 + 8'd1);
+assign add_ln27_fu_488_p2 = (t_fu_200 + 8'd1);
 
 assign add_ln47_fu_604_p2 = (c_1_reg_298 + 3'd1);
 
@@ -1358,7 +1358,7 @@ assign grp_snn_imu_Pipeline_HID_fu_374_ap_start = grp_snn_imu_Pipeline_HID_fu_37
 
 assign grp_snn_imu_Pipeline_INIT_H_fu_310_ap_start = grp_snn_imu_Pipeline_INIT_H_fu_310_ap_start_reg;
 
-assign icmp_ln26_fu_482_p2 = ((t_fu_200 == 8'd208) ? 1'b1 : 1'b0);
+assign icmp_ln27_fu_482_p2 = ((t_fu_200 == 8'd208) ? 1'b1 : 1'b0);
 
 assign icmp_ln47_fu_598_p2 = ((c_1_reg_298 == 3'd5) ? 1'b1 : 1'b0);
 
@@ -1368,7 +1368,7 @@ assign p_shl_fu_662_p3 = {{tmp_1_fu_634_p13}, {15'd0}};
 
 assign score_5_fu_793_p2 = ($signed(tmp_2_fu_765_p13) + $signed(sext_ln56_fu_762_p1));
 
-assign sext_ln26_fu_469_p1 = $signed(trunc_ln_fu_459_p4);
+assign sext_ln27_fu_469_p1 = $signed(trunc_ln_fu_459_p4);
 
 assign sext_ln54_1_fu_678_p1 = $signed(tmp_28_fu_670_p3);
 

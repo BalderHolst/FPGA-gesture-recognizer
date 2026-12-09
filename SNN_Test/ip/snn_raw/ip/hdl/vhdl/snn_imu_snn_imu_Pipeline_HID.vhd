@@ -16,7 +16,7 @@ port (
     ap_done : OUT STD_LOGIC;
     ap_idle : OUT STD_LOGIC;
     ap_ready : OUT STD_LOGIC;
-    sext_ln48 : IN STD_LOGIC_VECTOR (11 downto 0);
+    sext_ln48 : IN STD_LOGIC_VECTOR (10 downto 0);
     zext_ln52 : IN STD_LOGIC_VECTOR (8 downto 0);
     spk1_address0 : OUT STD_LOGIC_VECTOR (5 downto 0);
     spk1_ce0 : OUT STD_LOGIC;
@@ -56,12 +56,12 @@ attribute shreg_extract : string;
     signal ap_condition_exit_pp0_iter0_stage0 : STD_LOGIC;
     signal ap_loop_exit_ready : STD_LOGIC;
     signal ap_ready_int : STD_LOGIC;
-    signal W2_address0 : STD_LOGIC_VECTOR (8 downto 0);
-    signal W2_q0 : STD_LOGIC_VECTOR (15 downto 0);
+    signal SNN_W2_address0 : STD_LOGIC_VECTOR (8 downto 0);
+    signal SNN_W2_q0 : STD_LOGIC_VECTOR (15 downto 0);
     signal ap_block_pp0_stage0_11001 : BOOLEAN;
     signal h_2_reg_192 : STD_LOGIC_VECTOR (6 downto 0);
     signal icmp_ln50_reg_197 : STD_LOGIC_VECTOR (0 downto 0);
-    signal W2_load_reg_211 : STD_LOGIC_VECTOR (15 downto 0);
+    signal SNN_W2_load_reg_211 : STD_LOGIC_VECTOR (15 downto 0);
     signal zext_ln52_2_fu_134_p1 : STD_LOGIC_VECTOR (63 downto 0);
     signal ap_block_pp0_stage0 : BOOLEAN;
     signal zext_ln50_fu_144_p1 : STD_LOGIC_VECTOR (63 downto 0);
@@ -74,7 +74,7 @@ attribute shreg_extract : string;
     signal add_ln50_fu_118_p2 : STD_LOGIC_VECTOR (6 downto 0);
     signal ap_sig_allocacmp_h_2 : STD_LOGIC_VECTOR (6 downto 0);
     signal ap_block_pp0_stage0_01001 : BOOLEAN;
-    signal W2_ce0_local : STD_LOGIC;
+    signal SNN_W2_ce0_local : STD_LOGIC;
     signal spk1_ce0_local : STD_LOGIC;
     signal zext_ln52_1_fu_124_p1 : STD_LOGIC_VECTOR (8 downto 0);
     signal add_ln52_fu_128_p2 : STD_LOGIC_VECTOR (8 downto 0);
@@ -90,7 +90,7 @@ attribute shreg_extract : string;
     signal ap_done_sig : STD_LOGIC;
     signal ap_ce_reg : STD_LOGIC;
 
-    component snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R IS
+    component snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R IS
     generic (
         DataWidth : INTEGER;
         AddressRange : INTEGER;
@@ -123,7 +123,7 @@ attribute shreg_extract : string;
 
 
 begin
-    W2_U : component snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R
+    SNN_W2_U : component snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R
     generic map (
         DataWidth => 16,
         AddressRange => 320,
@@ -131,9 +131,9 @@ begin
     port map (
         clk => ap_clk,
         reset => ap_rst,
-        address0 => W2_address0,
-        ce0 => W2_ce0_local,
-        q0 => W2_q0);
+        address0 => SNN_W2_address0,
+        ce0 => SNN_W2_ce0_local,
+        q0 => SNN_W2_q0);
 
     flow_control_loop_pipe_sequential_init_U : component snn_imu_flow_control_loop_pipe_sequential_init
     port map (
@@ -241,7 +241,7 @@ begin
     begin
         if (ap_clk'event and ap_clk = '1') then
             if (((ap_const_boolean_0 = ap_block_pp0_stage0_11001) and (ap_const_logic_1 = ap_CS_fsm_pp0_stage0))) then
-                W2_load_reg_211 <= W2_q0;
+                SNN_W2_load_reg_211 <= SNN_W2_q0;
                 ap_loop_exit_ready_pp0_iter1_reg <= ap_loop_exit_ready;
                 h_2_reg_192 <= ap_sig_allocacmp_h_2;
                 icmp_ln50_reg_197 <= icmp_ln50_fu_112_p2;
@@ -258,14 +258,14 @@ begin
                 ap_NS_fsm <= "X";
         end case;
     end process;
-    W2_address0 <= zext_ln52_2_fu_134_p1(9 - 1 downto 0);
+    SNN_W2_address0 <= zext_ln52_2_fu_134_p1(9 - 1 downto 0);
 
-    W2_ce0_local_assign_proc : process(ap_CS_fsm_pp0_stage0, ap_enable_reg_pp0_iter0, ap_block_pp0_stage0_11001)
+    SNN_W2_ce0_local_assign_proc : process(ap_CS_fsm_pp0_stage0, ap_enable_reg_pp0_iter0, ap_block_pp0_stage0_11001)
     begin
         if (((ap_const_boolean_0 = ap_block_pp0_stage0_11001) and (ap_enable_reg_pp0_iter0 = ap_const_logic_1) and (ap_const_logic_1 = ap_CS_fsm_pp0_stage0))) then 
-            W2_ce0_local <= ap_const_logic_1;
+            SNN_W2_ce0_local <= ap_const_logic_1;
         else 
-            W2_ce0_local <= ap_const_logic_0;
+            SNN_W2_ce0_local <= ap_const_logic_0;
         end if; 
     end process;
 
@@ -359,7 +359,7 @@ begin
     icmp_ln50_fu_112_p2 <= "1" when (ap_sig_allocacmp_h_2 = ap_const_lv7_40) else "0";
         sext_ln48_cast_fu_95_p1 <= std_logic_vector(IEEE.numeric_std.resize(signed(sext_ln48),32));
 
-        sext_ln52_fu_151_p1 <= std_logic_vector(IEEE.numeric_std.resize(signed(W2_load_reg_211),32));
+        sext_ln52_fu_151_p1 <= std_logic_vector(IEEE.numeric_std.resize(signed(SNN_W2_load_reg_211),32));
 
     spk1_address0 <= zext_ln50_fu_144_p1(6 - 1 downto 0);
     spk1_ce0 <= spk1_ce0_local;

@@ -4,8 +4,8 @@ INFO: [Common 17-3922] A valid Vivado Design Suite BASIC license has been detect
 # SW Build 6511674 on Tue Jun 16 11:02:23 MDT 2026
 # IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
 # SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
-# Start of session at: Tue Dec  8 13:08:35 2026
-# Process ID         : 7060
+# Start of session at: Wed Dec  9 13:13:35 2026
+# Process ID         : 21684
 # Current directory  : C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip
 # Command line       : vivado.exe -notrace -mode batch -source run_ippack.tcl
 # Log file           : C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/vivado.log
@@ -18,9 +18,9 @@ INFO: [Common 17-3922] A valid Vivado Design Suite BASIC license has been detect
 # CPU Physical cores : 6
 # CPU Logical cores  : 6
 # Host memory        : 16951 MB
-# Swap memory        : 6442 MB
-# Total Virtual      : 23393 MB
-# Available Virtual  : 4328 MB
+# Swap memory        : 7247 MB
+# Total Virtual      : 24198 MB
+# Available Virtual  : 3564 MB
 #-----------------------------------------------------------
 source run_ippack.tcl -notrace
 INFO: calling package_hls_ip ip_types=vitis sysgen json_file=C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/hls_data.json outdir=C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip srcdir=C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls ippack_options_dict= ippack_options_dict=
@@ -28,7 +28,7 @@ INFO: Copied 1 ipmisc file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR
 INFO: Copied 42 verilog file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/hdl/verilog
 INFO: Copied 27 vhdl file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/hdl/vhdl
 INFO: Copied 10 swdriver file(s) to C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/drivers
-ipx::create_core: Time (s): cpu = 00:00:11 ; elapsed = 00:00:09 . Memory (MB): peak = 612.406 ; gain = 270.879
+ipx::create_core: Time (s): cpu = 00:00:11 ; elapsed = 00:00:10 . Memory (MB): peak = 611.367 ; gain = 268.941
 INFO: Import ports from HDL: C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/hdl/vhdl/snn_imu.vhd (snn_imu)
 INFO: Add axi4lite interface s_axi_control
 INFO: Add clock interface ap_clk
@@ -43,4 +43,4 @@ INFO: Calling post_process_sysgen to specialize IP
 Generating sysgen info xml from json file
 INFO: Created IP C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/component.xml
 INFO: Created IP archive C:/Users/Test/Documents/Vitis/vitis_imu/SNN_FIR/SNN_FIR/hls/impl/ip/xilinx_com_hls_SNN_FIR_1_0.zip
-INFO: [Common 17-206] Exiting Vivado at Tue Dec  8 13:08:52 2026...
+INFO: [Common 17-206] Exiting Vivado at Wed Dec  9 13:14:00 2026...

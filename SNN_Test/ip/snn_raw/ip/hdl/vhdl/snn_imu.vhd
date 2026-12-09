@@ -97,7 +97,7 @@ architecture behav of snn_imu is
     attribute DowngradeIPIdentifiedWarnings of behav : architecture is "yes";
     attribute CORE_GENERATION_INFO : STRING;
     attribute CORE_GENERATION_INFO of behav : architecture is
-    "snn_imu_snn_imu,hls_ip_2026_1,{HLS_INPUT_TYPE=cxx,HLS_INPUT_FLOAT=0,HLS_INPUT_FIXED=0,HLS_INPUT_PART=xc7z020-clg400-1,HLS_INPUT_CLOCK=10.000000,HLS_INPUT_ARCH=others,HLS_SYN_CLOCK=7.300000,HLS_SYN_LAT=92021,HLS_SYN_TPT=none,HLS_SYN_MEM=13,HLS_SYN_DSP=0,HLS_SYN_FF=3234,HLS_SYN_LUT=3617,HLS_VERSION=2026_1}";
+    "snn_imu_snn_imu,hls_ip_2026_1,{HLS_INPUT_TYPE=cxx,HLS_INPUT_FLOAT=0,HLS_INPUT_FIXED=0,HLS_INPUT_PART=xc7z020-clg400-1,HLS_INPUT_CLOCK=10.000000,HLS_INPUT_ARCH=others,HLS_SYN_CLOCK=7.300000,HLS_SYN_LAT=92021,HLS_SYN_TPT=none,HLS_SYN_MEM=4,HLS_SYN_DSP=0,HLS_SYN_FF=3382,HLS_SYN_LUT=3723,HLS_VERSION=2026_1}";
     constant ap_const_logic_1 : STD_LOGIC := '1';
     constant ap_const_logic_0 : STD_LOGIC := '0';
     constant ap_ST_fsm_state1 : STD_LOGIC_VECTOR (20 downto 0) := "000000000000000000001";
@@ -179,8 +179,8 @@ architecture behav of snn_imu is
     signal ap_ready : STD_LOGIC;
     signal spikes : STD_LOGIC_VECTOR (63 downto 0);
     signal pred_r_ap_vld : STD_LOGIC;
-    signal B2_address0 : STD_LOGIC_VECTOR (2 downto 0);
-    signal B2_q0 : STD_LOGIC_VECTOR (11 downto 0);
+    signal SNN_B2_address0 : STD_LOGIC_VECTOR (2 downto 0);
+    signal SNN_B2_q0 : STD_LOGIC_VECTOR (10 downto 0);
     signal gmem_blk_n_AR : STD_LOGIC;
     signal ap_CS_fsm_state3 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state3 : signal is "none";
@@ -190,8 +190,8 @@ architecture behav of snn_imu is
     signal gmem_addr_reg_949 : STD_LOGIC_VECTOR (63 downto 0);
     signal ap_CS_fsm_state2 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state2 : signal is "none";
-    signal add_ln26_fu_488_p2 : STD_LOGIC_VECTOR (7 downto 0);
-    signal add_ln26_reg_958 : STD_LOGIC_VECTOR (7 downto 0);
+    signal add_ln27_fu_488_p2 : STD_LOGIC_VECTOR (7 downto 0);
+    signal add_ln27_reg_958 : STD_LOGIC_VECTOR (7 downto 0);
     signal ap_CS_fsm_state11 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state11 : signal is "none";
     signal best_val_reg_963 : STD_LOGIC_VECTOR (63 downto 0);
@@ -216,7 +216,7 @@ architecture behav of snn_imu is
     signal add_ln47_reg_1051 : STD_LOGIC_VECTOR (2 downto 0);
     signal ap_CS_fsm_state14 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state14 : signal is "none";
-    signal acc_reg_1061 : STD_LOGIC_VECTOR (11 downto 0);
+    signal acc_reg_1061 : STD_LOGIC_VECTOR (10 downto 0);
     signal ap_CS_fsm_state15 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state15 : signal is "none";
     signal tmp_1_fu_634_p13 : STD_LOGIC_VECTOR (31 downto 0);
@@ -312,14 +312,14 @@ architecture behav of snn_imu is
     attribute fsm_encoding of ap_CS_fsm_state13 : signal is "none";
     signal grp_snn_imu_Pipeline_INIT_H_fu_310_ap_start_reg : STD_LOGIC := '0';
     signal grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg : STD_LOGIC := '0';
-    signal icmp_ln26_fu_482_p2 : STD_LOGIC_VECTOR (0 downto 0);
+    signal icmp_ln27_fu_482_p2 : STD_LOGIC_VECTOR (0 downto 0);
     signal ap_CS_fsm_state20 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state20 : signal is "none";
     signal grp_snn_imu_Pipeline_HIDDEN_fu_330_ap_start_reg : STD_LOGIC := '0';
     signal grp_snn_imu_Pipeline_HID_fu_374_ap_start_reg : STD_LOGIC := '0';
     signal zext_ln47_fu_610_p1 : STD_LOGIC_VECTOR (63 downto 0);
     signal icmp_ln47_fu_598_p2 : STD_LOGIC_VECTOR (0 downto 0);
-    signal sext_ln26_fu_469_p1 : STD_LOGIC_VECTOR (63 downto 0);
+    signal sext_ln27_fu_469_p1 : STD_LOGIC_VECTOR (63 downto 0);
     signal t_fu_200 : STD_LOGIC_VECTOR (7 downto 0) := "00000000";
     signal ap_CS_fsm_state21 : STD_LOGIC;
     attribute fsm_encoding of ap_CS_fsm_state21 : signal is "none";
@@ -334,7 +334,7 @@ architecture behav of snn_imu is
     signal score_2_fu_248 : STD_LOGIC_VECTOR (63 downto 0) := "0000000000000000000000000000000000000000000000000000000000000000";
     signal score_3_fu_252 : STD_LOGIC_VECTOR (63 downto 0) := "0000000000000000000000000000000000000000000000000000000000000000";
     signal score_4_fu_256 : STD_LOGIC_VECTOR (63 downto 0) := "0000000000000000000000000000000000000000000000000000000000000000";
-    signal B2_ce0_local : STD_LOGIC;
+    signal SNN_B2_ce0_local : STD_LOGIC;
     signal trunc_ln_fu_459_p4 : STD_LOGIC_VECTOR (62 downto 0);
     signal tmp_1_fu_634_p11 : STD_LOGIC_VECTOR (31 downto 0);
     signal tmp_28_fu_670_p3 : STD_LOGIC_VECTOR (40 downto 0);
@@ -471,7 +471,7 @@ architecture behav of snn_imu is
         ap_done : OUT STD_LOGIC;
         ap_idle : OUT STD_LOGIC;
         ap_ready : OUT STD_LOGIC;
-        sext_ln48 : IN STD_LOGIC_VECTOR (11 downto 0);
+        sext_ln48 : IN STD_LOGIC_VECTOR (10 downto 0);
         zext_ln52 : IN STD_LOGIC_VECTOR (8 downto 0);
         spk1_address0 : OUT STD_LOGIC_VECTOR (5 downto 0);
         spk1_ce0 : OUT STD_LOGIC;
@@ -539,7 +539,7 @@ architecture behav of snn_imu is
     end component;
 
 
-    component snn_imu_B2_ROM_AUTO_1R IS
+    component snn_imu_SNN_B2_ROM_AUTO_1R IS
     generic (
         DataWidth : INTEGER;
         AddressRange : INTEGER;
@@ -549,7 +549,7 @@ architecture behav of snn_imu is
         reset : IN STD_LOGIC;
         address0 : IN STD_LOGIC_VECTOR (2 downto 0);
         ce0 : IN STD_LOGIC;
-        q0 : OUT STD_LOGIC_VECTOR (11 downto 0) );
+        q0 : OUT STD_LOGIC_VECTOR (10 downto 0) );
     end component;
 
 
@@ -726,17 +726,17 @@ architecture behav of snn_imu is
 
 
 begin
-    B2_U : component snn_imu_B2_ROM_AUTO_1R
+    SNN_B2_U : component snn_imu_SNN_B2_ROM_AUTO_1R
     generic map (
-        DataWidth => 12,
+        DataWidth => 11,
         AddressRange => 5,
         AddressWidth => 3)
     port map (
         clk => ap_clk,
         reset => ap_rst_n_inv,
-        address0 => B2_address0,
-        ce0 => B2_ce0_local,
-        q0 => B2_q0);
+        address0 => SNN_B2_address0,
+        ce0 => SNN_B2_ce0_local,
+        q0 => SNN_B2_q0);
 
     mem1_U : component snn_imu_mem1_RAM_AUTO_1R1W
     generic map (
@@ -1065,7 +1065,7 @@ begin
             if (ap_rst_n_inv = '1') then
                 grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg <= ap_const_logic_0;
             else
-                if (((icmp_ln26_fu_482_p2 = ap_const_lv1_1) and (ap_const_logic_1 = ap_CS_fsm_state11))) then 
+                if (((icmp_ln27_fu_482_p2 = ap_const_lv1_1) and (ap_const_logic_1 = ap_CS_fsm_state11))) then 
                     grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg <= ap_const_logic_1;
                 elsif ((grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_ready = ap_const_logic_1)) then 
                     grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_start_reg <= ap_const_logic_0;
@@ -1250,7 +1250,7 @@ begin
             if (((ap_start = ap_const_logic_1) and (ap_const_logic_1 = ap_CS_fsm_state1))) then 
                 t_fu_200 <= ap_const_lv8_0;
             elsif (((icmp_ln47_fu_598_p2 = ap_const_lv1_1) and (ap_const_logic_1 = ap_CS_fsm_state14))) then 
-                t_fu_200 <= add_ln26_reg_958;
+                t_fu_200 <= add_ln27_reg_958;
             end if; 
         end if;
     end process;
@@ -1258,7 +1258,7 @@ begin
     begin
         if (ap_clk'event and ap_clk = '1') then
             if ((ap_const_logic_1 = ap_CS_fsm_state15)) then
-                acc_reg_1061 <= B2_q0;
+                acc_reg_1061 <= SNN_B2_q0;
                     sub_ln54_reg_1073(46 downto 9) <= sub_ln54_fu_682_p2(46 downto 9);
                 tmp_1_reg_1066 <= tmp_1_fu_634_p13;
             end if;
@@ -1268,7 +1268,7 @@ begin
     begin
         if (ap_clk'event and ap_clk = '1') then
             if ((ap_const_logic_1 = ap_CS_fsm_state11)) then
-                add_ln26_reg_958 <= add_ln26_fu_488_p2;
+                add_ln27_reg_958 <= add_ln27_fu_488_p2;
                 best_val_reg_963 <= score_fu_240;
                 score_1_load_reg_968 <= score_1_fu_244;
                 score_2_load_reg_973 <= score_2_fu_248;
@@ -1289,7 +1289,7 @@ begin
     begin
         if (ap_clk'event and ap_clk = '1') then
             if ((ap_const_logic_1 = ap_CS_fsm_state2)) then
-                gmem_addr_reg_949 <= sext_ln26_fu_469_p1;
+                gmem_addr_reg_949 <= sext_ln27_fu_469_p1;
             end if;
         end if;
     end process;
@@ -1341,7 +1341,7 @@ begin
     tmp_3_reg_1078(5 downto 0) <= "000000";
     sub_ln54_2_reg_1083(3 downto 0) <= "0000";
 
-    ap_NS_fsm_assign_proc : process (ap_start, ap_CS_fsm, ap_CS_fsm_state1, ap_CS_fsm_state3, ap_CS_fsm_state12, ap_CS_fsm_state2, ap_CS_fsm_state11, ap_CS_fsm_state14, ap_CS_fsm_state17, grp_snn_imu_Pipeline_INIT_H_fu_310_ap_done, grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_done, grp_snn_imu_Pipeline_HIDDEN_fu_330_ap_done, grp_snn_imu_Pipeline_HID_fu_374_ap_done, gmem_0_ARREADY, gmem_0_RVALID, ap_CS_fsm_state13, icmp_ln26_fu_482_p2, ap_CS_fsm_state20, icmp_ln47_fu_598_p2)
+    ap_NS_fsm_assign_proc : process (ap_start, ap_CS_fsm, ap_CS_fsm_state1, ap_CS_fsm_state3, ap_CS_fsm_state12, ap_CS_fsm_state2, ap_CS_fsm_state11, ap_CS_fsm_state14, ap_CS_fsm_state17, grp_snn_imu_Pipeline_INIT_H_fu_310_ap_done, grp_snn_imu_Pipeline_ARGMAX_fu_318_ap_done, grp_snn_imu_Pipeline_HIDDEN_fu_330_ap_done, grp_snn_imu_Pipeline_HID_fu_374_ap_done, gmem_0_ARREADY, gmem_0_RVALID, ap_CS_fsm_state13, icmp_ln27_fu_482_p2, ap_CS_fsm_state20, icmp_ln47_fu_598_p2)
     begin
         case ap_CS_fsm is
             when ap_ST_fsm_state1 => 
@@ -1377,7 +1377,7 @@ begin
             when ap_ST_fsm_state10 => 
                 ap_NS_fsm <= ap_ST_fsm_state11;
             when ap_ST_fsm_state11 => 
-                if (((icmp_ln26_fu_482_p2 = ap_const_lv1_1) and (ap_const_logic_1 = ap_CS_fsm_state11))) then
+                if (((icmp_ln27_fu_482_p2 = ap_const_lv1_1) and (ap_const_logic_1 = ap_CS_fsm_state11))) then
                     ap_NS_fsm <= ap_ST_fsm_state20;
                 else
                     ap_NS_fsm <= ap_ST_fsm_state12;
@@ -1426,18 +1426,18 @@ begin
                 ap_NS_fsm <= "XXXXXXXXXXXXXXXXXXXXX";
         end case;
     end process;
-    B2_address0 <= zext_ln47_fu_610_p1(3 - 1 downto 0);
+    SNN_B2_address0 <= zext_ln47_fu_610_p1(3 - 1 downto 0);
 
-    B2_ce0_local_assign_proc : process(ap_CS_fsm_state14)
+    SNN_B2_ce0_local_assign_proc : process(ap_CS_fsm_state14)
     begin
         if ((ap_const_logic_1 = ap_CS_fsm_state14)) then 
-            B2_ce0_local <= ap_const_logic_1;
+            SNN_B2_ce0_local <= ap_const_logic_1;
         else 
-            B2_ce0_local <= ap_const_logic_0;
+            SNN_B2_ce0_local <= ap_const_logic_0;
         end if; 
     end process;
 
-    add_ln26_fu_488_p2 <= std_logic_vector(unsigned(t_fu_200) + unsigned(ap_const_lv8_1));
+    add_ln27_fu_488_p2 <= std_logic_vector(unsigned(t_fu_200) + unsigned(ap_const_lv8_1));
     add_ln47_fu_604_p2 <= std_logic_vector(unsigned(c_1_reg_298) + unsigned(ap_const_lv3_1));
     add_ln54_1_fu_733_p2 <= std_logic_vector(unsigned(sub_ln54_2_reg_1083) + unsigned(sext_ln54_fu_730_p1));
     add_ln54_fu_738_p2 <= std_logic_vector(unsigned(add_ln54_1_fu_733_p2) + unsigned(ap_const_lv47_4000));
@@ -1620,7 +1620,7 @@ begin
     grp_snn_imu_Pipeline_HIDDEN_fu_330_ap_start <= grp_snn_imu_Pipeline_HIDDEN_fu_330_ap_start_reg;
     grp_snn_imu_Pipeline_HID_fu_374_ap_start <= grp_snn_imu_Pipeline_HID_fu_374_ap_start_reg;
     grp_snn_imu_Pipeline_INIT_H_fu_310_ap_start <= grp_snn_imu_Pipeline_INIT_H_fu_310_ap_start_reg;
-    icmp_ln26_fu_482_p2 <= "1" when (t_fu_200 = ap_const_lv8_D0) else "0";
+    icmp_ln27_fu_482_p2 <= "1" when (t_fu_200 = ap_const_lv8_D0) else "0";
     icmp_ln47_fu_598_p2 <= "1" when (c_1_reg_298 = ap_const_lv3_5) else "0";
 
     mem1_address0_assign_proc : process(ap_CS_fsm_state2, grp_snn_imu_Pipeline_INIT_H_fu_310_mem1_address0, grp_snn_imu_Pipeline_HIDDEN_fu_330_mem1_address0, ap_CS_fsm_state13)
@@ -1693,7 +1693,7 @@ begin
     end process;
 
     score_5_fu_793_p2 <= std_logic_vector(unsigned(tmp_2_fu_765_p13) + unsigned(sext_ln56_fu_762_p1));
-        sext_ln26_fu_469_p1 <= std_logic_vector(IEEE.numeric_std.resize(signed(trunc_ln_fu_459_p4),64));
+        sext_ln27_fu_469_p1 <= std_logic_vector(IEEE.numeric_std.resize(signed(trunc_ln_fu_459_p4),64));
 
         sext_ln54_1_fu_678_p1 <= std_logic_vector(IEEE.numeric_std.resize(signed(tmp_28_fu_670_p3),47));
 
