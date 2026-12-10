@@ -31,7 +31,7 @@ input   ap_start;
 output   ap_done;
 output   ap_idle;
 output   ap_ready;
-input  [11:0] sext_ln48;
+input  [10:0] sext_ln48;
 input  [8:0] zext_ln52;
 output  [5:0] spk1_address0;
 output   spk1_ce0;
@@ -53,12 +53,12 @@ wire   [0:0] icmp_ln50_fu_112_p2;
 reg    ap_condition_exit_pp0_iter0_stage0;
 wire    ap_loop_exit_ready;
 reg    ap_ready_int;
-wire   [8:0] W2_address0;
-wire   [15:0] W2_q0;
+wire   [8:0] SNN_W2_address0;
+wire   [15:0] SNN_W2_q0;
 wire    ap_block_pp0_stage0_11001;
 reg   [6:0] h_2_reg_192;
 reg   [0:0] icmp_ln50_reg_197;
-reg   [15:0] W2_load_reg_211;
+reg   [15:0] SNN_W2_load_reg_211;
 wire   [63:0] zext_ln52_2_fu_134_p1;
 wire    ap_block_pp0_stage0;
 wire   [63:0] zext_ln50_fu_144_p1;
@@ -71,7 +71,7 @@ reg   [6:0] h_fu_46;
 wire   [6:0] add_ln50_fu_118_p2;
 reg   [6:0] ap_sig_allocacmp_h_2;
 wire    ap_block_pp0_stage0_01001;
-reg    W2_ce0_local;
+reg    SNN_W2_ce0_local;
 reg    spk1_ce0_local;
 wire   [8:0] zext_ln52_1_fu_124_p1;
 wire   [8:0] add_ln52_fu_128_p2;
@@ -97,16 +97,16 @@ initial begin
 #0 ap_done_reg = 1'b0;
 end
 
-snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R #(
+snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R #(
     .DataWidth( 16 ),
     .AddressRange( 320 ),
     .AddressWidth( 9 ))
-W2_U(
+SNN_W2_U(
     .clk(ap_clk),
     .reset(ap_rst),
-    .address0(W2_address0),
-    .ce0(W2_ce0_local),
-    .q0(W2_q0)
+    .address0(SNN_W2_address0),
+    .ce0(SNN_W2_ce0_local),
+    .q0(SNN_W2_q0)
 );
 
 snn_imu_flow_control_loop_pipe_sequential_init flow_control_loop_pipe_sequential_init_U(
@@ -188,7 +188,7 @@ end
 
 always @ (posedge ap_clk) begin
     if (((1'b0 == ap_block_pp0_stage0_11001) & (1'b1 == ap_CS_fsm_pp0_stage0))) begin
-        W2_load_reg_211 <= W2_q0;
+        SNN_W2_load_reg_211 <= SNN_W2_q0;
         ap_loop_exit_ready_pp0_iter1_reg <= ap_loop_exit_ready;
         h_2_reg_192 <= ap_sig_allocacmp_h_2;
         icmp_ln50_reg_197 <= icmp_ln50_fu_112_p2;
@@ -197,9 +197,9 @@ end
 
 always @ (*) begin
     if (((1'b0 == ap_block_pp0_stage0_11001) & (ap_enable_reg_pp0_iter0 == 1'b1) & (1'b1 == ap_CS_fsm_pp0_stage0))) begin
-        W2_ce0_local = 1'b1;
+        SNN_W2_ce0_local = 1'b1;
     end else begin
-        W2_ce0_local = 1'b0;
+        SNN_W2_ce0_local = 1'b0;
     end
 end
 
@@ -278,7 +278,7 @@ always @ (*) begin
     endcase
 end
 
-assign W2_address0 = zext_ln52_2_fu_134_p1;
+assign SNN_W2_address0 = zext_ln52_2_fu_134_p1;
 
 assign acc_5_out = acc_5_fu_42;
 
@@ -314,7 +314,7 @@ assign icmp_ln50_fu_112_p2 = ((ap_sig_allocacmp_h_2 == 7'd64) ? 1'b1 : 1'b0);
 
 assign sext_ln48_cast_fu_95_p1 = $signed(sext_ln48);
 
-assign sext_ln52_fu_151_p1 = $signed(W2_load_reg_211);
+assign sext_ln52_fu_151_p1 = $signed(SNN_W2_load_reg_211);
 
 assign spk1_address0 = zext_ln50_fu_144_p1;
 

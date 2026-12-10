@@ -1091,7 +1091,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>a180a1e1</spirit:value>
+            <spirit:value>fec0bd00</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -1107,7 +1107,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>3e370002</spirit:value>
+            <spirit:value>72deb39b</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -1123,7 +1123,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>c6f97d3b</spirit:value>
+            <spirit:value>c136b54f</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -1139,7 +1139,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>4ef9e0df</spirit:value>
+            <spirit:value>84965ecc</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -2415,14 +2415,6 @@
         <spirit:userFileType>USED_IN_out_of_context</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_B2_ROM_AUTO_1R.dat</spirit:name>
-        <spirit:userFileType>mif</spirit:userFileType>
-      </spirit:file>
-      <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_B2_ROM_AUTO_1R.v</spirit:name>
-        <spirit:fileType>verilogSource</spirit:fileType>
-      </spirit:file>
-      <spirit:file>
         <spirit:name>hdl/verilog/snn_imu_control_s_axi.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
@@ -2439,6 +2431,14 @@
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
+        <spirit:name>hdl/verilog/snn_imu_SNN_B2_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:userFileType>mif</spirit:userFileType>
+      </spirit:file>
+      <spirit:file>
+        <spirit:name>hdl/verilog/snn_imu_SNN_B2_ROM_AUTO_1R.v</spirit:name>
+        <spirit:fileType>verilogSource</spirit:fileType>
+      </spirit:file>
+      <spirit:file>
         <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_ARGMAX.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
@@ -2447,11 +2447,11 @@
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
@@ -2459,107 +2459,107 @@
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_B1_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_0_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_B1_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_0_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_0_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_1_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_0_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_1_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_1_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_2_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_1_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_2_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_2_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_3_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_2_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_3_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_3_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_4_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_3_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_4_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_4_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_5_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_4_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_5_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_5_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_6_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_5_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_6_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_6_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_7_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_6_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_7_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_7_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_8_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_7_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_8_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_8_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_9_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_8_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_9_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_9_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_10_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_9_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_10_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_10_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_11_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_10_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_11_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_11_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_SNN_B1_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_11_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_SNN_B1_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
@@ -2586,15 +2586,6 @@
     <spirit:fileSet>
       <spirit:name>xilinx_verilogbehavioralsimulation_view_fileset</spirit:name>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_B2_ROM_AUTO_1R.dat</spirit:name>
-        <spirit:userFileType>mif</spirit:userFileType>
-      </spirit:file>
-      <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_B2_ROM_AUTO_1R.v</spirit:name>
-        <spirit:fileType>verilogSource</spirit:fileType>
-        <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
-      </spirit:file>
-      <spirit:file>
         <spirit:name>hdl/verilog/snn_imu_control_s_axi.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
@@ -2615,6 +2606,15 @@
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
+        <spirit:name>hdl/verilog/snn_imu_SNN_B2_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:userFileType>mif</spirit:userFileType>
+      </spirit:file>
+      <spirit:file>
+        <spirit:name>hdl/verilog/snn_imu_SNN_B2_ROM_AUTO_1R.v</spirit:name>
+        <spirit:fileType>verilogSource</spirit:fileType>
+        <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
+      </spirit:file>
+      <spirit:file>
         <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_ARGMAX.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
@@ -2625,11 +2625,11 @@
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
@@ -2639,119 +2639,119 @@
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_B1_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_0_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_B1_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_0_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_0_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_1_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_0_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_1_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_1_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_2_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_1_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_2_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_2_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_3_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_2_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_3_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_3_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_4_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_3_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_4_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_4_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_5_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_4_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_5_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_5_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_6_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_5_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_6_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_6_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_7_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_6_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_7_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_7_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_8_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_7_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_8_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_8_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_9_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_8_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_9_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_9_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_10_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_9_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_10_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_10_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_11_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_10_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_11_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_11_ROM_AUTO_1R.dat</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_SNN_B1_ROM_AUTO_1R.dat</spirit:name>
         <spirit:userFileType>mif</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_11_ROM_AUTO_1R.v</spirit:name>
+        <spirit:name>hdl/verilog/snn_imu_snn_imu_Pipeline_HIDDEN_SNN_B1_ROM_AUTO_1R.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
@@ -2789,10 +2789,6 @@
         <spirit:userFileType>USED_IN_out_of_context</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_B2_ROM_AUTO_1R.vhd</spirit:name>
-        <spirit:fileType>vhdlSource</spirit:fileType>
-      </spirit:file>
-      <spirit:file>
         <spirit:name>hdl/vhdl/snn_imu_control_s_axi.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
@@ -2809,6 +2805,10 @@
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
+        <spirit:name>hdl/vhdl/snn_imu_SNN_B2_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:fileType>vhdlSource</spirit:fileType>
+      </spirit:file>
+      <spirit:file>
         <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_ARGMAX.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
@@ -2817,7 +2817,7 @@
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
@@ -2825,55 +2825,55 @@
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_B1_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_0_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_0_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_1_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_1_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_2_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_2_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_3_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_3_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_4_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_4_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_5_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_5_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_6_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_6_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_7_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_7_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_8_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_8_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_9_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_9_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_10_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_10_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_11_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_11_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_SNN_B1_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
       </spirit:file>
       <spirit:file>
@@ -2895,16 +2895,11 @@
       <spirit:file>
         <spirit:name>hdl/vhdl/snn_imu.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_1c5f8d5f</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_f5eb9686</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
     <spirit:fileSet>
       <spirit:name>xilinx_vhdlbehavioralsimulation_view_fileset</spirit:name>
-      <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_B2_ROM_AUTO_1R.vhd</spirit:name>
-        <spirit:fileType>vhdlSource</spirit:fileType>
-        <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
-      </spirit:file>
       <spirit:file>
         <spirit:name>hdl/vhdl/snn_imu_control_s_axi.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
@@ -2926,6 +2921,11 @@
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
+        <spirit:name>hdl/vhdl/snn_imu_SNN_B2_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:fileType>vhdlSource</spirit:fileType>
+        <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
+      </spirit:file>
+      <spirit:file>
         <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_ARGMAX.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
@@ -2936,7 +2936,7 @@
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HID_W2_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HID_SNN_W2_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
@@ -2946,67 +2946,67 @@
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_B1_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_0_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_0_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_1_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_1_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_2_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_2_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_3_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_3_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_4_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_4_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_5_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_5_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_6_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_6_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_7_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_7_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_8_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_8_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_9_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_9_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_10_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_10_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL6SNN_W1_11_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
       <spirit:file>
-        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_p_ZL2W1_11_ROM_AUTO_1R.vhd</spirit:name>
+        <spirit:name>hdl/vhdl/snn_imu_snn_imu_Pipeline_HIDDEN_SNN_B1_ROM_AUTO_1R.vhd</spirit:name>
         <spirit:fileType>vhdlSource</spirit:fileType>
         <spirit:userFileType>USED_IN_ipstatic</spirit:userFileType>
       </spirit:file>
@@ -3257,8 +3257,8 @@
       </xilinx:taxonomies>
       <xilinx:displayName>Snn_iir</xilinx:displayName>
       <xilinx:definitionSource>HLS</xilinx:definitionSource>
-      <xilinx:coreRevision>2114908027</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-12-08T12:07:53Z</xilinx:coreCreationDateTime>
+      <xilinx:coreRevision>2114909477</xilinx:coreRevision>
+      <xilinx:coreCreationDateTime>2026-12-09T12:18:15Z</xilinx:coreCreationDateTime>
       <xilinx:sdxKernelAttributes>
         <xilinx:sdx_kernel>true</xilinx:sdx_kernel>
         <xilinx:sdx_kernel_type>hls</xilinx:sdx_kernel_type>
@@ -3269,7 +3269,7 @@
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="544042e1"/>
       <xilinx:checksum xilinx:scope="addressSpaces" xilinx:value="2c1df7e3"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="28fccba0"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="ec897287"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="7912bfe1"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="c30d6e54"/>
       <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="1004fa1e"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="334553cc"/>
