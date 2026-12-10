@@ -2,11 +2,11 @@
 #define GESTURE_CNN_1D_NORMALIZATION_H_IIR
 #include "gesture_cnn_1d_network.h"
 static const float cnn_normalization_mean[3] = {
-    -34.9917068f, -555.753662f, 68.1364365f
+    -49.1716537f, -734.349243f, 64.8826141f
 };
 
 static const float cnn_normalization_std[3] = {
-    2491.57861f, 1937.57751f, 2841.29834f
+    2794.10205f, 2096.56958f, 3209.15601f
 };
 
 static const char* const cnn_channel_names[CNN_INPUT_CHANNELS] = {"ACC_X", "ACC_Y", "GYRO_Y"};
