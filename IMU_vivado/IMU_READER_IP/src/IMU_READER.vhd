@@ -2,7 +2,7 @@
 --Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------
 --Tool Version: Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
---Date        : Wed Dec  9 12:34:49 2026
+--Date        : Thu Dec 10 10:52:06 2026
 --Host        : adam running 64-bit major release  (build 9200)
 --Command     : generate_target IMU_READER.bd
 --Design      : IMU_READER
@@ -127,7 +127,7 @@ architecture STRUCTURE of IMU_READER is
   attribute X_INTERFACE_PARAMETER : string;
   attribute X_INTERFACE_PARAMETER of clk : signal is "XIL_INTERFACENAME CLK.CLK, ASSOCIATED_RESET rst, CLK_DOMAIN IMU_READER_clk_0, FREQ_HZ 100000000, FREQ_TOLERANCE_HZ 0, INSERT_VIP 0, PHASE 0.0";
   attribute X_INTERFACE_INFO of rst : signal is "xilinx.com:signal:reset:1.0 RST.RST RST";
-  attribute X_INTERFACE_PARAMETER of rst : signal is "XIL_INTERFACENAME RST.RST, INSERT_VIP 0, POLARITY ACTIVE_LOW";
+  attribute X_INTERFACE_PARAMETER of rst : signal is "XIL_INTERFACENAME RST.RST, INSERT_VIP 0, POLARITY ACTIVE_HIGH";
 begin
 Addr_ctrl_0: component IMU_READER_Addr_ctrl_0_0
      port map (
