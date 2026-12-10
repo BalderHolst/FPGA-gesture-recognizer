@@ -246,7 +246,7 @@ begin
 
                     if valid_acc_x_reg = '1' then
                         addr <= std_logic_vector(
-                            to_unsigned(0,32));
+                            to_unsigned(32,32));
                         data_out <= acc_x_reg;
                         enb <= '1';
                     end if;
@@ -255,7 +255,7 @@ begin
 
                     if valid_acc_y_reg = '1' then
                         addr <= std_logic_vector(
-                            to_unsigned(4,32));
+                            to_unsigned(36,32));
                         data_out <= acc_y_reg;
                         enb <= '1';
                     end if;
@@ -264,7 +264,7 @@ begin
 
                     if valid_acc_z_reg = '1' then
                         addr <= std_logic_vector(
-                            to_unsigned(8,32));
+                            to_unsigned(40,32));
                         data_out <= acc_z_reg;
                         enb <= '1';
                     end if;
@@ -273,7 +273,7 @@ begin
 
                     if valid_gyro_x_reg = '1' then
                         addr <= std_logic_vector(
-                            to_unsigned(12,32));
+                            to_unsigned(44,32));
                         data_out <= gyro_x_reg;
                         enb <= '1';
                     end if;
@@ -282,7 +282,7 @@ begin
 
                     if valid_gyro_y_reg = '1' then
                         addr <= std_logic_vector(
-                            to_unsigned(16,32));
+                            to_unsigned(48,32));
                         data_out <= gyro_y_reg;
                         enb <= '1';
                     end if;
@@ -291,7 +291,7 @@ begin
 
                     if valid_gyro_z_reg = '1' then
                         addr <= std_logic_vector(
-                            to_unsigned(20,32));
+                            to_unsigned(52,32));
                         data_out <= gyro_z_reg;
                         enb <= '1';
                     end if;

@@ -5,6 +5,8 @@
 #include "xil_printf.h"
 #include "xstatus.h"
 #include "xil_types.h"
+#include "xiltimer.h"
+#include "xuartps_hw.h"
 
 namespace raw {
     #include "raw/gesture_cnn_1d_network.h"
@@ -64,6 +66,7 @@ namespace snn_iir {
 #include <errno.h>
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -73,6 +76,9 @@ namespace snn_iir {
 #include "partial_bitstreams/snn_raw.h"
 #include "partial_bitstreams/snn_fir.h"
 #include "partial_bitstreams/snn_iir.h"
+#include "partial_bitstreams/many_none.h"
+#include "partial_bitstreams/many_fir.h"
+#include "partial_bitstreams/many_iir.h"
 
 #if defined(XPAR_CNN_RAW_0_BASEADDR)
 #define CNN_BASEADDR XPAR_CNN_RAW_0_BASEADDR
@@ -98,6 +104,8 @@ namespace snn_iir {
 #define UART_LINE_CAPACITY 160U
 #define CNN_CONTROL_BASEADDR CNN_BASEADDR
 #define CNN_CONTROL_R_BASEADDR (CNN_BASEADDR + 0x10000U)
+#define IMU_SAMPLE_RATE_HZ 104U
+#define IMU_DATA_FRACTIONAL_BITS 15
 #define CNN_AP_CTRL_OFFSET 0x00U
 #define CNN_AP_RETURN_OFFSET 0x10U
 #define CNN_INPUT_OFFSET 0x10U
@@ -112,6 +120,7 @@ namespace snn_iir {
 #else
 #define SNN_SPIKE_BUFFER_BRAM_BASE 0x40020000U
 #endif
+#define IMU_SAMPLE_BUFFER_OFFSET 0x20U
 #define SNN_SPIKE_BUFFER_OFFSET 0x100U
 #define SNN_SPIKE_BUFFER_CPU_ADDR \
     (SNN_SPIKE_BUFFER_BRAM_BASE + SNN_SPIKE_BUFFER_OFFSET)
@@ -120,14 +129,20 @@ namespace snn_iir {
 #define SNN_INPUT_CHANNELS 6U
 #define SNN_CLASS_COUNT 5U
 #define PCAP_LAST_TRANSFER 1U
+#if defined(STDIN_BASEADDRESS)
+#define UART_CONSOLE_BASEADDR STDIN_BASEADDRESS
+#elif defined(XPAR_XUARTPS_0_BASEADDR)
+#define UART_CONSOLE_BASEADDR XPAR_XUARTPS_0_BASEADDR
+#elif defined(XPAR_PS7_UART_0_BASEADDR)
+#define UART_CONSOLE_BASEADDR XPAR_PS7_UART_0_BASEADDR
+#else
+#error "PS UART base address not found; regenerate the Vitis platform"
+#endif
 #define DFX_GPIO_DATA_OFFSET 0x00U
 #define DFX_GPIO_TRI_OFFSET 0x04U
-#define DFX_DECOUPLE_MASK 0x1U
-#define DFX_RESET_RELEASED_MASK 0x2U
-#define DFX_ISOLATED_STATE DFX_DECOUPLE_MASK
-#define DFX_RESET_RELEASED_STATE \
-    (DFX_DECOUPLE_MASK | DFX_RESET_RELEASED_MASK)
-#define DFX_RUNNING_STATE DFX_RESET_RELEASED_MASK
+#define DFX_NETWORK_DECOUPLE_MASK 0x1U
+#define DFX_NETWORK_RESET_RELEASED_MASK 0x2U
+#define IMU_READER_ENABLE_MASK 0x4U
 
 static_assert(raw::input_samples == fir::input_samples &&
               raw::input_samples == iir::input_samples,
@@ -151,6 +166,12 @@ static_assert(sizeof(snn_fir_bit) % sizeof(u32) == 0,
               "SNN FIR partial bitstream must contain complete 32-bit words");
 static_assert(sizeof(snn_iir_bit) % sizeof(u32) == 0,
               "SNN IIR partial bitstream must contain complete 32-bit words");
+static_assert(sizeof(many_none_bit) % sizeof(u32) == 0,
+              "MANY NONE partial bitstream must contain complete 32-bit words");
+static_assert(sizeof(many_fir_bit) % sizeof(u32) == 0,
+              "MANY FIR partial bitstream must contain complete 32-bit words");
+static_assert(sizeof(many_iir_bit) % sizeof(u32) == 0,
+              "MANY IIR partial bitstream must contain complete 32-bit words");
 static_assert(
     SNN_SPIKE_BUFFER_OFFSET >= 0x18U,
     "SNN spike buffer overlaps the six live IMU samples"
@@ -175,8 +196,19 @@ enum class Network {
     none
 };
 
+enum class ImuFilter {
+    raw,
+    fir,
+    iir,
+    none
+};
+
 static Network active_network = Network::cnn_raw;
 static Network loaded_network = Network::none;
+static ImuFilter loaded_imu_filter = ImuFilter::raw;
+static bool imu_printing = false;
+static XTime next_imu_sample;
+static u32 imu_sample_fractional_remainder = 0;
 
 static const char *snn_gesture_names[SNN_CLASS_COUNT] = {
     "circle", "square", "triangle", "stroke", "idle"
@@ -216,6 +248,35 @@ static Network parse_network_command(const char *line)
         return Network::snn_iir;
     }
     return Network::none;
+}
+
+static ImuFilter parse_imu_command(const char *line)
+{
+    if (command_equals(line, "IMU RAW")) {
+        return ImuFilter::raw;
+    }
+    if (command_equals(line, "IMU FIR")) {
+        return ImuFilter::fir;
+    }
+    if (command_equals(line, "IMU IIR")) {
+        return ImuFilter::iir;
+    }
+    return ImuFilter::none;
+}
+
+static const char *imu_filter_name(ImuFilter filter)
+{
+    switch (filter) {
+        case ImuFilter::raw:
+            return "RAW";
+        case ImuFilter::fir:
+            return "FIR";
+        case ImuFilter::iir:
+            return "IIR";
+        case ImuFilter::none:
+            return "NONE";
+    }
+    return "NONE";
 }
 
 static bool is_snn(Network network)
@@ -382,18 +443,94 @@ static u64 cnn_read_u64(UINTPTR address)
            ((u64)Xil_In32(address + 4U) << 32);
 }
 
-static int configure_network_region(Network network)
+static void set_gpio_output(u32 mask, bool asserted)
+{
+    const UINTPTR data_address =
+        XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET;
+    const u32 current = Xil_In32(data_address);
+    Xil_Out32(
+        data_address,
+        asserted ? current | mask : current & ~mask
+    );
+}
+
+static int load_partial_bitstream(
+    u32 decouple_mask,
+    const unsigned char *bitstream,
+    unsigned int bitstream_length,
+    const char *description)
 {
     XDcfg_Config *config;
     u32 timeout;
     u32 interrupt_status;
+
+    if (decouple_mask == DFX_NETWORK_DECOUPLE_MASK) {
+        set_gpio_output(DFX_NETWORK_RESET_RELEASED_MASK, false);
+    }
+    set_gpio_output(decouple_mask, true);
+
+    xil_printf("Loading %s partial bitstream\r\n", description);
+    config = XDcfg_LookupConfig(XPAR_XDEVCFG_0_BASEADDR);
+    if (config == NULL ||
+        XDcfg_CfgInitialize(&devcfg, config, config->BaseAddr) != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
+
+    XDcfg_SelectPcapInterface(&devcfg);
+    XDcfg_EnablePCAP(&devcfg);
+    XDcfg_IntrClear(&devcfg, XDCFG_IXR_ALL_MASK);
+
+    Xil_DCacheFlushRange((INTPTR)bitstream, bitstream_length);
+    if (XDcfg_Transfer(
+            &devcfg,
+            (void *)((UINTPTR)bitstream | PCAP_LAST_TRANSFER),
+            bitstream_length / sizeof(u32),
+            (void *)(XDCFG_DMA_INVALID_ADDRESS | PCAP_LAST_TRANSFER),
+            0U,
+            XDCFG_NON_SECURE_PCAP_WRITE) != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
+
+    for (timeout = 0; timeout < CNN_TIMEOUT_POLLS; ++timeout) {
+        interrupt_status = XDcfg_IntrGetStatus(&devcfg);
+        if (interrupt_status & XDCFG_IXR_ERROR_FLAGS_MASK) {
+            return XST_FAILURE;
+        }
+        if (interrupt_status & XDCFG_IXR_D_P_DONE_MASK) {
+            if (decouple_mask == DFX_NETWORK_DECOUPLE_MASK) {
+                set_gpio_output(DFX_NETWORK_RESET_RELEASED_MASK, true);
+            }
+            for (volatile u32 settle = 0; settle < 10000U; ++settle) {
+            }
+            set_gpio_output(decouple_mask, false);
+            return XST_SUCCESS;
+        }
+    }
+
+    return XST_FAILURE;
+}
+
+static int configure_network_region(Network network)
+{
     const unsigned char *bitstream;
     unsigned int bitstream_length;
 
     if (loaded_network == network) {
         return XST_SUCCESS;
     }
-    loaded_network = Network::none;
+
+    if (loaded_network != Network::none) {
+        for (u32 timeout = 0; timeout < CNN_TIMEOUT_POLLS; ++timeout) {
+            if (Xil_In32(
+                    CNN_CONTROL_BASEADDR + CNN_AP_CTRL_OFFSET
+                ) & 0x04U) {
+                break;
+            }
+            if (timeout + 1U == CNN_TIMEOUT_POLLS) {
+                return XST_FAILURE;
+            }
+        }
+    }
 
     switch (network) {
         case Network::cnn_raw:
@@ -424,50 +561,63 @@ static int configure_network_region(Network network)
             return XST_FAILURE;
     }
 
-    Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_TRI_OFFSET, 0x0U);
-    Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
-              DFX_ISOLATED_STATE);
-
-    xil_printf("Loading %s %s partial bitstream\r\n",
-               network_type_name(network), network_name(network));
-    config = XDcfg_LookupConfig(XPAR_XDEVCFG_0_BASEADDR);
-    if (config == NULL ||
-        XDcfg_CfgInitialize(&devcfg, config, config->BaseAddr) != XST_SUCCESS) {
+    char description[16];
+    snprintf(
+        description,
+        sizeof(description),
+        "%s %s",
+        network_type_name(network),
+        network_name(network)
+    );
+    loaded_network = Network::none;
+    if (load_partial_bitstream(
+            DFX_NETWORK_DECOUPLE_MASK,
+            bitstream,
+            bitstream_length,
+            description) != XST_SUCCESS) {
         return XST_FAILURE;
     }
+    loaded_network = network;
+    return XST_SUCCESS;
+}
 
-    XDcfg_SelectPcapInterface(&devcfg);
-    XDcfg_EnablePCAP(&devcfg);
-    XDcfg_IntrClear(&devcfg, XDCFG_IXR_ALL_MASK);
+static int configure_imu_filter(ImuFilter filter)
+{
+    const unsigned char *bitstream;
+    unsigned int bitstream_length;
 
-    if (XDcfg_Transfer(
-            &devcfg,
-            (void *)((UINTPTR)bitstream | PCAP_LAST_TRANSFER),
-            bitstream_length / sizeof(u32),
-            (void *)(XDCFG_DMA_INVALID_ADDRESS | PCAP_LAST_TRANSFER),
-            0U,
-            XDCFG_NON_SECURE_PCAP_WRITE) != XST_SUCCESS) {
-        return XST_FAILURE;
+    if (loaded_imu_filter == filter) {
+        return XST_SUCCESS;
     }
-
-    for (timeout = 0; timeout < CNN_TIMEOUT_POLLS; ++timeout) {
-        interrupt_status = XDcfg_IntrGetStatus(&devcfg);
-        if (interrupt_status & XDCFG_IXR_ERROR_FLAGS_MASK) {
+    switch (filter) {
+        case ImuFilter::raw:
+            bitstream = many_none_bit;
+            bitstream_length = many_none_bit_len;
+            break;
+        case ImuFilter::fir:
+            bitstream = many_fir_bit;
+            bitstream_length = many_fir_bit_len;
+            break;
+        case ImuFilter::iir:
+            bitstream = many_iir_bit;
+            bitstream_length = many_iir_bit_len;
+            break;
+        case ImuFilter::none:
             return XST_FAILURE;
-        }
-        if (interrupt_status & XDCFG_IXR_D_P_DONE_MASK) {
-            Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
-                      DFX_RESET_RELEASED_STATE);
-            for (volatile u32 settle = 0; settle < 10000U; ++settle) {
-            }
-            Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
-                      DFX_RUNNING_STATE);
-            loaded_network = network;
-            return XST_SUCCESS;
-        }
     }
 
-    return XST_FAILURE;
+    char description[16];
+    snprintf(description, sizeof(description), "MANY %s", imu_filter_name(filter));
+    loaded_imu_filter = ImuFilter::none;
+    if (load_partial_bitstream(
+            0U,
+            bitstream,
+            bitstream_length,
+            description) != XST_SUCCESS) {
+        return XST_FAILURE;
+    }
+    loaded_imu_filter = filter;
+    return XST_SUCCESS;
 }
 
 static int run_inference(void)
@@ -794,13 +944,191 @@ static int run_snn_inference(void)
     return XST_SUCCESS;
 }
 
+static int handle_imu_command(const char *line)
+{
+    if (command_equals(line, "IMU STOP")) {
+        imu_printing = false;
+        xil_printf("OK IMU STOP\r\n");
+        return 1;
+    }
+
+    const ImuFilter filter = parse_imu_command(line);
+    if (filter == ImuFilter::none) {
+        return 0;
+    }
+    imu_printing = false;
+    if (configure_imu_filter(filter) != XST_SUCCESS) {
+        xil_printf(
+            "ERROR failed to load IMU %s filter\r\n",
+            imu_filter_name(filter)
+        );
+        return 1;
+    }
+
+    XTime_GetTime(&next_imu_sample);
+    imu_sample_fractional_remainder = 0;
+    imu_printing = true;
+    xil_printf("OK IMU %s\r\n", imu_filter_name(filter));
+    return 1;
+}
+
+static void print_imu_sample(void)
+{
+    const auto read_sensor_value = [](u32 offset) {
+        const s32 fixed_value =
+            static_cast<s32>(
+                Xil_In32(SNN_SPIKE_BUFFER_BRAM_BASE + offset)
+            );
+        return static_cast<int>(fixed_value / (1 << IMU_DATA_FRACTIONAL_BITS));
+    };
+
+    xil_printf(
+        "%d %d %d %d %d %d\r\n",
+        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 0U),
+        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 4U),
+        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 8U),
+        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 12U),
+        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 16U),
+        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 20U)
+    );
+
+    next_imu_sample += COUNTS_PER_SECOND / IMU_SAMPLE_RATE_HZ;
+    imu_sample_fractional_remainder +=
+        (u32)(COUNTS_PER_SECOND % IMU_SAMPLE_RATE_HZ);
+    if (imu_sample_fractional_remainder >= IMU_SAMPLE_RATE_HZ) {
+        ++next_imu_sample;
+        imu_sample_fractional_remainder -= IMU_SAMPLE_RATE_HZ;
+    }
+}
+
+static void wait_for_time(XTime counts)
+{
+    XTime now;
+    XTime start;
+
+    XTime_GetTime(&start);
+    do {
+        XTime_GetTime(&now);
+    } while (now - start < counts);
+}
+
+static void run_bram_test(void)
+{
+    static const u32 sentinels[6] = {
+        0xa0000000U,
+        0xa1111111U,
+        0xa2222222U,
+        0xa3333333U,
+        0xa4444444U,
+        0xa5555555U
+    };
+
+    for (u32 word = 0; word < 6U; ++word) {
+        Xil_Out32(
+            SNN_SPIKE_BUFFER_BRAM_BASE +
+                IMU_SAMPLE_BUFFER_OFFSET +
+                word * sizeof(u32),
+            sentinels[word]
+        );
+    }
+
+    xil_printf("BRAM TEST immediate");
+    for (u32 word = 0; word < 6U; ++word) {
+        xil_printf(
+            " %08x",
+            Xil_In32(
+                SNN_SPIKE_BUFFER_BRAM_BASE +
+                IMU_SAMPLE_BUFFER_OFFSET +
+                word * sizeof(u32)
+            )
+        );
+    }
+    xil_printf("\r\n");
+
+    wait_for_time(COUNTS_PER_SECOND / 1000U);
+    xil_printf("BRAM TEST after 1ms");
+    for (u32 word = 0; word < 6U; ++word) {
+        xil_printf(
+            " %08x",
+            Xil_In32(
+                SNN_SPIKE_BUFFER_BRAM_BASE +
+                IMU_SAMPLE_BUFFER_OFFSET +
+                word * sizeof(u32)
+            )
+        );
+    }
+    xil_printf("\r\n");
+
+    wait_for_time(COUNTS_PER_SECOND / 50U);
+    xil_printf("BRAM TEST after 21ms");
+    for (u32 word = 0; word < 6U; ++word) {
+        xil_printf(
+            " %08x",
+            Xil_In32(
+                SNN_SPIKE_BUFFER_BRAM_BASE +
+                IMU_SAMPLE_BUFFER_OFFSET +
+                word * sizeof(u32)
+            )
+        );
+    }
+    xil_printf("\r\n");
+    wait_for_time(COUNTS_PER_SECOND / 10U);
+    xil_printf("BRAM TEST final");
+    for (u32 word = 0; word < 6U; ++word) {
+        xil_printf(
+            " %08x",
+            Xil_In32(
+                SNN_SPIKE_BUFFER_BRAM_BASE +
+                IMU_SAMPLE_BUFFER_OFFSET +
+                word * sizeof(u32)
+            )
+        );
+    }
+    xil_printf("\r\nOK BRAM TEST\r\n");
+}
+
 int main(void)
 {
+    if (XilSleepTimer_Init(&TimerInst) != XST_SUCCESS) {
+        xil_printf("ERROR timer initialization failed\r\n");
+        return XST_FAILURE;
+    }
+    TimerInst.XTimer_ModifyInterval(&TimerInst, 1, XTIMER_DELAY_USEC);
     Xil_DCacheDisable();
-    xil_printf("UART ready; send ping, CNN/SNN RAW|FIR|IIR, or infer-upload\r\n");
+    Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_TRI_OFFSET, 0x0U);
+    Xil_Out32(
+        XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
+        DFX_NETWORK_RESET_RELEASED_MASK | IMU_READER_ENABLE_MASK
+    );
+    xil_printf(
+        "UART ready; send ping, CNN/SNN RAW|FIR|IIR, "
+        "IMU RAW|FIR|IIR|STOP, BRAM TEST, or infer-upload\r\n"
+    );
 
     for (;;) {
         char line[UART_LINE_CAPACITY];
+
+        if (imu_printing) {
+            if (XUartPs_IsReceiveData(UART_CONSOLE_BASEADDR)) {
+                const int line_status = read_line(line, sizeof(line));
+                if (line_status < 0) {
+                    xil_printf("ERROR command line too long\r\n");
+                } else if (command_equals(line, "BRAM TEST")) {
+                    imu_printing = false;
+                    run_bram_test();
+                } else if (line[0] != '\0' && !handle_imu_command(line)) {
+                    xil_printf("ERROR send IMU STOP before another command\r\n");
+                }
+            }
+
+            XTime now;
+            XTime_GetTime(&now);
+            if (imu_printing && now >= next_imu_sample) {
+                print_imu_sample();
+            }
+            continue;
+        }
+
         int line_status = read_line(line, sizeof(line));
         if (line_status < 0) {
             xil_printf("ERROR command line too long\r\n");
@@ -811,6 +1139,14 @@ int main(void)
         }
         if (command_equals(line, "ping")) {
             xil_printf("pong!\r\n");
+            continue;
+        }
+        if (command_equals(line, "BRAM TEST")) {
+            run_bram_test();
+            continue;
+        }
+
+        if (handle_imu_command(line)) {
             continue;
         }
 
