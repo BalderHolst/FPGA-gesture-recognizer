@@ -1,0 +1,2974 @@
+{
+  "metadata": {
+    "title": "FPGA gesture recognizer report data",
+    "generated_at_utc": "2026-12-23T19:07:48.235605+00:00",
+    "repository": "BalderHolst/FPGA-gesture-recognizer",
+    "git_commit": "b8f6b44102b57632faec2ac32004d4595dcbb152",
+    "git_commit_date": "2026-12-23T19:34:29+01:00",
+    "requirements_source": "project-description.pdf",
+    "generation_script": "Summary/generate_summary.py",
+    "scope": "Checked-in repository, exported Vitis HLS IP, DFX artifacts, Vivado block-design source, and the external assign3_vitis CNN HLS projects.",
+    "external_vitis_project": "/home/balder/Documents/assign3_vitis",
+    "external_vivado_project": "/home/balder/Documents/assign3_vivado"
+  },
+  "platform": {
+    "board": "PYNQ-Z2",
+    "device": "xc7z020clg400-1",
+    "processing_system": "Zynq-7000 PS7",
+    "accelerator_clock_frequency_mhz": 100.0,
+    "uart_baud_rate": 115200,
+    "vivado_source_version": "2026.1",
+    "ps_pl_interfaces": [
+      "AXI4-Lite slave control",
+      "AXI4 master buffer access for accelerators",
+      "8 KiB AXI BRAM shared with PS",
+      "PS UART output"
+    ],
+    "partitioning": {
+      "ps": "command handling, upload/replay preprocessing, normalization, SNN spike encoding, inference orchestration, DFX loading, UART",
+      "pl": "IMU/SPI reader, optional runtime filter reconfigurable partition, CNN/SNN inference reconfigurable partition, BRAM"
+    },
+    "input_interface": "Vitis application uploads binary float32 windows or reads six PL BRAM IMU values",
+    "output_message": "model identifier, filter, predicted class index/name, five class scores; sequence/timestamp logging is not implemented in the checked-in output path"
+  },
+  "dataset": {
+    "sensor_columns": [
+      "ACC_X",
+      "ACC_Y",
+      "ACC_Z",
+      "GYRO_X",
+      "GYRO_Y",
+      "GYRO_Z"
+    ],
+    "sensor": {
+      "part": "LSM6DSO32",
+      "interface": "SPI",
+      "accelerometer_range": "+/-4 g",
+      "raw_format": "int16 sensor units",
+      "sampling_rate_hz": 104.0
+    },
+    "classes": [
+      "circle",
+      "square",
+      "triangle",
+      "stroke",
+      "idle"
+    ],
+    "original_recordings": {
+      "total": 1030,
+      "raw_sensor_samples_including_repeated_reads": 315503,
+      "distinct_samples": 302083,
+      "repeated_consecutive_samples_removed": 13420,
+      "nominal_total_duration_seconds": 2904.644230769231,
+      "recording_dates": {
+        "20261201": 270,
+        "20261203": 375,
+        "20261204": 385
+      },
+      "documented_users": null,
+      "by_class": {
+        "circle": {
+          "recordings": 200,
+          "distinct_samples": 52736,
+          "repeated_consecutive_samples": 2565,
+          "nominal_duration_seconds": 507.0769230769231,
+          "recording_length_samples": {
+            "minimum": 142,
+            "maximum": 451,
+            "mean": 263.68
+          }
+        },
+        "square": {
+          "recordings": 204,
+          "distinct_samples": 62741,
+          "repeated_consecutive_samples": 2676,
+          "nominal_duration_seconds": 603.2788461538462,
+          "recording_length_samples": {
+            "minimum": 182,
+            "maximum": 580,
+            "mean": 307.55392156862746
+          }
+        },
+        "triangle": {
+          "recordings": 204,
+          "distinct_samples": 56965,
+          "repeated_consecutive_samples": 2535,
+          "nominal_duration_seconds": 547.7403846153846,
+          "recording_length_samples": {
+            "minimum": 160,
+            "maximum": 515,
+            "mean": 279.2401960784314
+          }
+        },
+        "stroke": {
+          "recordings": 222,
+          "distinct_samples": 40399,
+          "repeated_consecutive_samples": 1604,
+          "nominal_duration_seconds": 388.4519230769231,
+          "recording_length_samples": {
+            "minimum": 81,
+            "maximum": 444,
+            "mean": 181.97747747747746
+          }
+        },
+        "idle": {
+          "recordings": 200,
+          "distinct_samples": 89242,
+          "repeated_consecutive_samples": 4040,
+          "nominal_duration_seconds": 858.0961538461538,
+          "recording_length_samples": {
+            "minimum": 166,
+            "maximum": 1170,
+            "mean": 446.21
+          }
+        }
+      }
+    },
+    "split": {
+      "strategy": "whole-recording stratified split performed before training-only augmentation",
+      "seed": 1,
+      "target_train_examples_per_class": 1000,
+      "validation_fraction": 0.2,
+      "test_fraction": 0.2,
+      "normalization_fit": "training recordings only",
+      "counts_by_split_and_class": {
+        "train": {
+          "circle": 1000,
+          "square": 1000,
+          "triangle": 1000,
+          "stroke": 1000,
+          "idle": 1000
+        },
+        "val": {
+          "circle": 40,
+          "square": 41,
+          "triangle": 41,
+          "stroke": 44,
+          "idle": 40
+        },
+        "test": {
+          "circle": 40,
+          "square": 41,
+          "triangle": 41,
+          "stroke": 44,
+          "idle": 40
+        }
+      },
+      "original_recordings_by_split": {
+        "test": 206,
+        "train": 618,
+        "val": 206
+      },
+      "augmented_training_examples": 4382,
+      "total_split_rows": 5412
+    },
+    "augmentation": {
+      "speed_range": [
+        0.8,
+        1.2
+      ],
+      "size_range": [
+        0.8,
+        1.2
+      ],
+      "sensor_z_rotation_degrees": [
+        -15.0,
+        15.0
+      ],
+      "added_accelerometer_noise_std_raw": 30.0,
+      "added_gyroscope_noise_std_raw": 60.0,
+      "applied_to": "training split only"
+    },
+    "limitations": [
+      "Gesture execution, physical sensor placement, start/end trigger, and participant identities are not documented in the checked-in artifacts.",
+      "File timestamps show three recording dates but do not establish session boundaries or multiple users.",
+      "No test user was reserved, so results support the tested recordings/sessions only, not new-user generalization."
+    ]
+  },
+  "preprocessing": {
+    "window_samples": 208,
+    "window_duration_seconds": 2.0,
+    "overlap": "one window per recording in the training/evaluation pipeline; live path uses a rolling 350-sample ring with 10 Hz evaluation",
+    "common_filters": [
+      "raw",
+      "FIR 31 tap at 8 Hz",
+      "IIR Butterworth order 2 at 8 Hz"
+    ],
+    "cnn": {
+      "channels": [
+        "ACC_X",
+        "ACC_Y",
+        "GYRO_Y"
+      ],
+      "window_selection": "most-active 208-sample window by summed absolute first difference",
+      "short_recording_padding": "repeat first sample on the left",
+      "normalization": "channel-wise mean/std fitted only on valid training samples",
+      "input_shape": [
+        208,
+        3
+      ],
+      "normalization_by_variant": {
+        "raw": {
+          "mean": [
+            -45.6175117,
+            -735.777527,
+            67.0879364
+          ],
+          "std": [
+            2840.04077,
+            2109.14575,
+            3346.86816
+          ]
+        },
+        "fir": {
+          "mean": [
+            -48.8551025,
+            -731.145569,
+            63.5650101
+          ],
+          "std": [
+            2772.53296,
+            2081.18921,
+            3145.53418
+          ]
+        },
+        "iir": {
+          "mean": [
+            -49.1716537,
+            -734.349243,
+            64.8826141
+          ],
+          "std": [
+            2794.10205,
+            2096.56958,
+            3209.15601
+          ]
+        }
+      }
+    },
+    "snn": {
+      "channels": [
+        "ACC_X",
+        "ACC_Y",
+        "ACC_Z",
+        "GYRO_X",
+        "GYRO_Y",
+        "GYRO_Z"
+      ],
+      "window_selection": "208 samples centered on gyroscope activity; idle windows use a deterministic random center and up to 0.2 s jitter",
+      "normalization": "channel-wise mean/std fitted on filtered training recordings",
+      "signed_delta_encoding": {
+        "input_neurons": 12,
+        "layout": "ON/OFF pair for each of six channels",
+        "threshold_normalized_units": 0.3,
+        "reference_initialization": "first window sample",
+        "positive_delta": "ON spike and reference += threshold",
+        "negative_delta": "OFF spike and reference -= threshold",
+        "at_most_one_spike_per_input_neuron_per_step": true
+      }
+    }
+  },
+  "filters": {
+    "common": {
+      "sampling_rate_hz": 104.0,
+      "cutoff_frequency_hz": 8.0,
+      "filter_position": "before normalization, window formation, and SNN spike encoding",
+      "causal": true,
+      "state_across_recordings": false
+    },
+    "raw": {
+      "transfer_function_b": [
+        1.0
+      ],
+      "transfer_function_a": [
+        1.0
+      ],
+      "delay_samples": 0.0,
+      "delay_ms": 0.0
+    },
+    "fir": {
+      "type": "windowed-sinc FIR designed with scipy.signal.firwin",
+      "taps": 31,
+      "linear_phase": true,
+      "coefficients": [
+        0.0013919128873233833,
+        0.0009479428637230776,
+        -7.155899783272153e-19,
+        -0.002061399096024568,
+        -0.005509126066698756,
+        -0.009759006442951025,
+        -0.013107516029517147,
+        -0.012930569013669712,
+        -0.006375786807338689,
+        0.008628203435149275,
+        0.03238445518234768,
+        0.06284556331233952,
+        0.09571673577475343,
+        0.12530229179558658,
+        0.1458910572741036,
+        0.15327048186174716,
+        0.1458910572741036,
+        0.12530229179558658,
+        0.09571673577475343,
+        0.06284556331233952,
+        0.03238445518234769,
+        0.008628203435149275,
+        -0.006375786807338692,
+        -0.01293056901366972,
+        -0.013107516029517147,
+        -0.009759006442951038,
+        -0.00550912606669876,
+        -0.002061399096024568,
+        -7.155899783272156e-19,
+        0.0009479428637230776,
+        0.0013919128873233833
+      ],
+      "delay_samples": 15.0,
+      "delay_ms": 144.23076923076923,
+      "theoretical_response": {
+        "point_response": {
+          "1.0": {
+            "gain_db": -0.0017743500216674615,
+            "magnitude": 0.9997957412681736
+          },
+          "5.0": {
+            "gain_db": -1.082383620806344,
+            "magnitude": 0.8828375949188871
+          },
+          "8.0": {
+            "gain_db": -6.032918027486824,
+            "magnitude": 0.49929141491401374
+          },
+          "12.0": {
+            "gain_db": -26.684075584006703,
+            "magnitude": 0.046322951266945994
+          },
+          "25.0": {
+            "gain_db": -53.442259242847385,
+            "magnitude": 0.002127585578475946
+          },
+          "40.0": {
+            "gain_db": -69.8184257631992,
+            "magnitude": 0.0003229079309306236
+          }
+        },
+        "passband_0_to_5_hz": {
+          "minimum_gain_db": -1.0823588819626742,
+          "maximum_gain_db": 7.405321246733039e-06,
+          "maximum_attenuation_db": 1.0823588819626742
+        },
+        "candidate_noise_band_25_to_40_hz": {
+          "minimum_attenuation_db": 53.44226562046313,
+          "maximum_attenuation_db": 144.27109923120133,
+          "source": "25-40 Hz is the repository's synthetic vibration-band model, not a measured ambient-noise reference."
+        }
+      },
+      "implementation_status": "FIR preprocessing exists in software and exported DFX bitstream artifacts; standalone fixed-point FIR source/resource report is not checked in."
+    },
+    "iir": {
+      "type": "Butterworth in software; second-order direct form in checked-in VHDL",
+      "order": 2,
+      "transfer_function_b": [
+        0.04310673133430985,
+        0.0862134626686197,
+        0.04310673133430985
+      ],
+      "transfer_function_a": [
+        1.0,
+        -1.3329069546903953,
+        0.5053338800276346
+      ],
+      "sections": [
+        [
+          0.04310673133430985,
+          0.0862134626686197,
+          0.04310673133430985,
+          1.0,
+          -1.3329069546903953,
+          0.5053338800276346
+        ]
+      ],
+      "poles": [
+        {
+          "real": 0.6664534773451978,
+          "imaginary": 0.24733305998618285
+        },
+        {
+          "real": 0.6664534773451978,
+          "imaginary": -0.24733305998618285
+        }
+      ],
+      "stable_float": true,
+      "delay_at_1_hz_samples": 2.91396255723511,
+      "delay_at_1_hz_ms": 28.01887074264529,
+      "theoretical_response": {
+        "point_response": {
+          "1.0": {
+            "gain_db": -0.0009808852957058323,
+            "magnitude": 0.9998870777832021
+          },
+          "5.0": {
+            "gain_db": -0.5895091190137232,
+            "magnitude": 0.9343821731513717
+          },
+          "8.0": {
+            "gain_db": -3.0102999566398045,
+            "magnitude": 0.7071067811865481
+          },
+          "12.0": {
+            "gain_db": -8.198855071176474,
+            "magnitude": 0.38909643028307384
+          },
+          "25.0": {
+            "gain_db": -23.299089301328557,
+            "magnitude": 0.0683983357849639
+          },
+          "40.0": {
+            "gain_db": -41.172192323773146,
+            "magnitude": 0.008737564281080416
+          }
+        },
+        "passband_0_to_5_hz": {
+          "minimum_gain_db": -0.5894954539966621,
+          "maximum_gain_db": 1.1571929598639439e-14,
+          "maximum_attenuation_db": 0.5894954539966621
+        },
+        "candidate_noise_band_25_to_40_hz": {
+          "minimum_attenuation_db": 23.299137207190626,
+          "maximum_attenuation_db": 41.17211987943441,
+          "source": "25-40 Hz is the repository's synthetic vibration-band model, not a measured ambient-noise reference."
+        }
+      },
+      "vhdl_quantization": {
+        "input_fractional_bits": 15,
+        "coefficient_fractional_bits": 16,
+        "coefficient_width_bits": 18,
+        "state_width_bits": 32,
+        "multiplier_accumulator_width_bits": 53,
+        "quantized_b": [
+          0.063140869140625,
+          0.12628173828125,
+          0.063140869140625
+        ],
+        "quantized_a": [
+          1.0,
+          -1.174285888671875,
+          0.426849365234375
+        ],
+        "quantized_poles": [
+          {
+            "real": 0.5871429443359375,
+            "imaginary": 0.2865528365780056
+          },
+          {
+            "real": 0.5871429443359375,
+            "imaginary": -0.2865528365780056
+          }
+        ],
+        "stable_after_quantization": true,
+        "state_processing_cycles_after_valid": 7,
+        "saturation": "32-bit signed output"
+      }
+    },
+    "availability": {
+      "measured_noise_attenuation": null,
+      "measured_signal_distortion": null,
+      "fixed_point_filter_test_vectors": null,
+      "filter_specific_utilization_and_timing_reports": null,
+      "note": "Frequency-response values above are filter-design calculations, not empirical raw/FIR/IIR trace measurements."
+    }
+  },
+  "models": {
+    "cnn": {
+      "architecture": [
+        {
+          "type": "Conv1D",
+          "filters": 8,
+          "kernel_size": 5,
+          "bias": false
+        },
+        {
+          "type": "BatchNormalization",
+          "epsilon": 0.001
+        },
+        {
+          "type": "ReLU"
+        },
+        {
+          "type": "MaxPooling1D",
+          "pool_size": 10
+        },
+        {
+          "type": "Conv1D",
+          "filters": 10,
+          "kernel_size": 5,
+          "bias": false
+        },
+        {
+          "type": "BatchNormalization",
+          "epsilon": 0.001
+        },
+        {
+          "type": "ReLU"
+        },
+        {
+          "type": "MaxPooling1D",
+          "pool_size": 2
+        },
+        {
+          "type": "Conv1D",
+          "filters": 14,
+          "kernel_size": 3,
+          "bias": true,
+          "activation": "ReLU"
+        },
+        {
+          "type": "GlobalAveragePooling1D"
+        },
+        {
+          "type": "Dropout",
+          "rate": 0.25
+        },
+        {
+          "type": "Dense",
+          "units": 5
+        }
+      ],
+      "input_shape": [
+        208,
+        3
+      ],
+      "optimizer": {
+        "name": "Adam",
+        "learning_rate": 0.001
+      },
+      "loss": "SparseCategoricalCrossentropy(from_logits=True)",
+      "batch_size": 32,
+      "maximum_epochs": 200,
+      "early_stopping": {
+        "monitor": "validation accuracy",
+        "patience": 30,
+        "restore_best_weights": true
+      },
+      "seed": 42,
+      "class_weighting": "inverse class frequency",
+      "parameter_count": {
+        "trainable": 1065,
+        "non_trainable": 36,
+        "total": 1101,
+        "method": "Keras 1D CNN: two BatchNorm layers add 16 and 20 trainable gamma/beta parameters and 16 and 20 non-trainable moving-statistic parameters"
+      },
+      "float32_parameter_storage_bytes": 4404,
+      "hardware_export": {
+        "effective_fused_parameter_count": 1047,
+        "data_format": "ap_fixed<16,8>",
+        "accumulator_format": "ap_fixed<20,12>",
+        "rounding": "AP_RND",
+        "data_saturation": "AP_SAT",
+        "accumulator_overflow": "AP_WRAP",
+        "effective_weight_bias_storage_bytes": 2094,
+        "normalization_applied_in": "PS before accelerator input",
+        "operations_left_in_software": [
+          "filter selection/preprocessing",
+          "normalization",
+          "window upload",
+          "UART output"
+        ]
+      },
+      "software_results": {
+        "raw": {
+          "correct": 192,
+          "total": 206,
+          "accuracy": 0.9320388349514563,
+          "confusion_matrix": [
+            [
+              38,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              39,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              34,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              42,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              39
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 40,
+              "precision": 1.0,
+              "recall": 0.95,
+              "f1": 0.9743589743589743
+            },
+            "square": {
+              "support": 41,
+              "precision": 0.8666666666666667,
+              "recall": 0.9512195121951219,
+              "f1": 0.9069767441860465
+            },
+            "triangle": {
+              "support": 41,
+              "precision": 0.918918918918919,
+              "recall": 0.8292682926829268,
+              "f1": 0.8717948717948718
+            },
+            "stroke": {
+              "support": 44,
+              "precision": 0.9333333333333333,
+              "recall": 0.9545454545454546,
+              "f1": 0.9438202247191012
+            },
+            "idle": {
+              "support": 40,
+              "precision": 0.9512195121951219,
+              "recall": 0.975,
+              "f1": 0.9629629629629629
+            }
+          },
+          "test_loss": 0.1648
+        },
+        "fir": {
+          "correct": 191,
+          "total": 206,
+          "accuracy": 0.9271844660194175,
+          "confusion_matrix": [
+            [
+              36,
+              0,
+              1,
+              3,
+              0
+            ],
+            [
+              0,
+              39,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              6,
+              34,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              42,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 40,
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9473684210526316
+            },
+            "square": {
+              "support": 41,
+              "precision": 0.8666666666666667,
+              "recall": 0.9512195121951219,
+              "f1": 0.9069767441860465
+            },
+            "triangle": {
+              "support": 41,
+              "precision": 0.918918918918919,
+              "recall": 0.8292682926829268,
+              "f1": 0.8717948717948718
+            },
+            "stroke": {
+              "support": 44,
+              "precision": 0.9130434782608695,
+              "recall": 0.9545454545454546,
+              "f1": 0.9333333333333332
+            },
+            "idle": {
+              "support": 40,
+              "precision": 0.9523809523809523,
+              "recall": 1.0,
+              "f1": 0.975609756097561
+            }
+          },
+          "test_loss": 0.1796
+        },
+        "iir": {
+          "correct": 193,
+          "total": 206,
+          "accuracy": 0.9368932038834952,
+          "confusion_matrix": [
+            [
+              35,
+              0,
+              2,
+              3,
+              0
+            ],
+            [
+              0,
+              39,
+              2,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              36,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              43,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 40,
+              "precision": 1.0,
+              "recall": 0.875,
+              "f1": 0.9333333333333333
+            },
+            "square": {
+              "support": 41,
+              "precision": 0.9069767441860465,
+              "recall": 0.9512195121951219,
+              "f1": 0.9285714285714286
+            },
+            "triangle": {
+              "support": 41,
+              "precision": 0.9,
+              "recall": 0.8780487804878049,
+              "f1": 0.888888888888889
+            },
+            "stroke": {
+              "support": 44,
+              "precision": 0.9148936170212766,
+              "recall": 0.9772727272727273,
+              "f1": 0.945054945054945
+            },
+            "idle": {
+              "support": 40,
+              "precision": 0.975609756097561,
+              "recall": 1.0,
+              "f1": 0.9876543209876543
+            }
+          },
+          "test_loss": 0.1393
+        }
+      }
+    },
+    "snn": {
+      "architecture": {
+        "input_neurons": 12,
+        "hidden_neurons": 64,
+        "output_neurons": 5,
+        "hidden_neuron": "LIF, surrogate-gradient fast-sigmoid",
+        "hidden_leak_beta": 0.95,
+        "hidden_membrane_time_constant_steps": 19.999999999999982,
+        "hidden_membrane_time_constant_ms": 192.30769230769212,
+        "threshold": 1.0,
+        "reset": "subtract",
+        "output_neuron": "leaky integrator beta=0.98, no spike/reset",
+        "readout": "mean/sum class membrane over 208 time steps"
+      },
+      "optimizer": {
+        "name": "Adam",
+        "learning_rate": 0.002
+      },
+      "loss": "CrossEntropyLoss",
+      "batch_size": 32,
+      "epochs": 40,
+      "seed": 42,
+      "model_selection": "maximum validation accuracy",
+      "parameter_count": {
+        "trainable": 1157,
+        "total": 1157,
+        "method": "Linear 12x64 plus bias, then 64x5 plus bias"
+      },
+      "float32_parameter_storage_bytes": 4628,
+      "hardware_export": {
+        "weights": "int16",
+        "biases": "int32",
+        "membranes": "int32",
+        "scores": "int64",
+        "beta_fractional_bits": 15,
+        "beta_hidden_q15": 31130,
+        "beta_output_q15": 32113,
+        "packed_spike_word_bits": 16,
+        "parameter_storage_bytes": 2452,
+        "variant_weight_scales": {
+          "raw": 8192,
+          "fir": 16384,
+          "iir": 16384
+        },
+        "operation_count_convention": "one synaptic operation per incoming spike weight added; SynOps = input_spikes*64 + hidden_spikes*5"
+      },
+      "software_results": {
+        "raw": {
+          "correct": 193,
+          "total": 206,
+          "accuracy": 0.9368932038834952,
+          "confusion_matrix": [
+            [
+              38,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              38,
+              3,
+              0,
+              0
+            ],
+            [
+              0,
+              3,
+              36,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              41,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 40,
+              "precision": 1.0,
+              "recall": 0.95,
+              "f1": 0.9743589743589743
+            },
+            "square": {
+              "support": 41,
+              "precision": 0.9047619047619048,
+              "recall": 0.926829268292683,
+              "f1": 0.9156626506024096
+            },
+            "triangle": {
+              "support": 41,
+              "precision": 0.9230769230769231,
+              "recall": 0.8780487804878049,
+              "f1": 0.9
+            },
+            "stroke": {
+              "support": 44,
+              "precision": 0.9534883720930233,
+              "recall": 0.9318181818181818,
+              "f1": 0.942528735632184
+            },
+            "idle": {
+              "support": 40,
+              "precision": 0.9090909090909091,
+              "recall": 1.0,
+              "f1": 0.9523809523809523
+            }
+          },
+          "test_loss": 0.1569,
+          "input_spikes_per_window": 288,
+          "hidden_spikes_per_window": 1044,
+          "input_activity_fraction": 0.11538461538461539,
+          "hidden_activity_fraction": 0.07842548076923077,
+          "synops_per_window": 23652,
+          "best_validation_accuracy": 0.9563106796116505,
+          "best_epoch": 35,
+          "completed_epochs": 40,
+          "fixed_point": {
+            "weight_scale": 8192,
+            "accuracy": 0.9368932038834952,
+            "prediction_agreement": 1.0,
+            "score_agreement_claim": null,
+            "agreement_basis": "prediction agreement in the current SNN notebook; bit-exact score agreement is documented only for the older SNN_Test export"
+          }
+        },
+        "fir": {
+          "correct": 197,
+          "total": 206,
+          "accuracy": 0.9563106796116505,
+          "confusion_matrix": [
+            [
+              37,
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              37,
+              4,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              39,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              44,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 40,
+              "precision": 0.9487179487179487,
+              "recall": 0.925,
+              "f1": 0.9367088607594937
+            },
+            "square": {
+              "support": 41,
+              "precision": 1.0,
+              "recall": 0.9024390243902439,
+              "f1": 0.9487179487179488
+            },
+            "triangle": {
+              "support": 41,
+              "precision": 0.9069767441860465,
+              "recall": 0.9512195121951219,
+              "f1": 0.9285714285714286
+            },
+            "stroke": {
+              "support": 44,
+              "precision": 0.9361702127659575,
+              "recall": 1.0,
+              "f1": 0.967032967032967
+            },
+            "idle": {
+              "support": 40,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "test_loss": 0.127,
+          "input_spikes_per_window": 205,
+          "hidden_spikes_per_window": 1415,
+          "input_activity_fraction": 0.08213141025641026,
+          "hidden_activity_fraction": 0.10629507211538461,
+          "synops_per_window": 20195,
+          "best_validation_accuracy": 0.9660194174757282,
+          "best_epoch": 22,
+          "completed_epochs": 40,
+          "fixed_point": {
+            "weight_scale": 16384,
+            "accuracy": 0.9563106796116505,
+            "prediction_agreement": 1.0,
+            "score_agreement_claim": null,
+            "agreement_basis": "prediction agreement in the current SNN notebook; bit-exact score agreement is documented only for the older SNN_Test export"
+          }
+        },
+        "iir": {
+          "correct": 196,
+          "total": 206,
+          "accuracy": 0.9514563106796117,
+          "confusion_matrix": [
+            [
+              35,
+              0,
+              2,
+              3,
+              0
+            ],
+            [
+              0,
+              38,
+              3,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              39,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              44,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              40
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 40,
+              "precision": 0.9722222222222222,
+              "recall": 0.875,
+              "f1": 0.9210526315789473
+            },
+            "square": {
+              "support": 41,
+              "precision": 1.0,
+              "recall": 0.926829268292683,
+              "f1": 0.9620253164556963
+            },
+            "triangle": {
+              "support": 41,
+              "precision": 0.8863636363636364,
+              "recall": 0.9512195121951219,
+              "f1": 0.9176470588235294
+            },
+            "stroke": {
+              "support": 44,
+              "precision": 0.9166666666666666,
+              "recall": 1.0,
+              "f1": 0.9565217391304348
+            },
+            "idle": {
+              "support": 40,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "test_loss": 0.1685,
+          "input_spikes_per_window": 234,
+          "hidden_spikes_per_window": 1268,
+          "input_activity_fraction": 0.09375,
+          "hidden_activity_fraction": 0.09525240384615384,
+          "synops_per_window": 21316,
+          "best_validation_accuracy": 0.970873786407767,
+          "best_epoch": 28,
+          "completed_epochs": 40,
+          "fixed_point": {
+            "weight_scale": 16384,
+            "accuracy": 0.9514563106796117,
+            "prediction_agreement": 1.0,
+            "score_agreement_claim": null,
+            "agreement_basis": "prediction agreement in the current SNN notebook; bit-exact score agreement is documented only for the older SNN_Test export"
+          }
+        }
+      },
+      "threshold_sweep": [
+        {
+          "threshold": 0.15,
+          "validation_accuracy": 0.9514563106796117,
+          "test_accuracy": 0.912621359223301,
+          "input_spikes_per_window": 441.90291262135923,
+          "hidden_spikes_per_window": 1470.3641357421875,
+          "synops_per_window": 35633.60708647793
+        },
+        {
+          "threshold": 0.3,
+          "validation_accuracy": 0.9466019417475728,
+          "test_accuracy": 0.9563106796116505,
+          "input_spikes_per_window": 233.55339805825244,
+          "hidden_spikes_per_window": 1231.116455078125,
+          "synops_per_window": 21102.999751118783
+        },
+        {
+          "threshold": 0.5,
+          "validation_accuracy": 0.9514563106796117,
+          "test_accuracy": 0.9223300970873787,
+          "input_spikes_per_window": 129.8398058252427,
+          "hidden_spikes_per_window": 1108.3494873046875,
+          "synops_per_window": 13851.49500933897
+        },
+        {
+          "threshold": 0.8,
+          "validation_accuracy": 0.9223300970873787,
+          "test_accuracy": 0.9320388349514563,
+          "input_spikes_per_window": 70.32038834951456,
+          "hidden_spikes_per_window": 1040.5728759765625,
+          "synops_per_window": 9703.369234251744
+        }
+      ]
+    }
+  },
+  "software_comparison": {
+    "identical_test_windows_per_condition": 206,
+    "conditions": [
+      {
+        "correct": 192,
+        "total": 206,
+        "accuracy": 0.9320388349514563,
+        "confusion_matrix": [
+          [
+            38,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            39,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            34,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            42,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            39
+          ]
+        ],
+        "class_order": [
+          "circle",
+          "square",
+          "triangle",
+          "stroke",
+          "idle"
+        ],
+        "per_class": {
+          "circle": {
+            "support": 40,
+            "precision": 1.0,
+            "recall": 0.95,
+            "f1": 0.9743589743589743
+          },
+          "square": {
+            "support": 41,
+            "precision": 0.8666666666666667,
+            "recall": 0.9512195121951219,
+            "f1": 0.9069767441860465
+          },
+          "triangle": {
+            "support": 41,
+            "precision": 0.918918918918919,
+            "recall": 0.8292682926829268,
+            "f1": 0.8717948717948718
+          },
+          "stroke": {
+            "support": 44,
+            "precision": 0.9333333333333333,
+            "recall": 0.9545454545454546,
+            "f1": 0.9438202247191012
+          },
+          "idle": {
+            "support": 40,
+            "precision": 0.9512195121951219,
+            "recall": 0.975,
+            "f1": 0.9629629629629629
+          }
+        },
+        "test_loss": 0.1648,
+        "model": "CNN",
+        "filter": "RAW"
+      },
+      {
+        "correct": 191,
+        "total": 206,
+        "accuracy": 0.9271844660194175,
+        "confusion_matrix": [
+          [
+            36,
+            0,
+            1,
+            3,
+            0
+          ],
+          [
+            0,
+            39,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            34,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            42,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "class_order": [
+          "circle",
+          "square",
+          "triangle",
+          "stroke",
+          "idle"
+        ],
+        "per_class": {
+          "circle": {
+            "support": 40,
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.9473684210526316
+          },
+          "square": {
+            "support": 41,
+            "precision": 0.8666666666666667,
+            "recall": 0.9512195121951219,
+            "f1": 0.9069767441860465
+          },
+          "triangle": {
+            "support": 41,
+            "precision": 0.918918918918919,
+            "recall": 0.8292682926829268,
+            "f1": 0.8717948717948718
+          },
+          "stroke": {
+            "support": 44,
+            "precision": 0.9130434782608695,
+            "recall": 0.9545454545454546,
+            "f1": 0.9333333333333332
+          },
+          "idle": {
+            "support": 40,
+            "precision": 0.9523809523809523,
+            "recall": 1.0,
+            "f1": 0.975609756097561
+          }
+        },
+        "test_loss": 0.1796,
+        "model": "CNN",
+        "filter": "FIR"
+      },
+      {
+        "correct": 193,
+        "total": 206,
+        "accuracy": 0.9368932038834952,
+        "confusion_matrix": [
+          [
+            35,
+            0,
+            2,
+            3,
+            0
+          ],
+          [
+            0,
+            39,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            4,
+            36,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            43,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "class_order": [
+          "circle",
+          "square",
+          "triangle",
+          "stroke",
+          "idle"
+        ],
+        "per_class": {
+          "circle": {
+            "support": 40,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.9333333333333333
+          },
+          "square": {
+            "support": 41,
+            "precision": 0.9069767441860465,
+            "recall": 0.9512195121951219,
+            "f1": 0.9285714285714286
+          },
+          "triangle": {
+            "support": 41,
+            "precision": 0.9,
+            "recall": 0.8780487804878049,
+            "f1": 0.888888888888889
+          },
+          "stroke": {
+            "support": 44,
+            "precision": 0.9148936170212766,
+            "recall": 0.9772727272727273,
+            "f1": 0.945054945054945
+          },
+          "idle": {
+            "support": 40,
+            "precision": 0.975609756097561,
+            "recall": 1.0,
+            "f1": 0.9876543209876543
+          }
+        },
+        "test_loss": 0.1393,
+        "model": "CNN",
+        "filter": "IIR"
+      },
+      {
+        "correct": 193,
+        "total": 206,
+        "accuracy": 0.9368932038834952,
+        "confusion_matrix": [
+          [
+            38,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            38,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            36,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            41,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "class_order": [
+          "circle",
+          "square",
+          "triangle",
+          "stroke",
+          "idle"
+        ],
+        "per_class": {
+          "circle": {
+            "support": 40,
+            "precision": 1.0,
+            "recall": 0.95,
+            "f1": 0.9743589743589743
+          },
+          "square": {
+            "support": 41,
+            "precision": 0.9047619047619048,
+            "recall": 0.926829268292683,
+            "f1": 0.9156626506024096
+          },
+          "triangle": {
+            "support": 41,
+            "precision": 0.9230769230769231,
+            "recall": 0.8780487804878049,
+            "f1": 0.9
+          },
+          "stroke": {
+            "support": 44,
+            "precision": 0.9534883720930233,
+            "recall": 0.9318181818181818,
+            "f1": 0.942528735632184
+          },
+          "idle": {
+            "support": 40,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523
+          }
+        },
+        "test_loss": 0.1569,
+        "input_spikes_per_window": 288,
+        "hidden_spikes_per_window": 1044,
+        "input_activity_fraction": 0.11538461538461539,
+        "hidden_activity_fraction": 0.07842548076923077,
+        "synops_per_window": 23652,
+        "best_validation_accuracy": 0.9563106796116505,
+        "best_epoch": 35,
+        "completed_epochs": 40,
+        "fixed_point": {
+          "weight_scale": 8192,
+          "accuracy": 0.9368932038834952,
+          "prediction_agreement": 1.0,
+          "score_agreement_claim": null,
+          "agreement_basis": "prediction agreement in the current SNN notebook; bit-exact score agreement is documented only for the older SNN_Test export"
+        },
+        "model": "SNN",
+        "filter": "RAW"
+      },
+      {
+        "correct": 197,
+        "total": 206,
+        "accuracy": 0.9563106796116505,
+        "confusion_matrix": [
+          [
+            37,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            37,
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            39,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            44,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "class_order": [
+          "circle",
+          "square",
+          "triangle",
+          "stroke",
+          "idle"
+        ],
+        "per_class": {
+          "circle": {
+            "support": 40,
+            "precision": 0.9487179487179487,
+            "recall": 0.925,
+            "f1": 0.9367088607594937
+          },
+          "square": {
+            "support": 41,
+            "precision": 1.0,
+            "recall": 0.9024390243902439,
+            "f1": 0.9487179487179488
+          },
+          "triangle": {
+            "support": 41,
+            "precision": 0.9069767441860465,
+            "recall": 0.9512195121951219,
+            "f1": 0.9285714285714286
+          },
+          "stroke": {
+            "support": 44,
+            "precision": 0.9361702127659575,
+            "recall": 1.0,
+            "f1": 0.967032967032967
+          },
+          "idle": {
+            "support": 40,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "test_loss": 0.127,
+        "input_spikes_per_window": 205,
+        "hidden_spikes_per_window": 1415,
+        "input_activity_fraction": 0.08213141025641026,
+        "hidden_activity_fraction": 0.10629507211538461,
+        "synops_per_window": 20195,
+        "best_validation_accuracy": 0.9660194174757282,
+        "best_epoch": 22,
+        "completed_epochs": 40,
+        "fixed_point": {
+          "weight_scale": 16384,
+          "accuracy": 0.9563106796116505,
+          "prediction_agreement": 1.0,
+          "score_agreement_claim": null,
+          "agreement_basis": "prediction agreement in the current SNN notebook; bit-exact score agreement is documented only for the older SNN_Test export"
+        },
+        "model": "SNN",
+        "filter": "FIR"
+      },
+      {
+        "correct": 196,
+        "total": 206,
+        "accuracy": 0.9514563106796117,
+        "confusion_matrix": [
+          [
+            35,
+            0,
+            2,
+            3,
+            0
+          ],
+          [
+            0,
+            38,
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            39,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            44,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "class_order": [
+          "circle",
+          "square",
+          "triangle",
+          "stroke",
+          "idle"
+        ],
+        "per_class": {
+          "circle": {
+            "support": 40,
+            "precision": 0.9722222222222222,
+            "recall": 0.875,
+            "f1": 0.9210526315789473
+          },
+          "square": {
+            "support": 41,
+            "precision": 1.0,
+            "recall": 0.926829268292683,
+            "f1": 0.9620253164556963
+          },
+          "triangle": {
+            "support": 41,
+            "precision": 0.8863636363636364,
+            "recall": 0.9512195121951219,
+            "f1": 0.9176470588235294
+          },
+          "stroke": {
+            "support": 44,
+            "precision": 0.9166666666666666,
+            "recall": 1.0,
+            "f1": 0.9565217391304348
+          },
+          "idle": {
+            "support": 40,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "test_loss": 0.1685,
+        "input_spikes_per_window": 234,
+        "hidden_spikes_per_window": 1268,
+        "input_activity_fraction": 0.09375,
+        "hidden_activity_fraction": 0.09525240384615384,
+        "synops_per_window": 21316,
+        "best_validation_accuracy": 0.970873786407767,
+        "best_epoch": 28,
+        "completed_epochs": 40,
+        "fixed_point": {
+          "weight_scale": 16384,
+          "accuracy": 0.9514563106796117,
+          "prediction_agreement": 1.0,
+          "score_agreement_claim": null,
+          "agreement_basis": "prediction agreement in the current SNN notebook; bit-exact score agreement is documented only for the older SNN_Test export"
+        },
+        "model": "SNN",
+        "filter": "IIR"
+      }
+    ],
+    "ranking_by_software_accuracy": [
+      {
+        "model": "snn",
+        "filter": "fir",
+        "accuracy": 0.9563106796116505
+      },
+      {
+        "model": "snn",
+        "filter": "iir",
+        "accuracy": 0.9514563106796117
+      },
+      {
+        "model": "cnn",
+        "filter": "iir",
+        "accuracy": 0.9368932038834952
+      },
+      {
+        "model": "snn",
+        "filter": "raw",
+        "accuracy": 0.9368932038834952
+      },
+      {
+        "model": "cnn",
+        "filter": "raw",
+        "accuracy": 0.9320388349514563
+      },
+      {
+        "model": "cnn",
+        "filter": "fir",
+        "accuracy": 0.9271844660194175
+      }
+    ],
+    "notes": [
+      "All current notebook configurations use the same 5000/206/206 example split, but CNN uses three channels and an activity-window algorithm while SNN uses six channels and centered/spike-encoded windows.",
+      "Accuracy alone therefore compares model+channel+window preprocessing choices, not CNN and SNN architectures in isolation."
+    ]
+  },
+  "hardware": {
+    "vivado_external_implementation": {
+      "available": true,
+      "project": "/home/balder/Documents/assign3_vivado/block_RAM.xpr",
+      "scope": "TOP_wrapper IMU reader, PS7, SmartConnect, AXI GPIO, and 8 KiB BRAM.",
+      "tool_version": "Vivado 2026.1",
+      "build_date": "2026-11-25",
+      "device": "xc7z020clg400-1",
+      "design_state": "fully routed",
+      "utilization": {
+        "slice_luts": {
+          "used": 1352,
+          "available": 53200,
+          "percent": 2.54
+        },
+        "lut_as_logic": 1223,
+        "lut_as_memory": 129,
+        "lut_distributed_ram": 88,
+        "lut_shift_register": 41,
+        "slice_registers": {
+          "used": 1247,
+          "available": 106400,
+          "percent": 1.17
+        },
+        "flip_flops": 1235,
+        "latches": 12,
+        "block_ram_tiles": {
+          "used": 2,
+          "available": 140,
+          "percent": 1.43
+        },
+        "ramb36": 2,
+        "ramb18": 0,
+        "dsp": {
+          "used": 0,
+          "available": 220,
+          "percent": 0.0
+        },
+        "slices": 486,
+        "bonded_iob": 4,
+        "control_sets": 112,
+        "clock_buffers": 2
+      },
+      "timing": {
+        "clock": "clk_fpga_0",
+        "frequency_mhz": 100.0,
+        "period_ns": 10.0,
+        "worst_negative_slack_ns": 2.35,
+        "total_negative_slack_ns": 0.0,
+        "failing_setup_endpoints": 0,
+        "total_setup_endpoints": 4228,
+        "worst_hold_slack_ns": 0.017,
+        "total_hold_slack_ns": 0.0,
+        "failing_hold_endpoints": 0,
+        "worst_pulse_width_slack_ns": 3.75,
+        "timing_constraints_met": true,
+        "unconstrained_internal_endpoints": 101,
+        "non_clocked_sequential_cells": 51,
+        "non_clocked_latches": 12,
+        "input_ports_without_delay": 1,
+        "output_ports_without_delay": 3,
+        "note": "The constrained 100 MHz paths meet timing, but generated/non-clocked IMU paths remain unconstrained and are a separate design-quality warning."
+      },
+      "power_estimate": {
+        "total_on_chip_w": 1.413,
+        "dynamic_w": 1.275,
+        "static_w": 0.138,
+        "ps7_w": 1.256,
+        "clocks_w": 0.007,
+        "slice_logic_w": 0.004,
+        "signals_w": 0.004,
+        "block_ram_w": 0.003,
+        "io_w": "<0.001",
+        "junction_temperature_c": 41.3,
+        "confidence": "Low",
+        "simulation_activity_file": null,
+        "boundary": "routed full Zynq device estimate including PS7, SmartConnect, IMU reader, AXI BRAM, and GPIO"
+      },
+      "routing": {
+        "logical_nets": 4423,
+        "routable_nets": 2445,
+        "fully_routed_nets": 2445,
+        "nets_with_errors": 0
+      },
+      "drc": {
+        "error_count": 0,
+        "warning_rule": "PDRC-153",
+        "warning_count": 4,
+        "warning": "gated clocks in IMU CTRL outputs (MOSI, SCLK, CS, and data register)"
+      },
+      "methodology": {
+        "timing_17_non_clocked_sequential_cell": 51,
+        "timing_20_non_clocked_latch": 12,
+        "latch_1_existing_latches": 1
+      },
+      "artifacts": {
+        "utilization_report": "/home/balder/Documents/assign3_vivado/block_RAM.runs/impl_1/TOP_wrapper_utilization_placed.rpt",
+        "timing_report": "/home/balder/Documents/assign3_vivado/block_RAM.runs/impl_1/TOP_wrapper_timing_summary_routed.rpt",
+        "power_report": "/home/balder/Documents/assign3_vivado/block_RAM.runs/impl_1/TOP_wrapper_power_routed.rpt",
+        "drc_report": "/home/balder/Documents/assign3_vivado/block_RAM.runs/impl_1/TOP_wrapper_drc_routed.rpt",
+        "route_status_report": "/home/balder/Documents/assign3_vivado/block_RAM.runs/impl_1/TOP_wrapper_route_status.rpt",
+        "full_bitstream": "/home/balder/Documents/assign3_vivado/block_RAM.runs/impl_1/TOP_wrapper.bit"
+      }
+    },
+    "hls": {
+      "snn_current_packaged_ip": {
+        "raw": {
+          "device": "xc7z020-clg400-1",
+          "target_clock_period_ns": 10.0,
+          "target_clock_frequency_mhz": 100.0,
+          "estimated_clock_period_ns": 7.3,
+          "latency_cycles": 92021,
+          "latency_ms_at_target_clock": 0.92021,
+          "theoretical_maximum_window_rate_hz_at_target_clock": 1086.7084687190968,
+          "bram_or_memory_elements": 4,
+          "dsp": 0,
+          "ff": 3382,
+          "lut": 3723,
+          "throughput_field": "none",
+          "source": "CORE_GENERATION_INFO in packaged HLS RTL"
+        },
+        "fir": {
+          "device": "xc7z020-clg400-1",
+          "target_clock_period_ns": 10.0,
+          "target_clock_frequency_mhz": 100.0,
+          "estimated_clock_period_ns": 7.3,
+          "latency_cycles": 92021,
+          "latency_ms_at_target_clock": 0.92021,
+          "theoretical_maximum_window_rate_hz_at_target_clock": 1086.7084687190968,
+          "bram_or_memory_elements": 14,
+          "dsp": 0,
+          "ff": 3255,
+          "lut": 3602,
+          "throughput_field": "none",
+          "source": "CORE_GENERATION_INFO in packaged HLS RTL"
+        },
+        "iir": {
+          "device": "xc7z020-clg400-1",
+          "target_clock_period_ns": 10.0,
+          "target_clock_frequency_mhz": 100.0,
+          "estimated_clock_period_ns": 7.3,
+          "latency_cycles": 92021,
+          "latency_ms_at_target_clock": 0.92021,
+          "theoretical_maximum_window_rate_hz_at_target_clock": 1086.7084687190968,
+          "bram_or_memory_elements": 13,
+          "dsp": 0,
+          "ff": 3269,
+          "lut": 3617,
+          "throughput_field": "none",
+          "source": "CORE_GENERATION_INFO in packaged HLS RTL"
+        }
+      },
+      "cnn_external_vitis_projects": {
+        "raw": {
+          "available": true,
+          "project_root": "/home/balder/Documents/assign3_vitis/CNN_RAW",
+          "device": "xc7z020-clg400-1",
+          "target_clock_period_ns": 8.0,
+          "target_clock_frequency_mhz": 125.0,
+          "estimated_clock_period_ns": 7.06,
+          "estimated_fmax_mhz": 141.643059490085,
+          "latency_cycles": 68394,
+          "interval_cycles": 68395,
+          "latency_ms_at_target_clock": 0.547152,
+          "theoretical_maximum_window_rate_hz_at_target_clock": 1827.6189779954675,
+          "bram_18k": 15,
+          "dsp": 19,
+          "ff": 6615,
+          "lut": 7728,
+          "throughput_field": "none",
+          "timing_slack_ns": -1.22,
+          "timing_status": "passes functional synthesis but reports a timing issue",
+          "input_buffer_trip_count": 1050,
+          "input_window_samples": 350,
+          "utilization": {
+            "bram_percent_of_device": 5.357142857142857,
+            "dsp_percent_of_device": 8.636363636363637,
+            "ff_percent_of_device": 6.217105263157895,
+            "lut_percent_of_device": 14.526315789473685
+          },
+          "csim": {
+            "correct": 190,
+            "total": 206,
+            "accuracy": 0.9223300970873787,
+            "confusion_matrix": [
+              [
+                37,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                36,
+                5,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                38,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                1,
+                40,
+                2
+              ],
+              [
+                0,
+                0,
+                0,
+                1,
+                39
+              ]
+            ],
+            "class_order": [
+              "circle",
+              "square",
+              "triangle",
+              "stroke",
+              "idle"
+            ],
+            "per_class": {
+              "circle": {
+                "support": 40,
+                "precision": 0.9736842105263158,
+                "recall": 0.925,
+                "f1": 0.9487179487179489
+              },
+              "square": {
+                "support": 41,
+                "precision": 0.9230769230769231,
+                "recall": 0.8780487804878049,
+                "f1": 0.9
+              },
+              "triangle": {
+                "support": 41,
+                "precision": 0.8444444444444444,
+                "recall": 0.926829268292683,
+                "f1": 0.8837209302325582
+              },
+              "stroke": {
+                "support": 44,
+                "precision": 0.9302325581395349,
+                "recall": 0.9090909090909091,
+                "f1": 0.9195402298850575
+              },
+              "idle": {
+                "support": 40,
+                "precision": 0.9512195121951219,
+                "recall": 0.975,
+                "f1": 0.9629629629629629
+              }
+            },
+            "csim_errors": 0,
+            "source_log": "/home/balder/Documents/assign3_vitis/CNN_RAW/CNN_RAW/hls/csim/report/cnn_vitis_csim.log"
+          },
+          "source_rtl_metadata": "/home/balder/Documents/assign3_vitis/CNN_RAW/CNN_RAW/hls/impl/ip/hdl/verilog/hls_network.v",
+          "source_report": "/home/balder/Documents/assign3_vitis/CNN_RAW/CNN_RAW/hls/syn/report/csynth.rpt",
+          "source_note": "Aggregate resource counts are read from the top-level csynth.rpt row; CORE_GENERATION_INFO omits the 19 DSP count."
+        },
+        "fir": {
+          "available": true,
+          "project_root": "/home/balder/Documents/assign3_vitis/CNN_FIR",
+          "device": "xc7z020-clg400-1",
+          "target_clock_period_ns": 8.0,
+          "target_clock_frequency_mhz": 125.0,
+          "estimated_clock_period_ns": 7.06,
+          "estimated_fmax_mhz": 141.643059490085,
+          "latency_cycles": 68394,
+          "interval_cycles": 68395,
+          "latency_ms_at_target_clock": 0.547152,
+          "theoretical_maximum_window_rate_hz_at_target_clock": 1827.6189779954675,
+          "bram_18k": 15,
+          "dsp": 19,
+          "ff": 6650,
+          "lut": 7732,
+          "throughput_field": "none",
+          "timing_slack_ns": -1.22,
+          "timing_status": "passes functional synthesis but reports a timing issue",
+          "input_buffer_trip_count": 1050,
+          "input_window_samples": 350,
+          "utilization": {
+            "bram_percent_of_device": 5.357142857142857,
+            "dsp_percent_of_device": 8.636363636363637,
+            "ff_percent_of_device": 6.25,
+            "lut_percent_of_device": 14.533834586466165
+          },
+          "csim": {
+            "correct": 183,
+            "total": 206,
+            "accuracy": 0.8883495145631068,
+            "confusion_matrix": [
+              [
+                30,
+                1,
+                9,
+                0,
+                0
+              ],
+              [
+                0,
+                41,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                10,
+                31,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                42,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1,
+                39
+              ]
+            ],
+            "class_order": [
+              "circle",
+              "square",
+              "triangle",
+              "stroke",
+              "idle"
+            ],
+            "per_class": {
+              "circle": {
+                "support": 40,
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571428571428571
+              },
+              "square": {
+                "support": 41,
+                "precision": 0.7884615384615384,
+                "recall": 1.0,
+                "f1": 0.8817204301075269
+              },
+              "triangle": {
+                "support": 41,
+                "precision": 0.7380952380952381,
+                "recall": 0.7560975609756098,
+                "f1": 0.746987951807229
+              },
+              "stroke": {
+                "support": 44,
+                "precision": 0.9767441860465116,
+                "recall": 0.9545454545454546,
+                "f1": 0.9655172413793104
+              },
+              "idle": {
+                "support": 40,
+                "precision": 1.0,
+                "recall": 0.975,
+                "f1": 0.9873417721518987
+              }
+            },
+            "csim_errors": 0,
+            "source_log": "/home/balder/Documents/assign3_vitis/CNN_FIR/CNN_FIR/hls/csim/report/cnn_vitis_csim.log"
+          },
+          "source_rtl_metadata": "/home/balder/Documents/assign3_vitis/CNN_FIR/CNN_FIR/hls/impl/ip/hdl/verilog/hls_network.v",
+          "source_report": "/home/balder/Documents/assign3_vitis/CNN_FIR/CNN_FIR/hls/syn/report/csynth.rpt",
+          "source_note": "Aggregate resource counts are read from the top-level csynth.rpt row; CORE_GENERATION_INFO omits the 19 DSP count."
+        },
+        "iir": {
+          "available": true,
+          "project_root": "/home/balder/Documents/assign3_vitis/CNN_IIR",
+          "device": "xc7z020-clg400-1",
+          "target_clock_period_ns": 8.0,
+          "target_clock_frequency_mhz": 125.0,
+          "estimated_clock_period_ns": 7.06,
+          "estimated_fmax_mhz": 141.643059490085,
+          "latency_cycles": 68394,
+          "interval_cycles": 68395,
+          "latency_ms_at_target_clock": 0.547152,
+          "theoretical_maximum_window_rate_hz_at_target_clock": 1827.6189779954675,
+          "bram_18k": 15,
+          "dsp": 19,
+          "ff": 6646,
+          "lut": 7730,
+          "throughput_field": "none",
+          "timing_slack_ns": -1.22,
+          "timing_status": "passes functional synthesis but reports a timing issue",
+          "input_buffer_trip_count": 1050,
+          "input_window_samples": 350,
+          "utilization": {
+            "bram_percent_of_device": 5.357142857142857,
+            "dsp_percent_of_device": 8.636363636363637,
+            "ff_percent_of_device": 6.246240601503759,
+            "lut_percent_of_device": 14.530075187969924
+          },
+          "csim": {
+            "correct": 180,
+            "total": 206,
+            "accuracy": 0.8737864077669902,
+            "confusion_matrix": [
+              [
+                36,
+                2,
+                2,
+                0,
+                0
+              ],
+              [
+                0,
+                40,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                25,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                4,
+                40,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0,
+                39
+              ]
+            ],
+            "class_order": [
+              "circle",
+              "square",
+              "triangle",
+              "stroke",
+              "idle"
+            ],
+            "per_class": {
+              "circle": {
+                "support": 40,
+                "precision": 1.0,
+                "recall": 0.9,
+                "f1": 0.9473684210526316
+              },
+              "square": {
+                "support": 41,
+                "precision": 0.6779661016949152,
+                "recall": 0.975609756097561,
+                "f1": 0.7999999999999999
+              },
+              "triangle": {
+                "support": 41,
+                "precision": 0.78125,
+                "recall": 0.6097560975609756,
+                "f1": 0.684931506849315
+              },
+              "stroke": {
+                "support": 44,
+                "precision": 1.0,
+                "recall": 0.9090909090909091,
+                "f1": 0.9523809523809523
+              },
+              "idle": {
+                "support": 40,
+                "precision": 1.0,
+                "recall": 0.975,
+                "f1": 0.9873417721518987
+              }
+            },
+            "csim_errors": 0,
+            "source_log": "/home/balder/Documents/assign3_vitis/CNN_IIR/CNN_IIR/hls/csim/report/cnn_vitis_csim.log"
+          },
+          "source_rtl_metadata": "/home/balder/Documents/assign3_vitis/CNN_IIR/CNN_IIR/hls/impl/ip/hdl/verilog/hls_network.v",
+          "source_report": "/home/balder/Documents/assign3_vitis/CNN_IIR/CNN_IIR/hls/syn/report/csynth.rpt",
+          "source_note": "Aggregate resource counts are read from the top-level csynth.rpt row; CORE_GENERATION_INFO omits the 19 DSP count."
+        }
+      },
+      "cnn_power": null
+    },
+    "checked_in_uart_replay": {
+      "test_windows_per_configuration": 25,
+      "results": {
+        "cnn_fir": {
+          "correct": 20,
+          "total": 25,
+          "accuracy": 0.8,
+          "confusion_matrix": [
+            [
+              3,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.6,
+              "f1": 0.7499999999999999
+            },
+            "square": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "triangle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "stroke": {
+              "support": 5,
+              "precision": 0.5,
+              "recall": 0.4,
+              "f1": 0.4444444444444445
+            },
+            "idle": {
+              "support": 5,
+              "precision": 0.625,
+              "recall": 1.0,
+              "f1": 0.7692307692307693
+            }
+          }
+        },
+        "cnn_iir": {
+          "correct": 21,
+          "total": 25,
+          "accuracy": 0.84,
+          "confusion_matrix": [
+            [
+              2,
+              0,
+              0,
+              3,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1": 0.5714285714285715
+            },
+            "square": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "triangle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "stroke": {
+              "support": 5,
+              "precision": 0.5714285714285714,
+              "recall": 0.8,
+              "f1": 0.6666666666666666
+            },
+            "idle": {
+              "support": 5,
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1": 0.9090909090909091
+            }
+          }
+        },
+        "cnn_raw": {
+          "correct": 21,
+          "total": 25,
+          "accuracy": 0.84,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.888888888888889
+            },
+            "square": {
+              "support": 5,
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1": 0.9090909090909091
+            },
+            "triangle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.888888888888889
+            },
+            "stroke": {
+              "support": 5,
+              "precision": 0.75,
+              "recall": 0.6,
+              "f1": 0.6666666666666665
+            },
+            "idle": {
+              "support": 5,
+              "precision": 0.7142857142857143,
+              "recall": 1.0,
+              "f1": 0.8333333333333333
+            }
+          }
+        },
+        "snn_fir": {
+          "correct": 20,
+          "total": 25,
+          "accuracy": 0.8,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.888888888888889
+            },
+            "square": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "triangle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "stroke": {
+              "support": 5,
+              "precision": 0.5,
+              "recall": 0.2,
+              "f1": 0.28571428571428575
+            },
+            "idle": {
+              "support": 5,
+              "precision": 0.5555555555555556,
+              "recall": 1.0,
+              "f1": 0.7142857142857143
+            }
+          }
+        },
+        "snn_iir": {
+          "correct": 19,
+          "total": 25,
+          "accuracy": 0.76,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              4,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              4
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.888888888888889
+            },
+            "square": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.888888888888889
+            },
+            "triangle": {
+              "support": 5,
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1": 0.9090909090909091
+            },
+            "stroke": {
+              "support": 5,
+              "precision": 0.5,
+              "recall": 0.2,
+              "f1": 0.28571428571428575
+            },
+            "idle": {
+              "support": 5,
+              "precision": 0.5555555555555556,
+              "recall": 1.0,
+              "f1": 0.7142857142857143
+            }
+          }
+        },
+        "snn_raw": {
+          "correct": 19,
+          "total": 25,
+          "accuracy": 0.76,
+          "confusion_matrix": [
+            [
+              4,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              5,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              5
+            ]
+          ],
+          "class_order": [
+            "circle",
+            "square",
+            "triangle",
+            "stroke",
+            "idle"
+          ],
+          "per_class": {
+            "circle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.888888888888889
+            },
+            "square": {
+              "support": 5,
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1": 0.9090909090909091
+            },
+            "triangle": {
+              "support": 5,
+              "precision": 1.0,
+              "recall": 0.6,
+              "f1": 0.7499999999999999
+            },
+            "stroke": {
+              "support": 5,
+              "precision": 0.6666666666666666,
+              "recall": 0.4,
+              "f1": 0.5
+            },
+            "idle": {
+              "support": 5,
+              "precision": 0.5555555555555556,
+              "recall": 1.0,
+              "f1": 0.7142857142857143
+            }
+          }
+        }
+      },
+      "timing_measurements": null,
+      "note": "Five recordings per class were replayed; the checked-in CSV contains predictions and logits/scores but no timestamps."
+    },
+    "filter_resources": {
+      "fir": null,
+      "iir": null,
+      "reason": "No FIR/IIR implementation utilization report is checked in; filter DFX partial bitstreams are present."
+    },
+    "verification_coverage": {
+      "prediction_agreement": "UART replay includes 25 windows per configuration.",
+      "numerical_deviation": "CNN Vitis C-simulation accuracy and confusion matrices are available.",
+      "reset_handshake_buffer_boundary_malformed_sample_tests": [
+        "CNN return/logit argmax agreement is checked",
+        "SNN spike pointer readback and score reads are checked",
+        "binary upload rejects non-finite values",
+        "8 KiB spike buffer fit is compile-time asserted",
+        "dedicated missing/malformed-sample simulation evidence is not checked in"
+      ]
+    },
+    "timing_boundaries": {
+      "sensor_sampling_hz": 104.0,
+      "current_training_window_duration_ms": 2000.0,
+      "live_prediction_trigger_rate_hz": 10.0,
+      "live_cnn_ring_samples": 350,
+      "live_cnn_ring_duration_ms": 3365.3846153846152,
+      "acquisition_windowing_delay_measured": null,
+      "transfer_time_measured": null,
+      "preprocessing_time_measured": null,
+      "output_overhead_measured": null,
+      "drop_detection": "not measured; source does not record a dropped-sample counter"
+    },
+    "power_and_energy": {
+      "measured": false,
+      "tool_estimate": {
+        "source": "Vivado routed implementation",
+        "total_on_chip_w": 1.413,
+        "dynamic_w": 1.275,
+        "static_w": 0.138,
+        "confidence": "Low",
+        "scope": "full PS7/PL routed design"
+      },
+      "idle_baseline": null,
+      "energy_per_classification": null,
+      "reason": "No measured power, idle baseline, or classification energy interval is available."
+    }
+  },
+  "dfx": {
+    "supported": true,
+    "network_partition_variants": [
+      "CNN RAW",
+      "CNN FIR",
+      "CNN IIR",
+      "SNN RAW",
+      "SNN FIR",
+      "SNN IIR"
+    ],
+    "filter_partition_variants": [
+      "RAW/NONE",
+      "FIR",
+      "IIR"
+    ],
+    "partial_bitstreams": {
+      "cnn_raw": {
+        "bytes": 1636100,
+        "bits": 13088800,
+        "pcap_32_bit_words": 409025,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_CNN_RAW_0_CNN_RAW_inst_0_partial.bin"
+      },
+      "cnn_fir": {
+        "bytes": 1636100,
+        "bits": 13088800,
+        "pcap_32_bit_words": 409025,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_CNN_RAW_0_CNN_FIR_inst_0_partial.bin"
+      },
+      "cnn_iir": {
+        "bytes": 1636100,
+        "bits": 13088800,
+        "pcap_32_bit_words": 409025,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_CNN_RAW_0_CNN_IIR_inst_0_partial.bin"
+      },
+      "snn_raw": {
+        "bytes": 1636100,
+        "bits": 13088800,
+        "pcap_32_bit_words": 409025,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_CNN_RAW_0_SNN_RAW_inst_0_partial.bin"
+      },
+      "snn_fir": {
+        "bytes": 1636100,
+        "bits": 13088800,
+        "pcap_32_bit_words": 409025,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_CNN_RAW_0_SNN_FIR_inst_0_partial.bin"
+      },
+      "snn_iir": {
+        "bytes": 1636100,
+        "bits": 13088800,
+        "pcap_32_bit_words": 409025,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_CNN_RAW_0_SNN_IIR_inst_0_partial.bin"
+      },
+      "filter_raw": {
+        "bytes": 1415260,
+        "bits": 11322080,
+        "pcap_32_bit_words": 353815,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_MANY_IIR_0_MANY_NONE_inst_0_partial.bin"
+      },
+      "filter_fir": {
+        "bytes": 1415260,
+        "bits": 11322080,
+        "pcap_32_bit_words": 353815,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_MANY_IIR_0_MANY_FIR_inst_0_partial.bin"
+      },
+      "filter_iir": {
+        "bytes": 1415260,
+        "bits": 11322080,
+        "pcap_32_bit_words": 353815,
+        "path": "vitis_MAIN_application/partial_bitstreams/main_i_MANY_IIR_0_MANY_IIR_inst_1_partial.bin"
+      }
+    },
+    "reconfiguration_sequence": [
+      "wait for the previous accelerator idle/done indication",
+      "assert network decoupling and hold reset for neural network swaps",
+      "select DEV_CFG/PCAP",
+      "flush D-cache and transfer the partial bitstream",
+      "wait for PCAP DONE or error flags",
+      "release reset, settle, and release decoupling"
+    ],
+    "buffering_behavior": "A switching application command stops outstanding inference; uninterrupted live acquisition across a swap is not demonstrated and no deterministic sample-discard count is logged.",
+    "measured_reconfiguration_time_ms": null,
+    "total_inference_downtime_ms": null,
+    "cnn_snn_switching_run_evidence": null,
+    "resource_sharing_benefit": "All six neural networks and all three filter alternatives can occupy shared reconfigurable partitions; exact placed utilization and saved static resource totals are unavailable."
+  },
+  "electrical_engineering_pcb": {
+    "applicable_project_artifact": false,
+    "xc7s6_implementation": null,
+    "integrated_imu_inference": null,
+    "note": "Only the PYNQ-Z2/xc7z020 design is present. No XC7S6 PCB project, bitstream, resource report, or PCB live-result artifact is checked in."
+  },
+  "report_requirement_coverage": {
+    "six_software_configurations": "available",
+    "per_class_precision_recall_confusion": "available for software and 25-window UART replay",
+    "idle_performance": "available in each confusion matrix and precision/recall data",
+    "filter_design_and_coefficients": "available",
+    "filter_delay": "available as design delay",
+    "filter_measured_attenuation_and_distortion": "not available",
+    "model_size_and_precision": "available",
+    "snn_spike_activity_and_tradeoff": "available",
+    "hardware_prediction_agreement": "partially available: SNN documented; CNN not measured",
+    "cnn_hardware_resources_and_latency": "available for external CNN_RAW, CNN_FIR, and CNN_IIR Vitis HLS projects",
+    "vivado_static_implementation_utilization_timing_power": "available for external block_RAM project",
+    "snn_hardware_resources_and_latency": "available from packaged IP",
+    "dfx_bitstream_sizes": "available",
+    "dfx_reconfiguration_and_downtime": "not available",
+    "power_and_energy": "not available",
+    "timing_breakdown_and_dropped_sample_check": "not available",
+    "system_block_diagrams": "PDF exports are present under vivado_main_blkdiagram",
+    "video_link": null,
+    "xc7s6_pcb_additional_requirement": "not available"
+  },
+  "project_artifacts": {
+    "system_diagrams": [
+      "vivado_main_blkdiagram/CNN_FIR.pdf",
+      "vivado_main_blkdiagram/CNN_IIR.pdf",
+      "vivado_main_blkdiagram/CNN_RAW.pdf",
+      "vivado_main_blkdiagram/MANY_FIR.pdf",
+      "vivado_main_blkdiagram/MANY_IIR.pdf",
+      "vivado_main_blkdiagram/MANY_NONE.pdf",
+      "vivado_main_blkdiagram/SNN_FIR.pdf",
+      "vivado_main_blkdiagram/SNN_IIR.pdf",
+      "vivado_main_blkdiagram/SNN_RAW.pdf",
+      "vivado_main_blkdiagram/main.pdf"
+    ],
+    "trained_cnn_models": [
+      "train_CNN/models/gesture_cnn_1d_fir.keras",
+      "train_CNN/models/gesture_cnn_1d_fir_8hz.keras",
+      "train_CNN/models/gesture_cnn_1d_fir_8hz_tuned_31taps.keras",
+      "train_CNN/models/gesture_cnn_1d_iir.keras",
+      "train_CNN/models/gesture_cnn_1d_iir_8hz.keras",
+      "train_CNN/models/gesture_cnn_1d_raw.keras"
+    ],
+    "trained_snn_models": [
+      "train_SNN/models/snn_imu_fir_th0.3.pt",
+      "train_SNN/models/snn_imu_iir_th0.3.pt",
+      "train_SNN/models/snn_imu_raw_th0.3.pt"
+    ],
+    "software_confusion_figures": [
+      "train_CNN/figures/cm_cnn_fir.png",
+      "train_CNN/figures/cm_cnn_iir.png",
+      "train_CNN/figures/cm_cnn_raw.png",
+      "train_SNN/figures/cm_snn_fir.png",
+      "train_SNN/figures/cm_snn_iir.png",
+      "train_SNN/figures/cm_snn_raw.png"
+    ],
+    "board_confusion_figure": "UART_uploader/fpga_confusion_matrices.png"
+  }
+}
