@@ -20,6 +20,21 @@ static bool is_printing(void)
     return printing;
 }
 
+static void read_sample(float sample[SNN_INPUT_CHANNELS])
+{
+    for (u32 channel = 0; channel < SNN_INPUT_CHANNELS; ++channel) {
+        const s32 fixed_value = static_cast<s32>(
+            Xil_In32(
+                BRAM_BASEADDR +
+                IMU_SAMPLE_BUFFER_OFFSET +
+                channel * sizeof(u32)
+            )
+        );
+        sample[channel] = static_cast<float>(fixed_value) /
+            static_cast<float>(1 << IMU_DATA_FRACTIONAL_BITS);
+    }
+}
+
 static int handle_command(const char *line)
 {
     if (uart::command_equals(line, "IMU STOP")) {
@@ -50,20 +65,17 @@ static int handle_command(const char *line)
 
 static void print_sample(void)
 {
-    const auto read_sensor_value = [](u32 offset) {
-        const s32 fixed_value =
-            static_cast<s32>(Xil_In32(BRAM_BASEADDR + offset));
-        return static_cast<int>(fixed_value / (1 << IMU_DATA_FRACTIONAL_BITS));
-    };
+    float sample[SNN_INPUT_CHANNELS];
+    read_sample(sample);
 
     xil_printf(
         "%d %d %d %d %d %d\r\n",
-        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 0U),
-        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 4U),
-        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 8U),
-        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 12U),
-        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 16U),
-        read_sensor_value(IMU_SAMPLE_BUFFER_OFFSET + 20U)
+        static_cast<int>(sample[0]),
+        static_cast<int>(sample[1]),
+        static_cast<int>(sample[2]),
+        static_cast<int>(sample[3]),
+        static_cast<int>(sample[4]),
+        static_cast<int>(sample[5])
     );
 
     next_sample += COUNTS_PER_SECOND / IMU_SAMPLE_RATE_HZ;

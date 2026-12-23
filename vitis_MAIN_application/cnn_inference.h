@@ -204,7 +204,13 @@ static int infer(Network network)
     if (name == NULL) {
         return XST_FAILURE;
     }
-    xil_printf("RESULT %d %s", returned_prediction, name);
+    xil_printf(
+        "%s %s %d %s",
+        network_type_name(network),
+        network_name(network),
+        returned_prediction,
+        name
+    );
     for (int class_index = 0; class_index < APP_CNN_CLASS_COUNT; ++class_index) {
         xil_printf(" %d", (int)logits[class_index]);
     }

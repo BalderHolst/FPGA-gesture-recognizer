@@ -89,7 +89,7 @@ static void filter_channel(
     }
 }
 
-static int prepare_spikes(Network network)
+static int prepare_spikes(Network network, bool inputs_are_prefiltered)
 {
     volatile u32 *spike_buffer =
         reinterpret_cast<volatile u32 *>(SNN_SPIKE_BUFFER_CPU_ADDR);
@@ -110,23 +110,27 @@ static int prepare_spikes(Network network)
                 standard_deviation = snn_raw_model::NORM_STD;
                 break;
             case Network::snn_fir: {
-                float channel_input[SNN_INPUT_SAMPLES];
-                memcpy(channel_input, filtered, sizeof(channel_input));
-                filter_channel(
-                    channel_input, filtered, SNN_INPUT_SAMPLES,
-                    snn_fir_model::FILT_B, 31,
-                    snn_fir_model::FILT_A, 1);
+                if (!inputs_are_prefiltered) {
+                    float channel_input[SNN_INPUT_SAMPLES];
+                    memcpy(channel_input, filtered, sizeof(channel_input));
+                    filter_channel(
+                        channel_input, filtered, SNN_INPUT_SAMPLES,
+                        snn_fir_model::FILT_B, 31,
+                        snn_fir_model::FILT_A, 1);
+                }
                 mean = snn_fir_model::NORM_MEAN;
                 standard_deviation = snn_fir_model::NORM_STD;
                 break;
             }
             case Network::snn_iir: {
-                float channel_input[SNN_INPUT_SAMPLES];
-                memcpy(channel_input, filtered, sizeof(channel_input));
-                filter_channel(
-                    channel_input, filtered, SNN_INPUT_SAMPLES,
-                    snn_iir_model::FILT_B, 3,
-                    snn_iir_model::FILT_A, 3);
+                if (!inputs_are_prefiltered) {
+                    float channel_input[SNN_INPUT_SAMPLES];
+                    memcpy(channel_input, filtered, sizeof(channel_input));
+                    filter_channel(
+                        channel_input, filtered, SNN_INPUT_SAMPLES,
+                        snn_iir_model::FILT_B, 3,
+                        snn_iir_model::FILT_A, 3);
+                }
                 mean = snn_iir_model::NORM_MEAN;
                 standard_deviation = snn_iir_model::NORM_STD;
                 break;
@@ -226,7 +230,7 @@ static void print_score(int64_t score)
     xil_printf("%s", text);
 }
 
-static int infer(Network network)
+static int infer(Network network, bool inputs_are_prefiltered = false)
 {
     int64_t scores[SNN_CLASS_COUNT];
     u32 timeout;
@@ -235,7 +239,7 @@ static int infer(Network network)
         xil_printf("ERROR SNN region configuration failed\r\n");
         return XST_FAILURE;
     }
-    if (prepare_spikes(network) != XST_SUCCESS) {
+    if (prepare_spikes(network, inputs_are_prefiltered) != XST_SUCCESS) {
         xil_printf("ERROR SNN BRAM preparation failed\r\n");
         return XST_FAILURE;
     }
@@ -283,7 +287,13 @@ static int infer(Network network)
         return XST_FAILURE;
     }
 
-    xil_printf("RESULT %d %s", prediction, gesture_names[prediction]);
+    xil_printf(
+        "%s %s %d %s",
+        network_type_name(network),
+        network_name(network),
+        prediction,
+        gesture_names[prediction]
+    );
     for (int class_index = 0;
          class_index < (int)SNN_CLASS_COUNT;
          ++class_index) {

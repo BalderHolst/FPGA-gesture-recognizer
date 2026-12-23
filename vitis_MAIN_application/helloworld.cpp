@@ -1,6 +1,7 @@
 #include "app_config.h"
 #include "cnn_inference.h"
 #include "imu_interface.h"
+#include "live_inference.h"
 #include "snn_inference.h"
 #include "uart_interface.h"
 
@@ -29,12 +30,16 @@ int main(void)
     );
     xil_printf(
         "UART ready; send ping, CNN/SNN RAW|FIR|IIR, "
-        "IMU RAW|FIR|IIR|STOP, BRAM TEST, or infer-upload\r\n"
+        "IMU RAW|FIR|IIR|STOP, infer-imu, STOP, BRAM TEST, or infer-upload\r\n"
     );
 
     for (;;) {
         char line[UART_LINE_CAPACITY];
 
+        if (live::is_running()) {
+            live::service(line, sizeof(line));
+            continue;
+        }
         if (imu::is_printing()) {
             imu::service(line, sizeof(line));
             continue;
@@ -54,6 +59,12 @@ int main(void)
         }
         if (uart::command_equals(line, "BRAM TEST")) {
             imu::run_bram_test();
+            continue;
+        }
+        if (uart::command_equals(line, "infer-imu")) {
+            if (live::start(active_network) != XST_SUCCESS) {
+                xil_printf("ERROR failed to start live inference\r\n");
+            }
             continue;
         }
         if (imu::handle_command(line)) {

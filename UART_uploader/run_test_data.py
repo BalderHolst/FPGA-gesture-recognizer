@@ -403,14 +403,14 @@ def run(
                 connection.flush()
 
                 read_response(connection, "OK upload-complete", timeout)
-                result = read_response(connection, "RESULT ", timeout).split()
-                if len(result) != 3 + len(CLASS_NAMES):
+                result = read_response(connection, f"{network} {network_filter} ", timeout).split()
+                if len(result) != 4 + len(CLASS_NAMES):
                     raise RuntimeError(
                         f"malformed board result for {recording_name}: "
                         f"{' '.join(result)}"
                     )
                 try:
-                    predicted = int(result[1])
+                    predicted = int(result[2])
                 except ValueError as error:
                     raise RuntimeError(
                         f"malformed prediction for {recording_name}: "
@@ -420,7 +420,7 @@ def run(
                     raise RuntimeError(
                         f"invalid prediction for {recording_name}: {predicted}"
                     )
-                if result[2] != CLASS_NAMES[predicted]:
+                if result[3] != CLASS_NAMES[predicted]:
                     raise RuntimeError(
                         "class index/name mismatch in board response: "
                         f"{' '.join(result)}"
@@ -437,7 +437,7 @@ def run(
                     "predicted_index": predicted,
                     "predicted_class": CLASS_NAMES[predicted],
                     **{
-                        f"logit_{class_name}": result[index + 3]
+                        f"logit_{class_name}": result[index + 4]
                         for index, class_name in enumerate(CLASS_NAMES)
                     },
                 })
