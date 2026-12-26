@@ -6,6 +6,32 @@ Recognizes hand gestures from an IMU on a PYNQ-Z2 board. A CNN and a spiking neu
 - **Input:** 208 samples (2 s at 104 Hz) from 6 channels: accelerometer and gyroscope, X/Y/Z
 - **Results:** [Summary/project-summary.pdf](Summary/project-summary.pdf)
 
+## UART interface
+
+Open the board's serial port at 115200 baud, for example `/dev/ttyUSB1`. End commands with Enter.
+
+| Command | Function |
+|---|---|
+| `ping` | Check the connection |
+| `CNN RAW`, `CNN FIR`, `CNN IIR`, `SNN RAW`, `SNN FIR`, `SNN IIR` | Load a network |
+| `infer-imu` | Classify live IMU data, 10 times per second, with the matching filter |
+| `STOP` | Stop live classification |
+| `IMU RAW`, `IMU FIR`, `IMU IIR`, `IMU STOP` | Load a filter and print the samples, or stop |
+| `infer-upload 208` | Classify a window sent by the PC (used by `run_test_data.py`) |
+| `TIMING [n]` | Time each step of `n` live predictions |
+| `TIMING DFX [n]` | Time `n` swaps between CNN and SNN |
+| `SAMPLE TEST` | Check the 104 Hz sampling and the lost-sample counter |
+| `BRAM TEST` | Show that new IMU samples arrive in the BRAM |
+
+Each prediction is printed as:
+
+```text
+<model> <filter> <class index> <class> <five scores> seq=<number> time_ms=<time>
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=2 time_ms=9055
+```
+
+The SNN scores are printed as `-`, because they cannot be read from the hardware.
+
 ## Where to find the source files
 
 | Part | Location |
@@ -163,32 +189,6 @@ If the child runs fail with routing errors (`Route 35-2`), check that `HD.PARTPI
    - `train_CNN/hls_export`
    - `train_SNN/hls_export`
 4. Build it and run it on the board over JTAG.
-
-## Use
-
-Open the board's serial port at 115200 baud, for example `/dev/ttyUSB1`. End commands with Enter.
-
-| Command | Function |
-|---|---|
-| `ping` | Check the connection |
-| `CNN RAW`, `CNN FIR`, `CNN IIR`, `SNN RAW`, `SNN FIR`, `SNN IIR` | Load a network |
-| `infer-imu` | Classify live IMU data, 10 times per second, with the matching filter |
-| `STOP` | Stop live classification |
-| `IMU RAW`, `IMU FIR`, `IMU IIR`, `IMU STOP` | Load a filter and print the samples, or stop |
-| `infer-upload 208` | Classify a window sent by the PC (used by `run_test_data.py`) |
-| `TIMING [n]` | Time each step of `n` live predictions |
-| `TIMING DFX [n]` | Time `n` swaps between CNN and SNN |
-| `SAMPLE TEST` | Check the 104 Hz sampling and the lost-sample counter |
-| `BRAM TEST` | Show that new IMU samples arrive in the BRAM |
-
-Each prediction is printed as:
-
-```text
-<model> <filter> <class index> <class> <five scores> seq=<number> time_ms=<time>
-CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=2 time_ms=9055
-```
-
-The SNN scores are printed as `-`, because they cannot be read from the hardware.
 
 ## Test on the board
 

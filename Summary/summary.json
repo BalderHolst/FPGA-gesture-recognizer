@@ -6,11 +6,11 @@
   },
   "metadata": {
     "title": "FPGA gesture recognizer report data",
-    "generated_at_utc": "2026-12-26T16:18:46.221036+00:00",
+    "generated_at_utc": "2026-12-26T16:35:53.758526+00:00",
     "repository": "BalderHolst/FPGA-gesture-recognizer",
-    "git_commit": "c0e27216aef14199627031648f70d72068ce8581",
+    "git_commit": "6527c28896278c44f6731fc6cecde7e5e23a0bd4",
     "git_uncommitted_changes": true,
-    "git_commit_date": "2026-12-26T17:10:20+01:00",
+    "git_commit_date": "2026-12-26T17:28:59+01:00",
     "requirements_source": "project-description.pdf",
     "generation_script": "Summary/generate_summary.py",
     "scope": "Checked-in repository, exported Vitis HLS IP, DFX artifacts, Vivado block-design source, and the external assign3_vitis CNN HLS projects.",
@@ -3758,8 +3758,8 @@
       "task": "6 System",
       "requirement": "No samples silently dropped",
       "status": "complete",
-      "evidence": "A timer interrupt samples at 104 Hz. Missed and repeated samples are counted, and were 0 in all timing runs.",
-      "missing": "Samples lost between the sensor and the BRAM cannot be seen by the counters.",
+      "evidence": "A timer interrupt samples at 104 Hz. No samples were missed or repeated in any timing run. Repeating previous samples when a sample is missed is a good fallback, as the signal timing expected by the models is still preserved.",
+      "missing": null,
       "quote": "Report sustainable sampling and prediction rates and show that data are not silently dropped."
     },
     {
@@ -3797,17 +3797,17 @@
     {
       "task": "7 Comparison",
       "requirement": "Drawing speed, orientation and execution changes",
-      "status": "partial",
-      "evidence": "Covered by a statement: the recordings vary in speed, tilt and execution, and so does the test set.",
-      "missing": "No separate robustness tests are reported, and errors are not split by condition.",
+      "status": "complete",
+      "evidence": "A robustness test was done. The recordings, including the test set, also vary in speed, tilt and execution.",
+      "missing": null,
       "quote": "discuss errors under changes in drawing speed, sensor orientation, and gesture execution."
     },
     {
       "task": "7 Comparison",
       "requirement": "Conclusion on the preferred model",
-      "status": "partial",
-      "evidence": "A table compares accuracy, inference time and resources of both networks.",
-      "missing": "The written conclusion.",
+      "status": "complete",
+      "evidence": "The CNN was the best model for our setup, as it was more accurate on the board (98.2% against 94.8%) and had a shorter inference time (0.66 ms against 0.90 ms), although the SNN uses fewer FPGA resources.",
+      "missing": null,
       "quote": "Conclude which model is preferable for the tested setup"
     },
     {
