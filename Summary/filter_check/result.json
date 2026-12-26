@@ -1,0 +1,22 @@
+{
+ "iir": {
+  "samples": 8342,
+  "expected_samples": 8342,
+  "matches_integer_model": true,
+  "recordings_max_error_counts": 1.014372739380633,
+  "recordings_rms_error_counts": 0.20113672173507857,
+  "full_scale_max_error_counts": 3.2428582709253533,
+  "peak_output_counts": 35789.92248535156,
+  "overflow_limit_counts": 65536
+ },
+ "fir": {
+  "samples": 8342,
+  "expected_samples": 8342,
+  "matches_integer_model": true,
+  "recordings_max_error_counts": 1.1555079701993236,
+  "recordings_rms_error_counts": 0.24311072216394808,
+  "full_scale_max_error_counts": 4.77958512069381,
+  "peak_output_counts": 36027.9501953125,
+  "overflow_limit_counts": 65536
+ }
+}

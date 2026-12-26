@@ -1,0 +1,60 @@
+CNN RAW
+Accuracy: 204/206 (99.03%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        39         0         0         1         0
+   square         0        40         1         0         0
+ triangle         0         0        41         0         0
+   stroke         0         0         0        44         0
+     idle         0         0         0         0        40
+
+CNN FIR
+Accuracy: 202/206 (98.06%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        39         1         0         0         0
+   square         0        40         1         0         0
+ triangle         0         1        40         0         0
+   stroke         0         1         0        43         0
+     idle         0         0         0         0        40
+
+CNN IIR
+Accuracy: 201/206 (97.57%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        39         0         0         1         0
+   square         0        39         2         0         0
+ triangle         0         1        40         0         0
+   stroke         0         1         0        43         0
+     idle         0         0         0         0        40
+
+SNN RAW
+Accuracy: 193/206 (93.69%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        38         1         0         0         1
+   square         0        38         3         0         0
+ triangle         0         3        36         2         0
+   stroke         0         0         0        41         3
+     idle         0         0         0         0        40
+
+SNN FIR
+Accuracy: 197/206 (95.63%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        37         0         0         3         0
+   square         0        37         4         0         0
+ triangle         2         0        39         0         0
+   stroke         0         0         0        44         0
+     idle         0         0         0         0        40
+
+SNN IIR
+Accuracy: 196/206 (95.15%)
+Confusion matrix (rows=true, columns=predicted):
+true\pred    circle    square  triangle    stroke      idle
+   circle        35         0         2         3         0
+   square         0        38         3         0         0
+ triangle         1         0        39         1         0
+   stroke         0         0         0        44         0
+     idle         0         0         0         0        40
+

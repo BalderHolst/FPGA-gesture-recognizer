@@ -1,0 +1,7 @@
+{
+  "scope": "IMU filter partition main_i/MANY_IIR_0 only, six channels in parallel, routed 6-channel build of 2026-12-26 (FIR from child_0_impl_1, IIR from child_1_impl_1)",
+  "clock_mhz": 100.0,
+  "fir": {"slice_luts": 427, "slice_registers": 1302, "block_ram_tiles": 0, "dsp": 6, "worst_setup_slack_ns": 5.608, "worst_hold_slack_ns": 0.037, "critical_path_delay_ns": 3.477, "latency_cycles": 26},
+  "iir": {"slice_luts": 4808, "slice_registers": 3156, "block_ram_tiles": 0, "dsp": 0, "worst_setup_slack_ns": 0.506, "worst_hold_slack_ns": 0.148, "critical_path_delay_ns": 9.327, "latency_cycles": 8},
+  "method": "Resources: report_utilization on the partition cell. Timing: worst path between registers inside the partition, from the routed checkpoint. Latency: xsim, from the clock edge that accepts a sample to the edge where the output is valid."
+}

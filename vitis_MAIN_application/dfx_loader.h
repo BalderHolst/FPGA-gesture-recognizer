@@ -1,9 +1,10 @@
 #pragma once
 
 #include "app_config.h"
+#include "timing.h"
+#include "uart_interface.h"
 
 #include "xdevcfg.h"
-#include "xil_cache.h"
 #include "xil_io.h"
 #include "xil_printf.h"
 #include "xstatus.h"
@@ -44,6 +45,14 @@ static_assert(sizeof(many_iir_bit) % sizeof(u32) == 0,
 
 namespace dfx {
 
+// Times of the last partial bitstream load.
+struct LoadTimes {
+    XTime start;     // the previous module is stopped
+    XTime transfer;  // sending the bitstream until the device reports DONE
+    XTime isolated;  // reset and decoupling, transfer, and release
+};
+
+static LoadTimes last_load = {};
 static XDcfg devcfg;
 static Network loaded_network = Network::none;
 static ImuFilter loaded_imu_filter = ImuFilter::raw;
@@ -69,12 +78,16 @@ static int load_partial_bitstream(
     u32 timeout;
     u32 interrupt_status;
 
+    // Print first, so that the UART does not add to the measured time.
+    xil_printf("Loading %s partial bitstream\r\n", description);
+    uart::wait_until_sent();
+
+    last_load.start = timing::now();
     if (decouple_mask == DFX_NETWORK_DECOUPLE_MASK) {
         set_gpio_output(DFX_NETWORK_RESET_RELEASED_MASK, false);
     }
     set_gpio_output(decouple_mask, true);
 
-    xil_printf("Loading %s partial bitstream\r\n", description);
     config = XDcfg_LookupConfig(XPAR_XDEVCFG_0_BASEADDR);
     if (config == NULL ||
         XDcfg_CfgInitialize(&devcfg, config, config->BaseAddr) != XST_SUCCESS) {
@@ -85,7 +98,9 @@ static int load_partial_bitstream(
     XDcfg_EnablePCAP(&devcfg);
     XDcfg_IntrClear(&devcfg, XDCFG_IXR_ALL_MASK);
 
-    Xil_DCacheFlushRange((INTPTR)bitstream, bitstream_length);
+    // The data cache is disabled in main(), so the bitstream is already in memory.
+    // A cache flush would block the sample interrupt for several milliseconds.
+    const XTime transfer_start = timing::now();
     if (XDcfg_Transfer(
             &devcfg,
             (void *)((UINTPTR)bitstream | PCAP_LAST_TRANSFER),
@@ -102,12 +117,20 @@ static int load_partial_bitstream(
             return XST_FAILURE;
         }
         if (interrupt_status & XDCFG_IXR_D_P_DONE_MASK) {
+            last_load.transfer = timing::now() - transfer_start;
             if (decouple_mask == DFX_NETWORK_DECOUPLE_MASK) {
                 set_gpio_output(DFX_NETWORK_RESET_RELEASED_MASK, true);
             }
             for (volatile u32 settle = 0; settle < 10000U; ++settle) {
             }
             set_gpio_output(decouple_mask, false);
+            last_load.isolated = timing::now() - last_load.start;
+            xil_printf("DFX %s bytes %d transfer_us",
+                       description, (int)bitstream_length);
+            timing::print_microseconds((double)last_load.transfer);
+            xil_printf(" isolated_us");
+            timing::print_microseconds((double)last_load.isolated);
+            xil_printf("\r\n");
             return XST_SUCCESS;
         }
     }

@@ -2,14 +2,13 @@
 
 #include "app_config.h"
 #include "accelerator_io.h"
-#include "dfx_loader.h"
 
 #include "xil_io.h"
-#include "xil_printf.h"
 #include "xstatus.h"
 
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 
 namespace cnn_raw_model {
     #include "raw/gesture_cnn_1d_network.h"
@@ -71,6 +70,8 @@ static_assert(
     "CNN class counts differ"
 );
 
+static int16_t prepared[APP_CNN_INPUT_SAMPLES * APP_CNN_INPUT_CHANNELS]
+    __attribute__((aligned(64)));
 static int16_t input[APP_CNN_INPUT_SAMPLES * APP_CNN_INPUT_CHANNELS]
     __attribute__((aligned(64)));
 static int16_t logits[APP_CNN_CLASS_COUNT] __attribute__((aligned(64)));
@@ -116,46 +117,26 @@ static int16_t normalize_sample(
     return (int16_t)(scaled + (scaled >= 0.0f ? 0.5f : -0.5f));
 }
 
-static void store_sample(
-    Network network,
-    u32 sample_index,
-    int channel,
-    float value)
+// Normalizes a filtered window and converts it to 16-bit fixed point.
+static int prepare(Network network, const float *window)
 {
-    input[sample_index * APP_CNN_INPUT_CHANNELS + channel] =
-        normalize_sample(network, value, channel);
-}
-
-static const char *gesture_name(Network network, int prediction)
-{
-    switch (network) {
-        case Network::cnn_raw:
-            return cnn_raw_model::cnn_gesture_names[prediction];
-        case Network::cnn_fir:
-            return cnn_fir_model::cnn_gesture_names[prediction];
-        case Network::cnn_iir:
-            return cnn_iir_model::cnn_gesture_names[prediction];
-        case Network::snn_raw:
-        case Network::snn_fir:
-        case Network::snn_iir:
-        case Network::none:
-            return NULL;
+    for (u32 sample = 0; sample < APP_CNN_INPUT_SAMPLES; ++sample) {
+        for (u32 channel = 0; channel < APP_CNN_INPUT_CHANNELS; ++channel) {
+            const u32 index = sample * APP_CNN_INPUT_CHANNELS + channel;
+            prepared[index] =
+                normalize_sample(network, window[index], (int)channel);
+        }
     }
-    return NULL;
+    return XST_SUCCESS;
 }
 
-static int infer(Network network)
+// Copies the window to the buffer that the accelerator reads over AXI.
+static int transfer(void)
 {
-    u32 timeout;
-    int predicted_from_logits = 0;
-    int returned_prediction;
     const u64 input_address = (u64)(UINTPTR)input;
     const u64 logits_address = (u64)(UINTPTR)logits;
 
-    if (dfx::configure_network(network) != XST_SUCCESS) {
-        return XST_FAILURE;
-    }
-
+    memcpy(input, prepared, sizeof(input));
     accelerator::write_u64(
         NETWORK_CONTROL_R_BASEADDR + CNN_INPUT_OFFSET,
         input_address
@@ -172,50 +153,25 @@ static int infer(Network network)
             logits_address) {
         return XST_FAILURE;
     }
+    return XST_SUCCESS;
+}
 
-    const u32 control = Xil_In32(NETWORK_CONTROL_BASEADDR + AP_CTRL_OFFSET);
-    Xil_Out32(
-        NETWORK_CONTROL_BASEADDR + AP_CTRL_OFFSET,
-        (control & 0x80U) | 0x01U
-    );
-    for (timeout = 0; timeout < NETWORK_TIMEOUT_POLLS; ++timeout) {
-        if (Xil_In32(NETWORK_CONTROL_BASEADDR + AP_CTRL_OFFSET) & 0x02U) {
-            break;
-        }
-    }
-    if (timeout == NETWORK_TIMEOUT_POLLS) {
-        return XST_FAILURE;
-    }
-
-    returned_prediction =
+// Returns the predicted class, or -1 if it does not match the class scores.
+static int read_prediction(void)
+{
+    int predicted_from_logits = 0;
+    const int returned_prediction =
         (int)Xil_In32(NETWORK_CONTROL_BASEADDR + CNN_AP_RETURN_OFFSET);
-    for (int class_index = 0; class_index < APP_CNN_CLASS_COUNT; ++class_index) {
+    for (int class_index = 0;
+         class_index < (int)APP_CNN_CLASS_COUNT;
+         ++class_index) {
         if (logits[class_index] > logits[predicted_from_logits]) {
             predicted_from_logits = class_index;
         }
     }
-    if (returned_prediction < 0 ||
-        returned_prediction >= APP_CNN_CLASS_COUNT ||
-        returned_prediction != predicted_from_logits) {
-        return XST_FAILURE;
-    }
-
-    const char *name = gesture_name(network, returned_prediction);
-    if (name == NULL) {
-        return XST_FAILURE;
-    }
-    xil_printf(
-        "%s %s %d %s",
-        network_type_name(network),
-        network_name(network),
-        returned_prediction,
-        name
-    );
-    for (int class_index = 0; class_index < APP_CNN_CLASS_COUNT; ++class_index) {
-        xil_printf(" %d", (int)logits[class_index]);
-    }
-    xil_printf("\r\n");
-    return XST_SUCCESS;
+    return returned_prediction == predicted_from_logits
+        ? returned_prediction
+        : -1;
 }
 
 }  // namespace cnn

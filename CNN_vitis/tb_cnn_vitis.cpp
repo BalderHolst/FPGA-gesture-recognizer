@@ -112,6 +112,15 @@ bool read_recording(
     return true;
 }
 
+// NOTE: The accuracy printed by this testbench does not match the software or
+// board accuracy, so do not report it. It uses the recordings in data_split/test,
+// but prepares them differently from train_CNN/train_CNNs.ipynb:
+//   - The recordings are not filtered, not even for the FIR and IIR networks.
+//   - Repeated sensor reads are not removed.
+//   - The window covers the most movement over all channels. The notebook
+//     centers it on the gyroscope activity.
+// For comparable results, use the windows the notebook exports to
+// train_CNN/test_signals.
 void prepare_input(const std::vector<Sample>& samples, cnn_data_t input[]) {
     const std::size_t target_length = CNN_INPUT_SAMPLES;
     std::size_t start = 0;

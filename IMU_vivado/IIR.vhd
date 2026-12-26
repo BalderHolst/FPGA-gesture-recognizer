@@ -22,21 +22,21 @@ end IIR_filter;
 
 architecture Behavioral of IIR_filter is
 
-    -- Fixed-point coefficients
+    -- Fixed-point coefficients: 2nd-order Butterworth low-pass, 8 Hz at 104 Hz
     constant B0 : signed(17 downto 0) :=
-        to_signed(4138,18);
+        to_signed(2825,18);
 
     constant B1 : signed(17 downto 0) :=
-        to_signed(8276,18);
+        to_signed(5650,18);
 
     constant B2 : signed(17 downto 0) :=
-        to_signed(4138,18);
+        to_signed(2825,18);
 
     constant A1 : signed(17 downto 0) :=
-        to_signed(-76958,18);
+        to_signed(-87353,18);
 
     constant A2 : signed(17 downto 0) :=
-        to_signed(27974,18);
+        to_signed(33118,18);
 
     -- Fractional bits
     constant COEFF_FRAC : integer := 16;

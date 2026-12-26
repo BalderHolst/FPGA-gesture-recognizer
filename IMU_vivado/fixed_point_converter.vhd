@@ -11,6 +11,13 @@ entity fixed_point_converter is
         data_out     : out STD_LOGIC_VECTOR(31 downto 0);
         output_valid : out STD_LOGIC
     );
+
+    attribute X_INTERFACE_INFO : string;
+    attribute X_INTERFACE_INFO of rst : signal is
+        "xilinx.com:signal:reset:1.0 rst RST";
+    attribute X_INTERFACE_PARAMETER : string;
+    attribute X_INTERFACE_PARAMETER of rst : signal is
+        "XIL_INTERFACENAME rst, POLARITY ACTIVE_HIGH";
 end fixed_point_converter;
 
 architecture Behavioral of fixed_point_converter is

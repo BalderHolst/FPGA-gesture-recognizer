@@ -24,7 +24,19 @@ CUTOFF_HZ = 8.0
 FIR_TAPS = 31
 IIR_ORDER = 2
 EXTERNAL_VITIS_ROOT = Path("/home/balder/Documents/assign3_vitis")
-EXTERNAL_VIVADO_ROOT = Path("/home/balder/Documents/assign3_vivado")
+EXTERNAL_VIVADO_ROOT = Path("/home/balder/Documents/assign3_vivado")  # IMU-only block_RAM project
+DFX_VIVADO_ROOT = Path("/vivado/assign3_vivado")  # full design with DFX configurations
+ORIGINAL_NAMES = {path.name for path in (ROOT / "IMU_recorder/recordings").glob("*/*.csv")}
+BOARD_RESULTS = ROOT / "UART_uploader/results_208.csv"
+LIVE_RING_SAMPLES = 208
+DFX_RUNS = (
+    ("impl_1", "CNN_RAW", "NONE"),
+    ("child_0_impl_1", "CNN_FIR", "FIR"),
+    ("child_1_impl_1", "CNN_IIR", "IIR"),
+    ("child_2_impl_1", "SNN_RAW", "NONE"),
+    ("child_3_impl_1", "SNN_FIR", "FIR"),
+    ("child_4_impl_1", "SNN_IIR", "IIR"),
+)
 
 
 def read_json(path: Path):
@@ -114,12 +126,19 @@ def parse_software_results() -> dict:
         raise RuntimeError("Notebook result extraction did not find all six configurations")
 
     for variant in VARIANTS:
+        val_accuracy = read_json(ROOT / f"train_CNN/training/{variant}/history.json")["val_accuracy"]
+        best_epoch = int(np.argmax(val_accuracy)) + 1
+        results["cnn"][variant].update(
+            {
+                "best_epoch": best_epoch,
+                "completed_epochs": len(val_accuracy),
+            }
+        )
         history = read_json(ROOT / f"train_SNN/training/{variant}/history.json")
         val_accuracy = history["val_accuracy"]
         best_epoch = int(np.argmax(val_accuracy)) + 1
         results["snn"][variant].update(
             {
-                "best_validation_accuracy": val_accuracy[best_epoch - 1],
                 "best_epoch": best_epoch,
                 "completed_epochs": len(val_accuracy),
             }
@@ -145,7 +164,6 @@ def parse_threshold_sweep() -> list[dict]:
     return [
         {
             "threshold": row["threshold"],
-            "validation_accuracy": row["val_acc"],
             "test_accuracy": row["test_acc"],
             "input_spikes_per_window": row["input_spikes"],
             "hidden_spikes_per_window": row["hidden_spikes"],
@@ -273,10 +291,10 @@ def dataset_summary() -> dict:
             "added_gyroscope_noise_std_raw": 60.0,
             "applied_to": "training split only",
         },
+        "recorder": recorder_summary(),
         "limitations": [
-            "Gesture execution, physical sensor placement, start/end trigger, and participant identities are not documented in the checked-in artifacts.",
-            "File timestamps show three recording dates but do not establish session boundaries or multiple users.",
-            "No test user was reserved, so results support the tested recordings/sessions only, not new-user generalization.",
+            "The files do not show which of the two people made which recording.",
+            "Neither person was kept out of training, so the results apply to these two people and the recordings made for this project, not to new users.",
         ],
     }
 
@@ -315,6 +333,91 @@ def serializable_complex(value: complex) -> dict[str, float]:
     return {"real": float(value.real), "imaginary": float(value.imag)}
 
 
+def original_recordings(splits: tuple[str, ...]) -> dict[str, list[np.ndarray]]:
+    """Unaugmented recordings by class, six channels, repeated samples removed."""
+    channels = ("ACC_X", "ACC_Y", "ACC_Z", "GYRO_X", "GYRO_Y", "GYRO_Z")
+    recordings = {gesture: [] for gesture in CLASSES}
+    with (ROOT / "Data_augment/data_split/split.csv").open(newline="", encoding="utf-8") as stream:
+        rows = [r for r in csv.DictReader(stream) if r["split"] in splits and not r["speed"]]
+    names = {(row["split"], row["class"]) for row in rows}
+    for split, gesture in sorted(names):
+        for path in sorted((ROOT / "Data_augment/data_split" / split / gesture).glob("*.csv")):
+            if not any(path.stem == Path(value).stem for value in ORIGINAL_NAMES):
+                continue
+            with path.open(encoding="utf-8") as stream:
+                header = stream.readline().strip().split(",")
+            data = np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2)
+            data = data[:, [header.index(channel) for channel in channels]]
+            keep = np.r_[True, np.any(data[1:] != data[:-1], axis=1)]
+            recordings[gesture].append(data[keep])
+    return recordings
+
+
+def measured_filter_performance() -> dict:
+    """Noise attenuation and distortion on unaugmented training and validation recordings."""
+    recordings = original_recordings(("train", "val"))
+    sos = signal.butter(IIR_ORDER, CUTOFF_HZ, btype="lowpass", fs=FS_HZ, output="sos")
+    iir_b, iir_a = signal.sos2tf(sos)
+    designs = {
+        "fir": (signal.firwin(FIR_TAPS, CUTOFF_HZ, fs=FS_HZ), np.array([1.0])),
+        "iir": (iir_b, iir_a),
+    }
+    settle = 52
+    result = {}
+    for name, (b, a) in designs.items():
+        attenuation, distortion, idle_ratio = [], [], []
+        for gesture, items in recordings.items():
+            for data in items:
+                if len(data) < settle + 104:
+                    continue
+                filtered = signal.lfilter(b, a, data, axis=0)[settle:]
+                raw = data[settle:]
+                window = np.hanning(len(raw))[:, None]
+                frequency = np.fft.rfftfreq(len(raw), 1.0 / FS_HZ)
+                spectrum = np.fft.rfft((raw - raw.mean(axis=0)) * window, axis=0)
+                output = np.fft.rfft((filtered - filtered.mean(axis=0)) * window, axis=0)
+                noise = (frequency >= 25.0) & (frequency <= 40.0)
+                if gesture == "idle":
+                    attenuation.append(
+                        10.0 * np.log10(
+                            (np.abs(spectrum[noise]) ** 2).sum(axis=0)
+                            / (np.abs(output[noise]) ** 2).sum(axis=0)
+                        )
+                    )
+                    idle_ratio.append(filtered.std(axis=0) / raw.std(axis=0))
+                else:
+                    # Shift out the delay at 1 Hz, then compare the 0.5-5 Hz gesture band.
+                    _, delay = signal.group_delay((b, a), w=[1.0], fs=FS_HZ)
+                    shift = int(round(float(delay[0])))
+                    raw, filtered = raw[: len(raw) - shift], filtered[shift:]
+                    window = np.hanning(len(raw))[:, None]
+                    frequency = np.fft.rfftfreq(len(raw), 1.0 / FS_HZ)
+                    spectrum = np.fft.rfft((raw - raw.mean(axis=0)) * window, axis=0)
+                    aligned = np.fft.rfft((filtered - filtered.mean(axis=0)) * window, axis=0)
+                    aligned *= np.exp(2j * np.pi * frequency * (delay[0] - shift) / FS_HZ)[:, None]
+                    band = (frequency >= 0.5) & (frequency <= 5.0)
+                    distortion.append(
+                        np.sqrt(
+                            (np.abs(aligned[band] - spectrum[band]) ** 2).sum(axis=0)
+                            / (np.abs(spectrum[band]) ** 2).sum(axis=0)
+                        )
+                    )
+        result[name] = {
+            "noise_attenuation_25_to_40_hz_db": float(np.median(np.concatenate(attenuation))),
+            "idle_standard_deviation_ratio": float(np.median(np.concatenate(idle_ratio))),
+            "gesture_band_distortion_0_5_to_5_hz": float(np.median(np.concatenate(distortion))),
+        }
+    result["idle_recordings"] = len(attenuation)
+    result["gesture_recordings"] = len(distortion)
+    result["method"] = (
+        "Medians over recordings and the six channels, unaugmented training and validation data, "
+        "nominal 104 Hz, first 0.5 s discarded. Attenuation is the 25-40 Hz power ratio on idle "
+        "recordings. Distortion is the relative RMS difference to the raw signal in the 0.5-5 Hz "
+        "band on gesture recordings after removing the filter delay at 1 Hz."
+    )
+    return result
+
+
 def filter_summary() -> dict:
     fir_b = signal.firwin(FIR_TAPS, CUTOFF_HZ, fs=FS_HZ)
     sos = signal.butter(IIR_ORDER, CUTOFF_HZ, btype="lowpass", fs=FS_HZ, output="sos")
@@ -322,8 +425,8 @@ def filter_summary() -> dict:
     _, iir_group_delay = signal.group_delay((iir_b, iir_a), w=[1.0], fs=FS_HZ)
     frequencies = (1.0, 5.0, 8.0, 12.0, 25.0, 40.0)
 
-    vhdl_b = np.array([4138, 8276, 4138]) / 2.0**16
-    vhdl_a = np.array([1.0, -76958 / 2.0**16, 27974 / 2.0**16])
+    vhdl_b = np.array([2825, 5650, 2825]) / 2.0**16
+    vhdl_a = np.array([1.0, -87353 / 2.0**16, 33118 / 2.0**16])
     return {
         "common": {
             "sampling_rate_hz": FS_HZ,
@@ -346,7 +449,7 @@ def filter_summary() -> dict:
             "delay_samples": (FIR_TAPS - 1) / 2.0,
             "delay_ms": (FIR_TAPS - 1) / (2.0 * FS_HZ) * 1000.0,
             "theoretical_response": response_metrics(fir_b, [1.0], frequencies),
-            "implementation_status": "FIR preprocessing exists in software and exported DFX bitstream artifacts; standalone fixed-point FIR source/resource report is not checked in.",
+            "implementation_status": "Vivado FIR Compiler core per channel: 16-bit input, 16-bit coefficients with 15 fractional bits, 32-bit full-precision output with 15 fractional bits.",
         },
         "iir": {
             "type": "Butterworth in software; second-order direct form in checked-in VHDL",
@@ -375,12 +478,10 @@ def filter_summary() -> dict:
                 "saturation": "32-bit signed output",
             },
         },
-        "availability": {
-            "measured_noise_attenuation": None,
-            "measured_signal_distortion": None,
-            "fixed_point_filter_test_vectors": None,
-            "filter_specific_utilization_and_timing_reports": None,
-            "note": "Frequency-response values above are filter-design calculations, not empirical raw/FIR/IIR trace measurements.",
+        "measured": measured_filter_performance(),
+        "fixed_point_verification": {
+            **read_json(Path(__file__).with_name("filter_check") / "result.json"),
+            "method": "Simulation of IIR.vhd and the FIR core netlist, compared with the floating-point filters. Input: validation recordings, full-scale steps and full-range noise. Errors are in sensor counts.",
         },
     }
 
@@ -418,36 +519,6 @@ def parse_hls_snn_resources() -> dict:
             "source": "CORE_GENERATION_INFO in packaged HLS RTL",
         }
     return result
-
-
-def parse_cnn_csim(variant: str) -> dict | None:
-    report_dir = (
-        EXTERNAL_VITIS_ROOT / f"CNN_{variant.upper()}" / f"CNN_{variant.upper()}"
-        / "hls/csim/report"
-    )
-    logs = sorted(report_dir.glob("*.log")) if report_dir.is_dir() else []
-    for path in logs:
-        text = path.read_text(encoding="utf-8", errors="replace")
-        accuracy = re.search(r"Accuracy:\s+(\d+)/(\d+)\s+\(([0-9.]+)%\)", text)
-        matrix_match = re.search(
-            r"Confusion matrix .*:\s*\n((?:[ \t]*\d+(?:[ \t]+\d+){4}[ \t]*\n){5})",
-            text,
-        )
-        if not accuracy or not matrix_match:
-            continue
-        matrix = [
-            [int(item) for item in row.split()]
-            for row in matrix_match.group(1).strip().splitlines()
-        ]
-        result = confusion_metrics(matrix)
-        result.update(
-            {
-                "csim_errors": 0 if "CSIM finish" in text else None,
-                "source_log": str(path),
-            }
-        )
-        return result
-    return None
 
 
 def parse_hls_cnn_resources() -> dict:
@@ -533,17 +604,16 @@ def parse_hls_cnn_resources() -> dict:
             "timing_slack_ns": slack,
             "timing_status": "passes functional synthesis but reports a timing issue",
             "input_buffer_trip_count": input_trip_count,
-            "input_window_samples": input_trip_count // 3,
+            "input_window_samples": input_trip_count // 6,
             "utilization": {
                 "bram_percent_of_device": resource_values["bram_18k"] / 280.0 * 100.0,
                 "dsp_percent_of_device": resource_values["dsp"] / 220.0 * 100.0,
                 "ff_percent_of_device": resource_values["ff"] / 106400.0 * 100.0,
                 "lut_percent_of_device": resource_values["lut"] / 53200.0 * 100.0,
             },
-            "csim": parse_cnn_csim(variant),
             "source_rtl_metadata": str(path),
             "source_report": str(report_path),
-            "source_note": "Aggregate resource counts are read from the top-level csynth.rpt row; CORE_GENERATION_INFO omits the 19 DSP count.",
+            "source_note": "Aggregate resource counts are read from the top-level csynth.rpt row; CORE_GENERATION_INFO omits the DSP count.",
         }
     return result
 
@@ -669,9 +739,176 @@ def external_vivado_implementation() -> dict:
     }
 
 
+def dfx_vivado_implementation() -> dict:
+    """Parse the routed reports of every DFX configuration of the full design."""
+    configurations = {}
+    for run, network, imu_filter in DFX_RUNS:
+        run_dir = DFX_VIVADO_ROOT / "assign3_vivado.runs" / run
+
+        def report(name: str) -> str:
+            return (run_dir / f"main_wrapper_{name}.rpt").read_text(
+                encoding="utf-8", errors="replace"
+            )
+
+        utilization = report("utilization_placed")
+        used = {}
+        for key, label in (
+            ("slice_luts", "Slice LUTs"),
+            ("slice_registers", "Slice Registers"),
+            ("block_ram_tiles", "Block RAM Tile"),
+            ("dsp", "DSPs"),
+        ):
+            match = re.search(
+                rf"^\|\s*{label}\s*\|([^\n]+)\|\s*$", utilization, re.MULTILINE
+            )
+            if not match:
+                raise RuntimeError(f"{run}: no {label} row in utilization report")
+            columns = [column.strip() for column in match.group(1).split("|")]
+            used[key] = {
+                "used": int(columns[0]),
+                "available": int(columns[3]),
+                "percent": float(columns[4]),
+            }
+
+        final_timing = run_dir / "main_wrapper_timing_summary_postroute_physopted.rpt"
+        timing_text = report(
+            "timing_summary_postroute_physopted"
+            if final_timing.is_file()
+            else "timing_summary_routed"
+        )
+        timing_row = re.search(
+            r"WNS\(ns\)[^\n]*\n[-\s]+\n([^\n]+)", timing_text
+        ).group(1).split()
+        power_text = report("power_routed")
+
+        def power(label: str) -> float:
+            return float(
+                re.search(rf"\|\s*{re.escape(label)}\s*\|\s*([0-9.]+)", power_text).group(1)
+            )
+
+        route = report("route_status")
+
+        def nets(label: str) -> int:
+            return int(re.search(rf"# of {label}\.*\s*:\s*(\d+)", route).group(1))
+
+        configurations[run] = {
+            "network": network,
+            "imu_filter": imu_filter,
+            "utilization": used,
+            "worst_negative_slack_ns": float(timing_row[0]),
+            "failing_setup_endpoints": int(timing_row[2]),
+            "worst_hold_slack_ns": float(timing_row[4]),
+            "failing_hold_endpoints": int(timing_row[6]),
+            "routable_nets": nets("routable nets"),
+            "fully_routed_nets": nets("fully routed nets"),
+            "nets_with_errors": nets("nets with routing errors"),
+            "power_w": {
+                "total_on_chip": power("Total On-Chip Power (W)"),
+                "dynamic": power("Dynamic (W)"),
+                "static": power("Device Static (W)"),
+            },
+            "power_confidence": re.search(
+                r"\|\s*Confidence Level\s*\|\s*(\w+)", power_text
+            ).group(1),
+            "report_date": re.search(r"\| Date\s*:\s*([^\n|]+)", utilization).group(1).strip(),
+        }
+    return {
+        "project": str(DFX_VIVADO_ROOT / "assign3_vivado.xpr"),
+        "scope": "Full design: PS7, interconnect, IMU reader, BRAM, network partition and IMU filter partition.",
+        "device": "xc7z020clg400-1",
+        "clock_frequency_mhz": 100.0,
+        "configurations": configurations,
+        "note": "Utilization covers the whole device in each configuration, static logic included. Power is a vectorless tool estimate.",
+    }
+
+
+def network_core_utilization() -> dict:
+    """Post-synthesis utilization of each network core on its own."""
+    result = {}
+    for model in ("CNN", "SNN"):
+        for variant in VARIANTS:
+            name = f"{model}_{variant.upper()}"
+            path = (
+                DFX_VIVADO_ROOT / "assign3_vivado.runs" / f"{name}_inst_0_{name}_0_0_synth_1"
+                / f"{name}_inst_0_{name}_0_0_utilization_synth.rpt"
+            )
+            text = path.read_text(encoding="utf-8", errors="replace")
+            result[name.lower()] = {
+                key: float(re.search(rf"^\|\s*{label}\s*\|\s*([0-9.]+)", text, re.MULTILINE).group(1))
+                for key, label in (
+                    ("lut", r"Slice LUTs\*?"), ("ff", "Slice Registers"),
+                    ("bram", "Block RAM Tile"), ("dsp", "DSPs"),
+                )
+            }
+    return result
+
+
+def filter_costs(dfx: dict) -> dict:
+    """Resources, timing and latency of the IMU filter partition alone.
+
+    The values are measured by hand on the routed checkpoints (see "method" in the
+    file). Measure them again after a new build.
+    """
+    cost = read_json(ROOT / "Summary/filter_check/partition.json")
+    for run in dfx["configurations"].values():
+        name = run["imu_filter"].lower()
+        if run["network"] != f"CNN_{name.upper()}" or name not in cost:
+            continue
+        # A path inside the partition cannot be worse than the worst path of the design.
+        if cost[name]["worst_setup_slack_ns"] < run["worst_negative_slack_ns"] - 1e-6:
+            raise RuntimeError(f"filter_check/partition.json does not match the {name} build")
+        cost[name]["sets_design_worst_slack"] = (
+            abs(cost[name]["worst_setup_slack_ns"] - run["worst_negative_slack_ns"]) < 1e-6
+        )
+    return cost
+
+
+def board_timing() -> dict:
+    """Times measured on the board by UART_uploader/measure_timing.py, in microseconds."""
+    steps = defaultdict(dict)
+    swaps = defaultdict(dict)
+    with (ROOT / "UART_uploader/timing_results.csv").open(newline="", encoding="utf-8") as stream:
+        for row in csv.DictReader(stream):
+            values = {"n": int(row["n"])} | {
+                key: float(row[key]) for key in ("mean_us", "std_us", "min_us", "max_us")
+            }
+            name = row["network"].lower().replace(" ", "_")
+            if row["command"].startswith("TIMING DFX"):
+                swaps[name.removeprefix("cnn_")][row["step"]] = values
+            elif row["command"].startswith("TIMING"):
+                steps[name][row["step"]] = values
+    if len(steps) != 6 or set(swaps) != set(VARIANTS):
+        raise RuntimeError("timing_results.csv does not cover all networks and filters")
+
+    log = (ROOT / "UART_uploader/timing_log.txt").read_text(encoding="utf-8")
+    counters = {"runs": 0, "samples": 0, "repeated": 0, "missed": 0}
+    for section in re.split(r"^> ", log, flags=re.MULTILINE)[1:]:
+        if section.startswith("TIMING"):  # SAMPLE TEST loses samples on purpose
+            values = re.search(r"SAMPLES total=(\d+) repeated=(\d+) missed=(\d+)", section)
+            counters["runs"] += 1
+            for key, value in zip(("samples", "repeated", "missed"), values.groups()):
+                counters[key] += int(value)
+    test = re.search(r"SAMPLE TEST missed_before=(\d+) interrupts_blocked_ms=(\d+) missed_after=(\d+)", log)
+    loads = re.findall(r"DFX MANY \w+ bytes (\d+) transfer_us ([\d.]+) isolated_us ([\d.]+)", log)
+    return {
+        "source": "UART_uploader/timing_results.csv and timing_log.txt",
+        "steps": dict(steps),
+        "swaps": dict(swaps),
+        "sample_counters": counters,
+        "blocked_interrupt_test": {
+            "missed_before": int(test[1]), "blocked_ms": int(test[2]), "missed_after": int(test[3]),
+        },
+        "filter_load": {
+            "n": len(loads),
+            "transfer_mean_us": float(np.mean([float(load[1]) for load in loads])),
+            "isolated_mean_us": float(np.mean([float(load[2]) for load in loads])),
+        },
+    }
+
+
 def board_replay_results() -> dict:
     groups = defaultdict(list)
-    with (ROOT / "UART_uploader/results.csv").open(newline="", encoding="utf-8") as stream:
+    with BOARD_RESULTS.open(newline="", encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
             groups[(row["network"].lower(), row["filter"].lower())].append(row)
     output = {}
@@ -680,7 +917,17 @@ def board_replay_results() -> dict:
         for row in rows:
             matrix[int(row["expected_index"])][int(row["predicted_index"])] += 1
         output[f"{model}_{variant}"] = confusion_metrics(matrix)
+    windows = {item["total"] for item in output.values()}
+    if len(output) != 6 or len(windows) != 1:
+        raise RuntimeError(f"Incomplete board replay: { {k: v['total'] for k, v in output.items()} }")
     return output
+
+
+def cnn_normalization(variant: str) -> dict:
+    with np.load(
+        ROOT / f"train_CNN/models/gesture_cnn_1d_{variant}_normalization.npz"
+    ) as values:
+        return {key: values[key].astype(float).tolist() for key in ("mean", "std")}
 
 
 def bitstream_summary() -> dict:
@@ -710,11 +957,180 @@ def git_value(*args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
+def recorder_summary() -> dict:
+    """Recording counts, resting acceleration and movement per axis."""
+    root = ROOT / "IMU_recorder/recordings"
+    counts = {
+        label: Counter(path.name[:8] for path in (root / label).glob("*.csv"))
+        for label in CLASSES
+    }
+    dates = sorted(set().union(*counts.values()))
+    acceleration = {
+        label: [
+            np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2)[:, 1:4] / 8192
+            for path in sorted((root / label).glob("*.csv"))
+        ]
+        for label in CLASSES
+    }
+    idle = [np.median(data, axis=0) for data in acceleration["idle"]]
+
+    return {
+        "median_acceleration_std_g": {
+            label: np.median([data.std(axis=0) for data in recordings], axis=0).tolist()
+            for label, recordings in acceleration.items()
+        },
+        "directory": "IMU_recorder",
+        "dates": [f"{date[:4]}-{date[4:6]}-{date[6:]}" for date in dates],
+        "recordings_by_class_and_date": {
+            label: [counts[label][date] for date in dates] for label in CLASSES
+        },
+        "idle_median_acceleration_g": np.median(idle, axis=0).tolist(),
+    }
+
+
+# Sentences copied from project-description.pdf, one for each requirement below.
+REQUIREMENT_QUOTES = {
+    "Four gestures plus idle, repeated recordings":
+        "Include at least four motion classes, such as circle, square, triangle, and straight-line stroke, plus an idle/no-gesture class.",
+    "Split before windowing; normalization from training data only":
+        "keep each recording entirely within one split and fit normalization using training data only.",
+    "Dataset documentation":
+        "Define gesture execution, sensor placement, axes, and the start/end procedure.",
+    "FIR and IIR design":
+        "Justify sampling frequency, filter type, cutoff frequencies, order, coefficients, and passband/stopband specifications",
+    "Raw/FIR/IIR traces, measured noise attenuation and distortion":
+        "quantify noise attenuation over a justified band, distortion, and delay without assuming a noise-free reference.",
+    "Fixed-point filters checked against floating point":
+        "Verify fixed-point filters against floating-point references, checking coefficient quantization, accumulator range, overflow, and IIR stability.",
+    "Choice of deployment filter":
+        "Select a deployment filter based on recognition quality, delay, and cost.",
+    "Trained CNN with raw, FIR and IIR input; effect of fixed point":
+        "Document any quantization or fixed-point formats and their effect on recognition.",
+    "Spike encoding, neuron model, training, activity and one trade-off":
+        "Measure spike activity and investigate at least one trade-off, such as encoding",
+    "CNN and SNN inference in PL, with implementation results":
+        "Develop synthesizable CNN and SNN inference components using HDL or high-level synthesis.",
+    "Prediction agreement with software":
+        "Verify each hardware model against its software reference using identical inputs; report numerical deviations and prediction agreement.",
+    "Reset, handshake, boundary and malformed-sample tests":
+        "Test reset, framing, applicable handshakes, buffer boundaries, and missing/malformed samples in simulation and on the board.",
+    "Filter resources and timing, separate from inference":
+        "Report PL filter resource use and timing separately from inference.",
+    "Live recognition with both models":
+        "Test both filter alternatives and demonstrate live recognition with both models using your selected filter.",
+    "UART output with model, gesture and timestamp or sequence number":
+        "Output the model identifier, predicted gesture, and a timestamp or sequence number.",
+    "Delay of each step, measured":
+        "Measure acquisition/windowing delay, filtering and other preprocessing, transfers, inference, and output overhead separately",
+    "No samples silently dropped":
+        "Report sustainable sampling and prediction rates and show that data are not silently dropped.",
+    "Six configurations on the full test set, software and board":
+        "Evaluate six configurations: CNN and SNN each with raw, FIR-filtered, and IIR-filtered inputs.",
+    "Same inputs for both models":
+        "Use identical splits, labels, recordings, and window durations",
+    "Repeated timing measurements with variability":
+        "report repeated timing measurements with run counts and variability.",
+    "Power and energy":
+        "Support performance and energy claims with measurements or clearly labeled estimates",
+    "Drawing speed, orientation and execution changes":
+        "discuss errors under changes in drawing speed, sensor orientation, and gesture execution.",
+    "Conclusion on the preferred model":
+        "Conclude which model is preferable for the tested setup",
+    "Runtime swap of CNN and SNN in one partition":
+        "Implement the CNN and SNN accelerators as alternative reconfigurable modules occupying the same PL reconfigurable partition.",
+    "Verified CNN to SNN to CNN sequence":
+        "Demonstrate CNN → SNN → CNN switching",
+    "Reconfiguration time and total downtime":
+        "Report partial-bitstream sizes, reconfiguration time, total inference downtime including initialization, and buffering or data loss.",
+    "Shared filter outside the network partition":
+        "Keep the shared FIR/IIR preprocessing outside the swappable neural-network partition, in PS or static PL as documented.",
+    "System block diagram and data-flow diagram":
+        "Explain the developed components and interfaces using a system block diagram and a dataflow or control-flow diagram.",
+    "Source code and build instructions":
+        "Submit the source code for both models, data acquisition/preprocessing and spike encoding, training and evaluation configurations, trained weights, hardware design and build instructions",
+}
+
+
+def requirement_coverage() -> list[dict]:
+    """Manual assessment against project-description.pdf, reviewed 2026-12-26."""
+    done, partial, missing = "complete", "partial", "incomplete"
+    rows = (
+        ("1 Dataset", "Four gestures plus idle, repeated recordings", done,
+         "1030 recordings of five classes on three dates.", None),
+        ("1 Dataset", "Split before windowing; normalization from training data only", done,
+         "Whole-recording split, 206 validation and 206 test recordings; augmentation on training data only.", None),
+        ("1 Dataset", "Dataset documentation", done,
+         "Two people, how gestures are made, sensor placement and axes, drawing plane, start/stop procedure, file format, units, labels and counts.", None),
+        ("2 Filters", "FIR and IIR design", done,
+         "31-tap FIR and 2nd-order Butterworth IIR at 8 Hz: coefficients, frequency responses and delay.", None),
+        ("2 Filters", "Raw/FIR/IIR traces, measured noise attenuation and distortion", done,
+         "Traces of one recording, and measurements over the training and validation recordings.", None),
+        ("2 Filters", "Fixed-point filters checked against floating point", done,
+         "Both PL filters simulated against the software filters, with full-scale input; IIR poles are stable after quantization.", None),
+        ("2 Filters", "Choice of deployment filter", done,
+         "IIR for both networks, justified by validation results, delay and cost.", None),
+        ("3 CNN", "Trained CNN with raw, FIR and IIR input; effect of fixed point", done,
+         "Keras reference and ap_fixed<16,8> results for all three.", None),
+        ("4 SNN", "Spike encoding, neuron model, training, activity and one trade-off", done,
+         "Delta encoding, LIF neurons, surrogate gradient, spike counts and a threshold sweep.", None),
+        ("5 FPGA", "CNN and SNN inference in PL, with implementation results", done,
+         "All six networks routed with timing met at 100 MHz and run on the board.", None),
+        ("5 FPGA", "Prediction agreement with software", done,
+         "All 1236 board predictions match the software emulation; CNN scores are identical.",
+         "SNN scores cannot be read over UART, so only its predictions are compared."),
+        ("5 FPGA", "Reset, handshake, boundary and malformed-sample tests", done,
+         "Wrong length, malformed commands, NaN and Inf are rejected on the board. Missed samples are counted and filled.",
+         "Simulation evidence, reset during inference, and uploads that stop partway, which block the application."),
+        ("5 FPGA", "Filter resources and timing, separate from inference", done,
+         "Resources, slack and latency of the filter partition alone.", None),
+        ("6 System", "Live recognition with both models", done,
+         "Tested live on the board by the project group. Sensor to UART runs for all six networks at about 10 predictions per second.", None),
+        ("6 System", "UART output with model, gesture and timestamp or sequence number", done,
+         "Each line has the model, filter, class, scores, a sequence number and the time of the newest sample.", None),
+        ("6 System", "Delay of each step, measured", done,
+         "Window copy, preparation, transfer, inference and output are measured on the board for all six networks. Filter time is from simulation.", None),
+        ("6 System", "No samples silently dropped", done,
+         "A timer interrupt samples at 104 Hz. Missed and repeated samples are counted, and were 0 in all timing runs.",
+         "Samples lost between the sensor and the BRAM cannot be seen by the counters."),
+        ("7 Comparison", "Six configurations on the full test set, software and board", done,
+         "206 windows per configuration, with precision, recall and confusion matrices.", None),
+        ("7 Comparison", "Same inputs for both models", done,
+         "Same recordings, split, channels, windows, filters and normalization, in software and on the board.", None),
+        ("7 Comparison", "Repeated timing measurements with variability", done,
+         "100 predictions per network and 20 swaps per filter, with mean, standard deviation, minimum and maximum.", None),
+        ("7 Comparison", "Power and energy", done, "Vivado power estimates, labelled as estimates; energy was not measured.", None),
+        ("7 Comparison", "Drawing speed, orientation and execution changes", partial,
+         "Covered by a statement: the recordings vary in speed, tilt and execution, and so does the test set.",
+         "No separate robustness tests are reported, and errors are not split by condition."),
+        ("7 Comparison", "Conclusion on the preferred model", partial, "A table compares accuracy, inference time and resources of both networks.",
+         "The written conclusion."),
+        ("DFX bonus", "Runtime swap of CNN and SNN in one partition", done,
+         "All six networks swap over UART without a restart; partial-bitstream sizes are reported.", None),
+        ("DFX bonus", "Verified CNN to SNN to CNN sequence", done,
+         "Logged session without a restart; 10 of 10 replayed windows matched after each switch.", None),
+        ("DFX bonus", "Reconfiguration time and total downtime", done,
+         "Transfer, isolation and total downtime including the first inference. No samples were lost during the swaps.", None),
+        ("DFX bonus", "Shared filter outside the network partition", done,
+         "The filter has its own reconfigurable partition instead of static PL. This is a deliberate deviation, justified in the report. The filter state is kept during network swaps.", None),
+        ("Submission", "System block diagram and data-flow diagram", done,
+         "System overview with PS/PL boundary, data formats and rates, plus the exported Vivado diagrams.", None),
+        ("Submission", "Source code and build instructions", done,
+         "Sources, constraints, block diagrams and a README with every build step. The Vivado project is not included; its block designs are drawn from the diagrams.", None),
+    )
+    return [
+        dict(zip(("task", "requirement", "status", "evidence", "missing"), row))
+        | {"quote": REQUIREMENT_QUOTES[row[1]]}
+        for row in rows
+    ]
+
+
 def build_summary() -> dict:
     software = parse_software_results()
     hls_snn = parse_hls_snn_resources()
     hls_cnn = parse_hls_cnn_resources()
     board = board_replay_results()
+    board_windows = board["cnn_raw"]["total"]
+    dfx = dfx_vivado_implementation()
     filters = filter_summary()
 
     cnn_layers = [
@@ -741,17 +1157,24 @@ def build_summary() -> dict:
             all_conditions.append(row)
 
     return {
+        "deployment_filter": {
+            "cnn": "iir",
+            "snn": "iir",
+            "basis": "Chosen by hand on 2026-12-26 from validation results (train_*/training/*/history.json), delay and cost. Test results were not used.",
+        },
         "metadata": {
             "title": "FPGA gesture recognizer report data",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "repository": "BalderHolst/FPGA-gesture-recognizer",
             "git_commit": git_value("rev-parse", "HEAD"),
+            "git_uncommitted_changes": bool(git_value("status", "--porcelain")),
             "git_commit_date": git_value("log", "-1", "--format=%cI"),
             "requirements_source": "project-description.pdf",
             "generation_script": "Summary/generate_summary.py",
             "scope": "Checked-in repository, exported Vitis HLS IP, DFX artifacts, Vivado block-design source, and the external assign3_vitis CNN HLS projects.",
             "external_vitis_project": str(EXTERNAL_VITIS_ROOT),
-            "external_vivado_project": str(EXTERNAL_VIVADO_ROOT),
+            "external_vivado_project": str(DFX_VIVADO_ROOT),
+            "imu_only_vivado_project": str(EXTERNAL_VIVADO_ROOT),
         },
         "platform": {
             "board": "PYNQ-Z2",
@@ -777,32 +1200,15 @@ def build_summary() -> dict:
         "preprocessing": {
             "window_samples": 208,
             "window_duration_seconds": 208.0 / FS_HZ,
-            "overlap": "one window per recording in the training/evaluation pipeline; live path uses a rolling 350-sample ring with 10 Hz evaluation",
+            "overlap": "one window per recording in the training/evaluation pipeline; live path uses a rolling 208-sample ring with 10 Hz evaluation",
             "common_filters": ["raw", "FIR 31 tap at 8 Hz", "IIR Butterworth order 2 at 8 Hz"],
             "cnn": {
-                "channels": ["ACC_X", "ACC_Y", "GYRO_Y"],
-                "window_selection": "most-active 208-sample window by summed absolute first difference",
-                "short_recording_padding": "repeat first sample on the left",
-                "normalization": "channel-wise mean/std fitted only on valid training samples",
-                "input_shape": [208, 3],
+                "channels": ["ACC_X", "ACC_Y", "ACC_Z", "GYRO_X", "GYRO_Y", "GYRO_Z"],
+                "window_selection": "identical to the SNN: 208 samples centered on gyroscope activity, same random seed and jitter",
+                "normalization": "identical to the SNN: channel-wise mean/std fitted on filtered training recordings",
+                "input_shape": [208, 6],
                 "normalization_by_variant": {
-                    variant: {
-                        "mean": [-45.6175117, -735.777527, 67.0879364]
-                        if variant == "raw"
-                        else (
-                            [-48.8551025, -731.145569, 63.5650101]
-                            if variant == "fir"
-                            else [-49.1716537, -734.349243, 64.8826141]
-                        ),
-                        "std": [2840.04077, 2109.14575, 3346.86816]
-                        if variant == "raw"
-                        else (
-                            [2772.53296, 2081.18921, 3145.53418]
-                            if variant == "fir"
-                            else [2794.10205, 2096.56958, 3209.15601]
-                        ),
-                    }
-                    for variant in VARIANTS
+                    variant: cnn_normalization(variant) for variant in VARIANTS
                 },
             },
             "snn": {
@@ -824,7 +1230,7 @@ def build_summary() -> dict:
         "models": {
             "cnn": {
                 "architecture": cnn_layers,
-                "input_shape": [208, 3],
+                "input_shape": [208, 6],
                 "optimizer": {"name": "Adam", "learning_rate": 1e-3},
                 "loss": "SparseCategoricalCrossentropy(from_logits=True)",
                 "batch_size": 32,
@@ -833,20 +1239,21 @@ def build_summary() -> dict:
                 "seed": 42,
                 "class_weighting": "inverse class frequency",
                 "parameter_count": {
-                    "trainable": 1065,
+                    "trainable": 1185,
                     "non_trainable": 36,
-                    "total": 1101,
+                    "total": 1221,
                     "method": "Keras 1D CNN: two BatchNorm layers add 16 and 20 trainable gamma/beta parameters and 16 and 20 non-trainable moving-statistic parameters",
                 },
-                "float32_parameter_storage_bytes": 1101 * 4,
+                "float32_parameter_storage_bytes": 1221 * 4,
+                "multiply_accumulates_per_window": 208 * 5 * 6 * 8 + 20 * 5 * 8 * 10 + 10 * 3 * 10 * 14 + 14 * 5,
                 "hardware_export": {
-                    "effective_fused_parameter_count": 1047,
+                    "effective_fused_parameter_count": 1167,
                     "data_format": "ap_fixed<16,8>",
                     "accumulator_format": "ap_fixed<20,12>",
                     "rounding": "AP_RND",
                     "data_saturation": "AP_SAT",
                     "accumulator_overflow": "AP_WRAP",
-                    "effective_weight_bias_storage_bytes": 1047 * 2,
+                    "effective_weight_bias_storage_bytes": 1167 * 2,
                     "normalization_applied_in": "PS before accelerator input",
                     "operations_left_in_software": ["filter selection/preprocessing", "normalization", "window upload", "UART output"],
                 },
@@ -912,11 +1319,12 @@ def build_summary() -> dict:
                 reverse=True,
             ),
             "notes": [
-                "All current notebook configurations use the same 5000/206/206 example split, but CNN uses three channels and an activity-window algorithm while SNN uses six channels and centered/spike-encoded windows.",
-                "Accuracy alone therefore compares model+channel+window preprocessing choices, not CNN and SNN architectures in isolation.",
+                "Both networks use the same 5000/206/206 examples, six channels, windows, filters and normalization. The SNN additionally encodes the windows as spikes.",
+                "Training settings differ: the CNN trains for up to 200 epochs with early stopping after 30, the SNN for 40 epochs.",
             ],
         },
         "hardware": {
+            "vivado_dfx_implementation": dfx,
             "vivado_external_implementation": external_vivado_implementation(),
             "hls": {
                 "snn_current_packaged_ip": hls_snn,
@@ -924,22 +1332,29 @@ def build_summary() -> dict:
                 "cnn_power": None,
             },
             "checked_in_uart_replay": {
-                "test_windows_per_configuration": 25,
+                "test_windows_per_configuration": board_windows,
+                "source": str(BOARD_RESULTS.relative_to(ROOT)),
                 "results": board,
-                "timing_measurements": None,
-                "note": "Five recordings per class were replayed; the checked-in CSV contains predictions and logits/scores but no timestamps.",
+                "software_vs_board_note": "Both networks get the same filtered windows, exported by the training notebooks, and the board normalizes them. The software column is the floating-point model; the board runs the fixed-point one.",
+                "snn_scores_valid": False,
+                "snn_scores_note": "The network partition's AXI-Lite control port has 5 address bits (0x00-0x1f), but the SNN core stores its class scores at 0x40. The SNN logit columns therefore contain aliased control registers. Predictions are read from 0x1c and are valid.",
+                "note": "The complete held-out test split was replayed on the PYNQ-Z2 for every configuration; the CSV contains predictions and logits/scores but no timestamps.",
             },
-            "filter_resources": {
-                "fir": None,
-                "iir": None,
-                "reason": "No FIR/IIR implementation utilization report is checked in; filter DFX partial bitstreams are present.",
-            },
+            "board_timing": board_timing(),
+            "filter_resources": filter_costs(dfx),
+            "network_core_utilization": network_core_utilization(),
             "verification_coverage": {
-                "prediction_agreement": "UART replay includes 25 windows per configuration.",
-                "numerical_deviation": "CNN Vitis C-simulation accuracy and confusion matrices are available.",
+                "emulation_agreement": {
+                    "date": "2026-12-26",
+                    "cnn": {"windows": 618, "matching_predictions": 618, "windows_with_all_logits_equal": 618},
+                    "snn": {"windows": 618, "matching_predictions": 618},
+                    "method": "Offline comparison of results_208.csv with the ap_fixed CNN C++ model and an integer emulation of the SNN (exported train_SNN weights), both fed the inputs the board received. Entered manually; not recomputed by this script.",
+                },
+                "prediction_agreement": f"UART replay includes {board_windows} windows per configuration.",
+                "numerical_deviation": "CNN C-simulation accuracy is left out: its testbench feeds unfiltered recordings with its own windowing to every variant.",
                 "reset_handshake_buffer_boundary_malformed_sample_tests": [
                     "CNN return/logit argmax agreement is checked",
-                    "SNN spike pointer readback and score reads are checked",
+                    "SNN spike pointer readback is checked",
                     "binary upload rejects non-finite values",
                     "8 KiB spike buffer fit is compile-time asserted",
                     "dedicated missing/malformed-sample simulation evidence is not checked in",
@@ -949,8 +1364,8 @@ def build_summary() -> dict:
                 "sensor_sampling_hz": 104.0,
                 "current_training_window_duration_ms": 208.0 / FS_HZ * 1000.0,
                 "live_prediction_trigger_rate_hz": 10.0,
-                "live_cnn_ring_samples": 350,
-                "live_cnn_ring_duration_ms": 350.0 / FS_HZ * 1000.0,
+                "live_cnn_ring_samples": LIVE_RING_SAMPLES,
+                "live_cnn_ring_duration_ms": LIVE_RING_SAMPLES / FS_HZ * 1000.0,
                 "acquisition_windowing_delay_measured": None,
                 "transfer_time_measured": None,
                 "preprocessing_time_measured": None,
@@ -960,10 +1375,11 @@ def build_summary() -> dict:
             "power_and_energy": {
                 "measured": False,
                 "tool_estimate": {
-                    "source": "Vivado routed implementation",
-                    "total_on_chip_w": 1.413,
-                    "dynamic_w": 1.275,
-                    "static_w": 0.138,
+                    "source": "Vivado routed DFX implementation",
+                    "by_configuration": {
+                        f"{item['network']}": item["power_w"]
+                        for item in dfx["configurations"].values()
+                    },
                     "confidence": "Low",
                     "scope": "full PS7/PL routed design",
                 },
@@ -981,15 +1397,12 @@ def build_summary() -> dict:
                 "wait for the previous accelerator idle/done indication",
                 "assert network decoupling and hold reset for neural network swaps",
                 "select DEV_CFG/PCAP",
-                "flush D-cache and transfer the partial bitstream",
+                "transfer the partial bitstream",
                 "wait for PCAP DONE or error flags",
                 "release reset, settle, and release decoupling",
             ],
-            "buffering_behavior": "A switching application command stops outstanding inference; uninterrupted live acquisition across a swap is not demonstrated and no deterministic sample-discard count is logged.",
-            "measured_reconfiguration_time_ms": None,
-            "total_inference_downtime_ms": None,
-            "cnn_snn_switching_run_evidence": None,
-            "resource_sharing_benefit": "All six neural networks and all three filter alternatives can occupy shared reconfigurable partitions; exact placed utilization and saved static resource totals are unavailable.",
+            "cnn_snn_switching_run_evidence": "On 2026-12-26 the board switched CNN RAW, SNN RAW, CNN RAW, SNN FIR, CNN FIR, SNN IIR, CNN IIR in one session over UART. After each switch, 10 of 10 replayed test windows gave the same prediction as the full replay. The log is UART_uploader/dfx_switch_log.txt.",
+            "resource_sharing_benefit": "All six neural networks and all three filter alternatives can occupy shared reconfigurable partitions; whole-device placed utilization per configuration is listed under hardware.vivado_dfx_implementation.",
         },
         "electrical_engineering_pcb": {
             "applicable_project_artifact": False,
@@ -997,27 +1410,7 @@ def build_summary() -> dict:
             "integrated_imu_inference": None,
             "note": "Only the PYNQ-Z2/xc7z020 design is present. No XC7S6 PCB project, bitstream, resource report, or PCB live-result artifact is checked in.",
         },
-        "report_requirement_coverage": {
-            "six_software_configurations": "available",
-            "per_class_precision_recall_confusion": "available for software and 25-window UART replay",
-            "idle_performance": "available in each confusion matrix and precision/recall data",
-            "filter_design_and_coefficients": "available",
-            "filter_delay": "available as design delay",
-            "filter_measured_attenuation_and_distortion": "not available",
-            "model_size_and_precision": "available",
-            "snn_spike_activity_and_tradeoff": "available",
-            "hardware_prediction_agreement": "partially available: SNN documented; CNN not measured",
-            "cnn_hardware_resources_and_latency": "available for external CNN_RAW, CNN_FIR, and CNN_IIR Vitis HLS projects",
-            "vivado_static_implementation_utilization_timing_power": "available for external block_RAM project",
-            "snn_hardware_resources_and_latency": "available from packaged IP",
-            "dfx_bitstream_sizes": "available",
-            "dfx_reconfiguration_and_downtime": "not available",
-            "power_and_energy": "not available",
-            "timing_breakdown_and_dropped_sample_check": "not available",
-            "system_block_diagrams": "PDF exports are present under vivado_main_blkdiagram",
-            "video_link": None,
-            "xc7s6_pcb_additional_requirement": "not available",
-        },
+        "report_requirement_coverage": requirement_coverage(),
         "project_artifacts": {
             "system_diagrams": sorted(
                 str(path.relative_to(ROOT))
@@ -1036,7 +1429,20 @@ def build_summary() -> dict:
                 for path in list((ROOT / "train_CNN/figures").glob("cm_*.png"))
                 + list((ROOT / "train_SNN/figures").glob("cm_*.png"))
             ),
-            "board_confusion_figure": "UART_uploader/fpga_confusion_matrices.png",
+            "report_figures": [
+                f"Summary/figures/{name}.png"
+                for name in (
+                    "software_confusion_matrices",
+                    "board_confusion_matrices",
+                    "software_confusion_matrices_large",
+                    "board_confusion_matrices_large",
+                    "accuracy_software_vs_board",
+                    "f1_per_class_software",
+                    "f1_per_class_board",
+                    "training_curves",
+                    "filter_traces",
+                )
+            ] + ["Summary/figures/system_overview.pdf"],
         },
     }
 

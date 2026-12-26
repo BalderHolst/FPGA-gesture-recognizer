@@ -1,0 +1,926 @@
+> TIMING 100  (CNN RAW)
+OK infer-imu CNN RAW
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=2 time_ms=9055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=3 time_ms=9151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=4 time_ms=9257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=5 time_ms=9353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=6 time_ms=9459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=7 time_ms=9555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=8 time_ms=9651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=9 time_ms=9757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=10 time_ms=9853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=11 time_ms=9959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=12 time_ms=10055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=13 time_ms=10151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=14 time_ms=10257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=15 time_ms=10353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=16 time_ms=10459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=17 time_ms=10555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=18 time_ms=10651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=19 time_ms=10757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=20 time_ms=10853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=21 time_ms=10959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=22 time_ms=11055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=23 time_ms=11151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=24 time_ms=11257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=25 time_ms=11353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=26 time_ms=11459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=27 time_ms=11555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=28 time_ms=11651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=29 time_ms=11757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=30 time_ms=11853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=31 time_ms=11959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=32 time_ms=12055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=33 time_ms=12151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=34 time_ms=12257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=35 time_ms=12353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=36 time_ms=12459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=37 time_ms=12555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=38 time_ms=12651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=39 time_ms=12757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=40 time_ms=12853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=41 time_ms=12959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=42 time_ms=13055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=43 time_ms=13151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=44 time_ms=13257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=45 time_ms=13353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=46 time_ms=13459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=47 time_ms=13555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=48 time_ms=13651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=49 time_ms=13757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=50 time_ms=13853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=51 time_ms=13959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=52 time_ms=14055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=53 time_ms=14151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=54 time_ms=14257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=55 time_ms=14353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=56 time_ms=14459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=57 time_ms=14555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=58 time_ms=14651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=59 time_ms=14757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=60 time_ms=14853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=61 time_ms=14959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=62 time_ms=15055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=63 time_ms=15151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=64 time_ms=15257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=65 time_ms=15353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=66 time_ms=15459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=67 time_ms=15555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=68 time_ms=15651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=69 time_ms=15757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=70 time_ms=15853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=71 time_ms=15959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=72 time_ms=16055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=73 time_ms=16151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=74 time_ms=16257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=75 time_ms=16353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=76 time_ms=16459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=77 time_ms=16555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=78 time_ms=16651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=79 time_ms=16757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=80 time_ms=16853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=81 time_ms=16959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=82 time_ms=17055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=83 time_ms=17151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=84 time_ms=17257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=85 time_ms=17353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=86 time_ms=17459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=87 time_ms=17555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=88 time_ms=17651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=89 time_ms=17757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=90 time_ms=17853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=91 time_ms=17959
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=92 time_ms=18055
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=93 time_ms=18151
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=94 time_ms=18257
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=95 time_ms=18353
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=96 time_ms=18459
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=97 time_ms=18555
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=98 time_ms=18651
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=99 time_ms=18757
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=100 time_ms=18853
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=101 time_ms=18959
+SAMPLES total=1239 repeated=0 missed=0
+TIMING network CNN RAW
+TIMING step n mean_us std_us min_us max_us
+TIMING sample-interval 1238 9615.38 0.22 9614.76 9616.10
+TIMING window 100 1364.93 18.07 1341.87 1406.93
+TIMING prepare 100 3761.09 11.71 3749.46 3778.40
+TIMING transfer 100 26.85 0.18 26.43 27.22
+TIMING inference 100 662.21 0.34 661.70 662.87
+TIMING output 100 5633.45 50.48 5470.12 5736.76
+TIMING total 100 11452.08 58.93 11258.02 11546.08
+TIMING newest-sample-to-output 100 16214.26 2787.31 11290.06 20154.17
+OK TIMING
+
+> TIMING 100  (CNN FIR)
+Loading MANY FIR partial bitstream
+DFX MANY FIR bytes 1415264 transfer_us 11971.94 isolated_us 14812.83
+OK infer-imu CNN FIR
+CNN FIR 4 idle -1139 -1693 -1821 192 2630 seq=102 time_ms=21391
+CNN FIR 4 idle -1138 -1691 -1820 191 2629 seq=103 time_ms=21487
+CNN FIR 4 idle -1137 -1693 -1820 190 2630 seq=104 time_ms=21584
+CNN FIR 4 idle -1136 -1692 -1820 189 2628 seq=105 time_ms=21680
+CNN FIR 4 idle -1137 -1691 -1818 190 2629 seq=106 time_ms=21785
+CNN FIR 4 idle -1135 -1691 -1819 188 2626 seq=107 time_ms=21882
+CNN FIR 4 idle -1136 -1692 -1820 189 2628 seq=108 time_ms=21987
+CNN FIR 4 idle -1135 -1692 -1818 188 2627 seq=109 time_ms=22084
+CNN FIR 4 idle -1136 -1692 -1820 189 2628 seq=110 time_ms=22180
+CNN FIR 4 idle -1135 -1691 -1819 188 2626 seq=111 time_ms=22285
+CNN FIR 4 idle -1136 -1692 -1819 189 2629 seq=112 time_ms=22382
+CNN FIR 4 idle -1136 -1692 -1819 188 2627 seq=113 time_ms=22487
+CNN FIR 4 idle -1136 -1692 -1819 189 2629 seq=114 time_ms=22584
+CNN FIR 4 idle -1135 -1691 -1819 188 2626 seq=115 time_ms=22680
+CNN FIR 4 idle -1137 -1691 -1819 187 2627 seq=116 time_ms=22785
+CNN FIR 4 idle -1138 -1690 -1818 189 2628 seq=117 time_ms=22882
+CNN FIR 4 idle -1137 -1689 -1818 189 2627 seq=118 time_ms=22987
+CNN FIR 4 idle -1138 -1690 -1819 190 2629 seq=119 time_ms=23084
+CNN FIR 4 idle -1136 -1687 -1817 188 2625 seq=120 time_ms=23180
+CNN FIR 4 idle -1138 -1691 -1820 191 2628 seq=121 time_ms=23285
+CNN FIR 4 idle -1138 -1688 -1818 190 2625 seq=122 time_ms=23382
+CNN FIR 4 idle -1138 -1692 -1819 191 2629 seq=123 time_ms=23487
+CNN FIR 4 idle -1137 -1691 -1818 190 2628 seq=124 time_ms=23584
+CNN FIR 4 idle -1138 -1691 -1819 190 2628 seq=125 time_ms=23680
+CNN FIR 4 idle -1137 -1691 -1819 191 2629 seq=126 time_ms=23785
+CNN FIR 4 idle -1137 -1691 -1819 191 2628 seq=127 time_ms=23882
+CNN FIR 4 idle -1139 -1691 -1819 190 2630 seq=128 time_ms=23987
+CNN FIR 4 idle -1139 -1692 -1820 191 2630 seq=129 time_ms=24084
+CNN FIR 4 idle -1139 -1691 -1819 190 2630 seq=130 time_ms=24180
+CNN FIR 4 idle -1138 -1691 -1820 191 2628 seq=131 time_ms=24285
+CNN FIR 4 idle -1138 -1691 -1820 191 2628 seq=132 time_ms=24382
+CNN FIR 4 idle -1138 -1691 -1820 191 2628 seq=133 time_ms=24487
+CNN FIR 4 idle -1137 -1690 -1818 189 2627 seq=134 time_ms=24584
+CNN FIR 4 idle -1139 -1690 -1819 191 2627 seq=135 time_ms=24680
+CNN FIR 4 idle -1136 -1690 -1818 189 2626 seq=136 time_ms=24785
+CNN FIR 4 idle -1136 -1687 -1817 190 2624 seq=137 time_ms=24882
+CNN FIR 4 idle -1136 -1687 -1817 190 2624 seq=138 time_ms=24987
+CNN FIR 4 idle -1136 -1687 -1817 190 2624 seq=139 time_ms=25084
+CNN FIR 4 idle -1136 -1687 -1817 190 2624 seq=140 time_ms=25180
+CNN FIR 4 idle -1137 -1688 -1817 190 2625 seq=141 time_ms=25285
+CNN FIR 4 idle -1135 -1688 -1817 189 2625 seq=142 time_ms=25382
+CNN FIR 4 idle -1136 -1687 -1816 189 2624 seq=143 time_ms=25487
+CNN FIR 4 idle -1135 -1688 -1817 188 2624 seq=144 time_ms=25584
+CNN FIR 4 idle -1134 -1687 -1816 188 2624 seq=145 time_ms=25680
+CNN FIR 4 idle -1135 -1688 -1817 188 2624 seq=146 time_ms=25785
+CNN FIR 4 idle -1137 -1690 -1818 188 2626 seq=147 time_ms=25882
+CNN FIR 4 idle -1136 -1689 -1817 189 2626 seq=148 time_ms=25987
+CNN FIR 4 idle -1136 -1689 -1817 189 2626 seq=149 time_ms=26084
+CNN FIR 4 idle -1138 -1689 -1818 190 2626 seq=150 time_ms=26180
+CNN FIR 4 idle -1137 -1690 -1819 190 2627 seq=151 time_ms=26285
+CNN FIR 4 idle -1138 -1690 -1818 191 2627 seq=152 time_ms=26382
+CNN FIR 4 idle -1137 -1690 -1819 190 2627 seq=153 time_ms=26487
+CNN FIR 4 idle -1137 -1691 -1819 191 2628 seq=154 time_ms=26584
+CNN FIR 4 idle -1136 -1689 -1818 190 2626 seq=155 time_ms=26680
+CNN FIR 4 idle -1137 -1691 -1819 190 2627 seq=156 time_ms=26785
+CNN FIR 4 idle -1138 -1690 -1818 188 2627 seq=157 time_ms=26882
+CNN FIR 4 idle -1138 -1689 -1818 187 2626 seq=158 time_ms=26987
+CNN FIR 4 idle -1138 -1690 -1819 190 2628 seq=159 time_ms=27084
+CNN FIR 4 idle -1137 -1688 -1817 188 2626 seq=160 time_ms=27180
+CNN FIR 4 idle -1138 -1689 -1819 191 2626 seq=161 time_ms=27285
+CNN FIR 4 idle -1137 -1688 -1817 190 2625 seq=162 time_ms=27382
+CNN FIR 4 idle -1140 -1689 -1820 191 2627 seq=163 time_ms=27487
+CNN FIR 4 idle -1135 -1688 -1817 188 2624 seq=164 time_ms=27584
+CNN FIR 4 idle -1138 -1689 -1818 190 2626 seq=165 time_ms=27680
+CNN FIR 4 idle -1135 -1688 -1817 188 2624 seq=166 time_ms=27785
+CNN FIR 4 idle -1137 -1688 -1818 190 2625 seq=167 time_ms=27882
+CNN FIR 4 idle -1136 -1692 -1819 188 2627 seq=168 time_ms=27987
+CNN FIR 4 idle -1138 -1689 -1818 190 2626 seq=169 time_ms=28084
+CNN FIR 4 idle -1136 -1689 -1817 189 2626 seq=170 time_ms=28180
+CNN FIR 4 idle -1140 -1689 -1819 190 2627 seq=171 time_ms=28285
+CNN FIR 4 idle -1136 -1689 -1817 189 2626 seq=172 time_ms=28382
+CNN FIR 4 idle -1138 -1690 -1818 188 2627 seq=173 time_ms=28487
+CNN FIR 4 idle -1135 -1692 -1818 188 2627 seq=174 time_ms=28584
+CNN FIR 4 idle -1135 -1688 -1817 188 2624 seq=175 time_ms=28680
+CNN FIR 4 idle -1133 -1690 -1817 187 2624 seq=176 time_ms=28785
+CNN FIR 4 idle -1133 -1689 -1817 187 2624 seq=177 time_ms=28882
+CNN FIR 4 idle -1130 -1688 -1813 186 2622 seq=178 time_ms=28987
+CNN FIR 4 idle -1134 -1687 -1815 187 2623 seq=179 time_ms=29084
+CNN FIR 4 idle -1131 -1687 -1813 185 2622 seq=180 time_ms=29180
+CNN FIR 4 idle -1131 -1687 -1812 187 2622 seq=181 time_ms=29285
+CNN FIR 4 idle -1130 -1688 -1813 186 2622 seq=182 time_ms=29382
+CNN FIR 4 idle -1130 -1688 -1813 186 2622 seq=183 time_ms=29487
+CNN FIR 4 idle -1133 -1688 -1814 187 2622 seq=184 time_ms=29584
+CNN FIR 4 idle -1132 -1687 -1813 187 2622 seq=185 time_ms=29680
+CNN FIR 4 idle -1132 -1689 -1815 186 2622 seq=186 time_ms=29785
+CNN FIR 4 idle -1132 -1687 -1813 187 2622 seq=187 time_ms=29882
+CNN FIR 4 idle -1133 -1692 -1818 188 2627 seq=188 time_ms=29987
+CNN FIR 4 idle -1135 -1692 -1818 188 2628 seq=189 time_ms=30084
+CNN FIR 4 idle -1137 -1691 -1818 189 2627 seq=190 time_ms=30180
+CNN FIR 4 idle -1136 -1693 -1821 190 2628 seq=191 time_ms=30285
+CNN FIR 4 idle -1136 -1692 -1820 189 2628 seq=192 time_ms=30382
+CNN FIR 4 idle -1136 -1692 -1820 189 2628 seq=193 time_ms=30487
+CNN FIR 4 idle -1136 -1692 -1820 189 2628 seq=194 time_ms=30584
+CNN FIR 4 idle -1137 -1694 -1821 191 2630 seq=195 time_ms=30680
+CNN FIR 4 idle -1137 -1691 -1820 189 2629 seq=196 time_ms=30785
+CNN FIR 4 idle -1137 -1694 -1821 191 2630 seq=197 time_ms=30882
+CNN FIR 4 idle -1139 -1696 -1821 191 2632 seq=198 time_ms=30987
+CNN FIR 4 idle -1137 -1694 -1821 191 2630 seq=199 time_ms=31084
+CNN FIR 4 idle -1137 -1694 -1821 191 2630 seq=200 time_ms=31180
+CNN FIR 4 idle -1137 -1694 -1821 191 2630 seq=201 time_ms=31285
+SAMPLES total=1238 repeated=0 missed=0
+TIMING network CNN FIR
+TIMING step n mean_us std_us min_us max_us
+TIMING sample-interval 1269 9615.38 0.22 9614.74 9616.22
+TIMING window 100 1364.82 18.07 1342.08 1407.40
+TIMING prepare 100 3761.54 11.73 3750.37 3778.18
+TIMING transfer 100 26.88 0.19 26.41 27.28
+TIMING inference 100 662.18 0.30 661.70 662.83
+TIMING output 100 5647.50 2.53 5643.42 5652.11
+TIMING total 100 11466.49 19.41 11429.94 11502.72
+TIMING newest-sample-to-output 100 16209.67 2778.33 11458.52 20155.56
+OK TIMING
+
+> TIMING 100  (CNN IIR)
+Loading MANY IIR partial bitstream
+DFX MANY IIR bytes 1415264 transfer_us 11973.47 isolated_us 14814.59
+OK infer-imu CNN IIR
+CNN IIR 4 idle -785 -1400 -2354 261 2421 seq=202 time_ms=33718
+CNN IIR 4 idle -785 -1400 -2354 261 2421 seq=203 time_ms=33814
+CNN IIR 4 idle -785 -1401 -2354 262 2421 seq=204 time_ms=33910
+CNN IIR 4 idle -784 -1401 -2353 261 2422 seq=205 time_ms=34007
+CNN IIR 4 idle -785 -1400 -2354 261 2421 seq=206 time_ms=34112
+CNN IIR 4 idle -786 -1401 -2355 262 2422 seq=207 time_ms=34209
+CNN IIR 4 idle -785 -1400 -2354 261 2422 seq=208 time_ms=34314
+CNN IIR 4 idle -785 -1402 -2355 262 2423 seq=209 time_ms=34410
+CNN IIR 4 idle -785 -1400 -2354 261 2421 seq=210 time_ms=34507
+CNN IIR 4 idle -786 -1400 -2355 261 2423 seq=211 time_ms=34612
+CNN IIR 4 idle -786 -1400 -2355 261 2423 seq=212 time_ms=34709
+CNN IIR 4 idle -784 -1401 -2354 261 2423 seq=213 time_ms=34814
+CNN IIR 4 idle -783 -1401 -2352 260 2420 seq=214 time_ms=34910
+CNN IIR 4 idle -784 -1401 -2354 261 2422 seq=215 time_ms=35007
+CNN IIR 4 idle -784 -1401 -2354 261 2423 seq=216 time_ms=35112
+CNN IIR 4 idle -785 -1400 -2354 261 2421 seq=217 time_ms=35209
+CNN IIR 4 idle -784 -1401 -2354 261 2423 seq=218 time_ms=35314
+CNN IIR 4 idle -784 -1402 -2354 262 2422 seq=219 time_ms=35410
+CNN IIR 4 idle -784 -1401 -2354 261 2422 seq=220 time_ms=35507
+CNN IIR 4 idle -785 -1400 -2352 260 2420 seq=221 time_ms=35612
+CNN IIR 4 idle -785 -1400 -2353 260 2420 seq=222 time_ms=35709
+CNN IIR 4 idle -785 -1400 -2354 261 2421 seq=223 time_ms=35814
+CNN IIR 4 idle -785 -1401 -2354 262 2422 seq=224 time_ms=35910
+CNN IIR 4 idle -786 -1401 -2355 262 2422 seq=225 time_ms=36007
+CNN IIR 4 idle -786 -1402 -2356 262 2424 seq=226 time_ms=36112
+CNN IIR 4 idle -787 -1400 -2354 263 2423 seq=227 time_ms=36209
+CNN IIR 4 idle -788 -1402 -2358 262 2425 seq=228 time_ms=36314
+CNN IIR 4 idle -789 -1401 -2357 263 2425 seq=229 time_ms=36410
+CNN IIR 4 idle -791 -1403 -2359 264 2428 seq=230 time_ms=36507
+CNN IIR 4 idle -789 -1402 -2358 264 2426 seq=231 time_ms=36612
+CNN IIR 4 idle -788 -1401 -2356 263 2425 seq=232 time_ms=36709
+CNN IIR 4 idle -790 -1402 -2357 264 2426 seq=233 time_ms=36814
+CNN IIR 4 idle -789 -1401 -2355 264 2424 seq=234 time_ms=36910
+CNN IIR 4 idle -787 -1401 -2355 263 2424 seq=235 time_ms=37007
+CNN IIR 4 idle -787 -1400 -2354 263 2422 seq=236 time_ms=37112
+CNN IIR 4 idle -786 -1401 -2355 262 2423 seq=237 time_ms=37209
+CNN IIR 4 idle -786 -1402 -2356 262 2424 seq=238 time_ms=37314
+CNN IIR 4 idle -784 -1401 -2354 261 2423 seq=239 time_ms=37410
+CNN IIR 4 idle -784 -1402 -2354 262 2422 seq=240 time_ms=37507
+CNN IIR 4 idle -784 -1401 -2354 261 2422 seq=241 time_ms=37612
+CNN IIR 4 idle -786 -1399 -2353 262 2421 seq=242 time_ms=37709
+CNN IIR 4 idle -788 -1402 -2358 262 2425 seq=243 time_ms=37814
+CNN IIR 4 idle -786 -1401 -2355 262 2423 seq=244 time_ms=37910
+CNN IIR 4 idle -786 -1402 -2356 262 2424 seq=245 time_ms=38007
+CNN IIR 4 idle -787 -1400 -2354 263 2423 seq=246 time_ms=38112
+CNN IIR 4 idle -788 -1401 -2357 261 2424 seq=247 time_ms=38209
+CNN IIR 4 idle -786 -1401 -2355 262 2423 seq=248 time_ms=38314
+CNN IIR 4 idle -788 -1400 -2355 262 2424 seq=249 time_ms=38410
+CNN IIR 4 idle -785 -1400 -2354 261 2422 seq=250 time_ms=38507
+CNN IIR 4 idle -786 -1400 -2355 261 2423 seq=251 time_ms=38612
+CNN IIR 4 idle -785 -1400 -2354 261 2422 seq=252 time_ms=38709
+CNN IIR 4 idle -787 -1399 -2354 262 2423 seq=253 time_ms=38814
+CNN IIR 4 idle -787 -1400 -2356 260 2424 seq=254 time_ms=38910
+CNN IIR 4 idle -784 -1400 -2352 260 2420 seq=255 time_ms=39007
+CNN IIR 4 idle -785 -1401 -2355 261 2424 seq=256 time_ms=39112
+CNN IIR 4 idle -783 -1401 -2353 261 2422 seq=257 time_ms=39209
+CNN IIR 4 idle -784 -1400 -2352 260 2420 seq=258 time_ms=39314
+CNN IIR 4 idle -785 -1400 -2353 260 2421 seq=259 time_ms=39410
+CNN IIR 4 idle -784 -1399 -2351 259 2419 seq=260 time_ms=39507
+CNN IIR 4 idle -783 -1400 -2351 259 2419 seq=261 time_ms=39612
+CNN IIR 4 idle -783 -1400 -2351 259 2419 seq=262 time_ms=39709
+CNN IIR 4 idle -783 -1401 -2351 260 2421 seq=263 time_ms=39814
+CNN IIR 4 idle -783 -1400 -2350 259 2419 seq=264 time_ms=39910
+CNN IIR 4 idle -783 -1400 -2350 259 2420 seq=265 time_ms=40007
+CNN IIR 4 idle -783 -1401 -2352 260 2420 seq=266 time_ms=40112
+CNN IIR 4 idle -784 -1400 -2352 260 2419 seq=267 time_ms=40209
+CNN IIR 4 idle -782 -1402 -2353 261 2420 seq=268 time_ms=40314
+CNN IIR 4 idle -784 -1398 -2350 261 2419 seq=269 time_ms=40410
+CNN IIR 4 idle -785 -1399 -2350 262 2419 seq=270 time_ms=40507
+CNN IIR 4 idle -788 -1399 -2350 264 2417 seq=271 time_ms=40612
+CNN IIR 4 idle -788 -1399 -2350 264 2417 seq=272 time_ms=40709
+CNN IIR 4 idle -790 -1400 -2354 267 2421 seq=273 time_ms=40814
+CNN IIR 4 idle -791 -1399 -2354 267 2420 seq=274 time_ms=40910
+CNN IIR 4 idle -794 -1402 -2357 269 2425 seq=275 time_ms=41007
+CNN IIR 4 idle -790 -1402 -2356 266 2423 seq=276 time_ms=41112
+CNN IIR 4 idle -795 -1403 -2359 269 2426 seq=277 time_ms=41209
+CNN IIR 4 idle -788 -1401 -2352 265 2421 seq=278 time_ms=41314
+CNN IIR 4 idle -790 -1402 -2354 268 2423 seq=279 time_ms=41410
+CNN IIR 4 idle -786 -1399 -2349 266 2417 seq=280 time_ms=41507
+CNN IIR 4 idle -797 -1399 -2354 272 2424 seq=281 time_ms=41612
+CNN IIR 4 idle -793 -1397 -2351 270 2418 seq=282 time_ms=41709
+CNN IIR 4 idle -797 -1400 -2356 272 2424 seq=283 time_ms=41814
+CNN IIR 4 idle -802 -1399 -2359 274 2424 seq=284 time_ms=41910
+CNN IIR 4 idle -799 -1400 -2357 272 2424 seq=285 time_ms=42007
+CNN IIR 4 idle -800 -1401 -2361 275 2425 seq=286 time_ms=42112
+CNN IIR 4 idle -801 -1402 -2360 274 2427 seq=287 time_ms=42209
+CNN IIR 4 idle -802 -1402 -2362 276 2428 seq=288 time_ms=42314
+CNN IIR 4 idle -803 -1401 -2363 275 2430 seq=289 time_ms=42410
+CNN IIR 4 idle -809 -1403 -2367 278 2431 seq=290 time_ms=42507
+CNN IIR 4 idle -805 -1403 -2366 277 2431 seq=291 time_ms=42612
+CNN IIR 4 idle -806 -1401 -2364 276 2429 seq=292 time_ms=42709
+CNN IIR 4 idle -798 -1399 -2356 272 2425 seq=293 time_ms=42814
+CNN IIR 4 idle -801 -1399 -2360 272 2426 seq=294 time_ms=42910
+CNN IIR 4 idle -797 -1400 -2358 270 2425 seq=295 time_ms=43007
+CNN IIR 4 idle -801 -1399 -2360 272 2426 seq=296 time_ms=43112
+CNN IIR 4 idle -798 -1403 -2361 270 2429 seq=297 time_ms=43209
+CNN IIR 4 idle -804 -1401 -2364 275 2431 seq=298 time_ms=43314
+CNN IIR 4 idle -802 -1403 -2365 274 2432 seq=299 time_ms=43410
+CNN IIR 4 idle -801 -1402 -2363 272 2430 seq=300 time_ms=43507
+CNN IIR 4 idle -799 -1402 -2362 271 2429 seq=301 time_ms=43612
+SAMPLES total=1238 repeated=0 missed=0
+TIMING network CNN IIR
+TIMING step n mean_us std_us min_us max_us
+TIMING sample-interval 1269 9615.38 0.22 9614.71 9616.02
+TIMING window 100 1364.47 17.93 1341.43 1406.85
+TIMING prepare 100 3757.49 11.64 3746.34 3775.92
+TIMING transfer 100 26.85 0.17 26.48 27.18
+TIMING inference 100 662.14 0.31 661.70 662.86
+TIMING output 100 5560.64 2.64 5556.37 5565.16
+TIMING total 100 11375.14 20.38 11339.76 11412.46
+TIMING newest-sample-to-output 100 16118.26 2779.05 11365.59 20069.53
+OK TIMING
+
+> TIMING 100  (SNN RAW)
+Loading MANY RAW partial bitstream
+DFX MANY RAW bytes 1415264 transfer_us 11973.51 isolated_us 14814.61
+OK infer-imu SNN RAW
+SNN RAW 4 idle - - - - - seq=302 time_ms=46045
+SNN RAW 4 idle - - - - - seq=303 time_ms=46141
+SNN RAW 4 idle - - - - - seq=304 time_ms=46237
+SNN RAW 4 idle - - - - - seq=305 time_ms=46334
+SNN RAW 4 idle - - - - - seq=306 time_ms=46439
+SNN RAW 4 idle - - - - - seq=307 time_ms=46535
+SNN RAW 4 idle - - - - - seq=308 time_ms=46641
+SNN RAW 4 idle - - - - - seq=309 time_ms=46737
+SNN RAW 4 idle - - - - - seq=310 time_ms=46834
+SNN RAW 4 idle - - - - - seq=311 time_ms=46939
+SNN RAW 4 idle - - - - - seq=312 time_ms=47035
+SNN RAW 4 idle - - - - - seq=313 time_ms=47141
+SNN RAW 4 idle - - - - - seq=314 time_ms=47237
+SNN RAW 4 idle - - - - - seq=315 time_ms=47334
+SNN RAW 4 idle - - - - - seq=316 time_ms=47439
+SNN RAW 4 idle - - - - - seq=317 time_ms=47535
+SNN RAW 4 idle - - - - - seq=318 time_ms=47641
+SNN RAW 4 idle - - - - - seq=319 time_ms=47737
+SNN RAW 4 idle - - - - - seq=320 time_ms=47834
+SNN RAW 4 idle - - - - - seq=321 time_ms=47939
+SNN RAW 4 idle - - - - - seq=322 time_ms=48035
+SNN RAW 4 idle - - - - - seq=323 time_ms=48141
+SNN RAW 4 idle - - - - - seq=324 time_ms=48237
+SNN RAW 4 idle - - - - - seq=325 time_ms=48334
+SNN RAW 4 idle - - - - - seq=326 time_ms=48439
+SNN RAW 4 idle - - - - - seq=327 time_ms=48535
+SNN RAW 4 idle - - - - - seq=328 time_ms=48641
+SNN RAW 4 idle - - - - - seq=329 time_ms=48737
+SNN RAW 4 idle - - - - - seq=330 time_ms=48834
+SNN RAW 4 idle - - - - - seq=331 time_ms=48939
+SNN RAW 4 idle - - - - - seq=332 time_ms=49035
+SNN RAW 4 idle - - - - - seq=333 time_ms=49141
+SNN RAW 4 idle - - - - - seq=334 time_ms=49237
+SNN RAW 4 idle - - - - - seq=335 time_ms=49334
+SNN RAW 4 idle - - - - - seq=336 time_ms=49439
+SNN RAW 4 idle - - - - - seq=337 time_ms=49535
+SNN RAW 4 idle - - - - - seq=338 time_ms=49641
+SNN RAW 4 idle - - - - - seq=339 time_ms=49737
+SNN RAW 4 idle - - - - - seq=340 time_ms=49834
+SNN RAW 4 idle - - - - - seq=341 time_ms=49939
+SNN RAW 4 idle - - - - - seq=342 time_ms=50035
+SNN RAW 4 idle - - - - - seq=343 time_ms=50141
+SNN RAW 4 idle - - - - - seq=344 time_ms=50237
+SNN RAW 4 idle - - - - - seq=345 time_ms=50334
+SNN RAW 4 idle - - - - - seq=346 time_ms=50439
+SNN RAW 4 idle - - - - - seq=347 time_ms=50535
+SNN RAW 4 idle - - - - - seq=348 time_ms=50641
+SNN RAW 4 idle - - - - - seq=349 time_ms=50737
+SNN RAW 4 idle - - - - - seq=350 time_ms=50834
+SNN RAW 4 idle - - - - - seq=351 time_ms=50939
+SNN RAW 4 idle - - - - - seq=352 time_ms=51035
+SNN RAW 4 idle - - - - - seq=353 time_ms=51141
+SNN RAW 4 idle - - - - - seq=354 time_ms=51237
+SNN RAW 4 idle - - - - - seq=355 time_ms=51334
+SNN RAW 4 idle - - - - - seq=356 time_ms=51439
+SNN RAW 4 idle - - - - - seq=357 time_ms=51535
+SNN RAW 4 idle - - - - - seq=358 time_ms=51641
+SNN RAW 4 idle - - - - - seq=359 time_ms=51737
+SNN RAW 4 idle - - - - - seq=360 time_ms=51834
+SNN RAW 4 idle - - - - - seq=361 time_ms=51939
+SNN RAW 4 idle - - - - - seq=362 time_ms=52035
+SNN RAW 4 idle - - - - - seq=363 time_ms=52141
+SNN RAW 4 idle - - - - - seq=364 time_ms=52237
+SNN RAW 4 idle - - - - - seq=365 time_ms=52334
+SNN RAW 4 idle - - - - - seq=366 time_ms=52439
+SNN RAW 4 idle - - - - - seq=367 time_ms=52535
+SNN RAW 4 idle - - - - - seq=368 time_ms=52641
+SNN RAW 4 idle - - - - - seq=369 time_ms=52737
+SNN RAW 4 idle - - - - - seq=370 time_ms=52834
+SNN RAW 4 idle - - - - - seq=371 time_ms=52939
+SNN RAW 4 idle - - - - - seq=372 time_ms=53035
+SNN RAW 4 idle - - - - - seq=373 time_ms=53141
+SNN RAW 4 idle - - - - - seq=374 time_ms=53237
+SNN RAW 4 idle - - - - - seq=375 time_ms=53334
+SNN RAW 4 idle - - - - - seq=376 time_ms=53439
+SNN RAW 4 idle - - - - - seq=377 time_ms=53535
+SNN RAW 4 idle - - - - - seq=378 time_ms=53641
+SNN RAW 4 idle - - - - - seq=379 time_ms=53737
+SNN RAW 4 idle - - - - - seq=380 time_ms=53834
+SNN RAW 4 idle - - - - - seq=381 time_ms=53939
+SNN RAW 4 idle - - - - - seq=382 time_ms=54035
+SNN RAW 4 idle - - - - - seq=383 time_ms=54141
+SNN RAW 4 idle - - - - - seq=384 time_ms=54237
+SNN RAW 4 idle - - - - - seq=385 time_ms=54334
+SNN RAW 4 idle - - - - - seq=386 time_ms=54439
+SNN RAW 4 idle - - - - - seq=387 time_ms=54535
+SNN RAW 4 idle - - - - - seq=388 time_ms=54641
+SNN RAW 4 idle - - - - - seq=389 time_ms=54737
+SNN RAW 4 idle - - - - - seq=390 time_ms=54834
+SNN RAW 4 idle - - - - - seq=391 time_ms=54939
+SNN RAW 4 idle - - - - - seq=392 time_ms=55035
+SNN RAW 4 idle - - - - - seq=393 time_ms=55141
+SNN RAW 4 idle - - - - - seq=394 time_ms=55237
+SNN RAW 4 idle - - - - - seq=395 time_ms=55334
+SNN RAW 4 idle - - - - - seq=396 time_ms=55439
+SNN RAW 4 idle - - - - - seq=397 time_ms=55535
+SNN RAW 4 idle - - - - - seq=398 time_ms=55641
+SNN RAW 4 idle - - - - - seq=399 time_ms=55737
+SNN RAW 4 idle - - - - - seq=400 time_ms=55834
+SNN RAW 4 idle - - - - - seq=401 time_ms=55939
+SAMPLES total=1238 repeated=0 missed=0
+TIMING network SNN RAW
+TIMING step n mean_us std_us min_us max_us
+TIMING sample-interval 1269 9615.38 0.22 9614.70 9616.14
+TIMING window 100 1364.98 18.15 1341.88 1407.53
+TIMING prepare 100 2599.23 9.44 2593.57 2619.54
+TIMING transfer 100 212.52 0.29 211.87 213.22
+TIMING inference 100 898.24 0.35 897.81 899.10
+TIMING output 100 4168.13 2.45 4163.53 4172.32
+TIMING total 100 9246.44 19.42 9215.08 9284.89
+TIMING newest-sample-to-output 100 13989.44 2778.94 9240.79 17937.90
+OK TIMING
+
+> TIMING 100  (SNN FIR)
+Loading MANY FIR partial bitstream
+DFX MANY FIR bytes 1415264 transfer_us 11974.06 isolated_us 14815.17
+OK infer-imu SNN FIR
+SNN FIR 4 idle - - - - - seq=402 time_ms=58372
+SNN FIR 4 idle - - - - - seq=403 time_ms=58468
+SNN FIR 4 idle - - - - - seq=404 time_ms=58564
+SNN FIR 4 idle - - - - - seq=405 time_ms=58660
+SNN FIR 4 idle - - - - - seq=406 time_ms=58766
+SNN FIR 4 idle - - - - - seq=407 time_ms=58862
+SNN FIR 4 idle - - - - - seq=408 time_ms=58968
+SNN FIR 4 idle - - - - - seq=409 time_ms=59064
+SNN FIR 4 idle - - - - - seq=410 time_ms=59160
+SNN FIR 4 idle - - - - - seq=411 time_ms=59266
+SNN FIR 4 idle - - - - - seq=412 time_ms=59362
+SNN FIR 4 idle - - - - - seq=413 time_ms=59468
+SNN FIR 4 idle - - - - - seq=414 time_ms=59564
+SNN FIR 4 idle - - - - - seq=415 time_ms=59660
+SNN FIR 4 idle - - - - - seq=416 time_ms=59766
+SNN FIR 4 idle - - - - - seq=417 time_ms=59862
+SNN FIR 4 idle - - - - - seq=418 time_ms=59968
+SNN FIR 4 idle - - - - - seq=419 time_ms=60064
+SNN FIR 4 idle - - - - - seq=420 time_ms=60160
+SNN FIR 4 idle - - - - - seq=421 time_ms=60266
+SNN FIR 4 idle - - - - - seq=422 time_ms=60362
+SNN FIR 4 idle - - - - - seq=423 time_ms=60468
+SNN FIR 4 idle - - - - - seq=424 time_ms=60564
+SNN FIR 4 idle - - - - - seq=425 time_ms=60660
+SNN FIR 4 idle - - - - - seq=426 time_ms=60766
+SNN FIR 4 idle - - - - - seq=427 time_ms=60862
+SNN FIR 4 idle - - - - - seq=428 time_ms=60968
+SNN FIR 4 idle - - - - - seq=429 time_ms=61064
+SNN FIR 4 idle - - - - - seq=430 time_ms=61160
+SNN FIR 4 idle - - - - - seq=431 time_ms=61266
+SNN FIR 4 idle - - - - - seq=432 time_ms=61362
+SNN FIR 4 idle - - - - - seq=433 time_ms=61468
+SNN FIR 4 idle - - - - - seq=434 time_ms=61564
+SNN FIR 4 idle - - - - - seq=435 time_ms=61660
+SNN FIR 4 idle - - - - - seq=436 time_ms=61766
+SNN FIR 4 idle - - - - - seq=437 time_ms=61862
+SNN FIR 4 idle - - - - - seq=438 time_ms=61968
+SNN FIR 4 idle - - - - - seq=439 time_ms=62064
+SNN FIR 4 idle - - - - - seq=440 time_ms=62160
+SNN FIR 4 idle - - - - - seq=441 time_ms=62266
+SNN FIR 4 idle - - - - - seq=442 time_ms=62362
+SNN FIR 4 idle - - - - - seq=443 time_ms=62468
+SNN FIR 4 idle - - - - - seq=444 time_ms=62564
+SNN FIR 4 idle - - - - - seq=445 time_ms=62660
+SNN FIR 4 idle - - - - - seq=446 time_ms=62766
+SNN FIR 4 idle - - - - - seq=447 time_ms=62862
+SNN FIR 4 idle - - - - - seq=448 time_ms=62968
+SNN FIR 4 idle - - - - - seq=449 time_ms=63064
+SNN FIR 4 idle - - - - - seq=450 time_ms=63160
+SNN FIR 4 idle - - - - - seq=451 time_ms=63266
+SNN FIR 4 idle - - - - - seq=452 time_ms=63362
+SNN FIR 4 idle - - - - - seq=453 time_ms=63468
+SNN FIR 4 idle - - - - - seq=454 time_ms=63564
+SNN FIR 4 idle - - - - - seq=455 time_ms=63660
+SNN FIR 4 idle - - - - - seq=456 time_ms=63766
+SNN FIR 4 idle - - - - - seq=457 time_ms=63862
+SNN FIR 4 idle - - - - - seq=458 time_ms=63968
+SNN FIR 4 idle - - - - - seq=459 time_ms=64064
+SNN FIR 4 idle - - - - - seq=460 time_ms=64160
+SNN FIR 4 idle - - - - - seq=461 time_ms=64266
+SNN FIR 4 idle - - - - - seq=462 time_ms=64362
+SNN FIR 4 idle - - - - - seq=463 time_ms=64468
+SNN FIR 4 idle - - - - - seq=464 time_ms=64564
+SNN FIR 4 idle - - - - - seq=465 time_ms=64660
+SNN FIR 4 idle - - - - - seq=466 time_ms=64766
+SNN FIR 4 idle - - - - - seq=467 time_ms=64862
+SNN FIR 4 idle - - - - - seq=468 time_ms=64968
+SNN FIR 4 idle - - - - - seq=469 time_ms=65064
+SNN FIR 4 idle - - - - - seq=470 time_ms=65160
+SNN FIR 4 idle - - - - - seq=471 time_ms=65266
+SNN FIR 4 idle - - - - - seq=472 time_ms=65362
+SNN FIR 4 idle - - - - - seq=473 time_ms=65468
+SNN FIR 4 idle - - - - - seq=474 time_ms=65564
+SNN FIR 4 idle - - - - - seq=475 time_ms=65660
+SNN FIR 4 idle - - - - - seq=476 time_ms=65766
+SNN FIR 4 idle - - - - - seq=477 time_ms=65862
+SNN FIR 4 idle - - - - - seq=478 time_ms=65968
+SNN FIR 4 idle - - - - - seq=479 time_ms=66064
+SNN FIR 4 idle - - - - - seq=480 time_ms=66160
+SNN FIR 4 idle - - - - - seq=481 time_ms=66266
+SNN FIR 4 idle - - - - - seq=482 time_ms=66362
+SNN FIR 4 idle - - - - - seq=483 time_ms=66468
+SNN FIR 4 idle - - - - - seq=484 time_ms=66564
+SNN FIR 4 idle - - - - - seq=485 time_ms=66660
+SNN FIR 4 idle - - - - - seq=486 time_ms=66766
+SNN FIR 4 idle - - - - - seq=487 time_ms=66862
+SNN FIR 4 idle - - - - - seq=488 time_ms=66968
+SNN FIR 4 idle - - - - - seq=489 time_ms=67064
+SNN FIR 4 idle - - - - - seq=490 time_ms=67160
+SNN FIR 4 idle - - - - - seq=491 time_ms=67266
+SNN FIR 4 idle - - - - - seq=492 time_ms=67362
+SNN FIR 4 idle - - - - - seq=493 time_ms=67468
+SNN FIR 4 idle - - - - - seq=494 time_ms=67564
+SNN FIR 4 idle - - - - - seq=495 time_ms=67660
+SNN FIR 4 idle - - - - - seq=496 time_ms=67766
+SNN FIR 4 idle - - - - - seq=497 time_ms=67862
+SNN FIR 4 idle - - - - - seq=498 time_ms=67968
+SNN FIR 4 idle - - - - - seq=499 time_ms=68064
+SNN FIR 4 idle - - - - - seq=500 time_ms=68160
+SNN FIR 4 idle - - - - - seq=501 time_ms=68266
+SAMPLES total=1238 repeated=0 missed=0
+TIMING network SNN FIR
+TIMING step n mean_us std_us min_us max_us
+TIMING sample-interval 1269 9615.38 0.22 9614.68 9616.05
+TIMING window 100 1364.78 18.03 1341.85 1407.06
+TIMING prepare 100 2599.36 9.36 2593.67 2619.61
+TIMING transfer 100 212.57 0.25 211.98 213.20
+TIMING inference 100 898.18 0.32 897.79 899.10
+TIMING output 100 4168.00 2.36 4163.55 4171.97
+TIMING total 100 9246.30 19.69 9215.14 9286.86
+TIMING newest-sample-to-output 100 13989.37 2778.44 9243.32 17938.74
+OK TIMING
+
+> TIMING 100  (SNN IIR)
+Loading MANY IIR partial bitstream
+DFX MANY IIR bytes 1415264 transfer_us 11971.36 isolated_us 14812.86
+OK infer-imu SNN IIR
+SNN IIR 4 idle - - - - - seq=502 time_ms=70689
+SNN IIR 4 idle - - - - - seq=503 time_ms=70785
+SNN IIR 4 idle - - - - - seq=504 time_ms=70882
+SNN IIR 4 idle - - - - - seq=505 time_ms=70978
+SNN IIR 4 idle - - - - - seq=506 time_ms=71084
+SNN IIR 4 idle - - - - - seq=507 time_ms=71180
+SNN IIR 4 idle - - - - - seq=508 time_ms=71285
+SNN IIR 4 idle - - - - - seq=509 time_ms=71382
+SNN IIR 4 idle - - - - - seq=510 time_ms=71478
+SNN IIR 4 idle - - - - - seq=511 time_ms=71584
+SNN IIR 4 idle - - - - - seq=512 time_ms=71680
+SNN IIR 4 idle - - - - - seq=513 time_ms=71785
+SNN IIR 4 idle - - - - - seq=514 time_ms=71882
+SNN IIR 4 idle - - - - - seq=515 time_ms=71978
+SNN IIR 4 idle - - - - - seq=516 time_ms=72084
+SNN IIR 4 idle - - - - - seq=517 time_ms=72180
+SNN IIR 4 idle - - - - - seq=518 time_ms=72285
+SNN IIR 4 idle - - - - - seq=519 time_ms=72382
+SNN IIR 4 idle - - - - - seq=520 time_ms=72478
+SNN IIR 4 idle - - - - - seq=521 time_ms=72584
+SNN IIR 4 idle - - - - - seq=522 time_ms=72680
+SNN IIR 4 idle - - - - - seq=523 time_ms=72785
+SNN IIR 4 idle - - - - - seq=524 time_ms=72882
+SNN IIR 4 idle - - - - - seq=525 time_ms=72978
+SNN IIR 4 idle - - - - - seq=526 time_ms=73084
+SNN IIR 4 idle - - - - - seq=527 time_ms=73180
+SNN IIR 4 idle - - - - - seq=528 time_ms=73285
+SNN IIR 4 idle - - - - - seq=529 time_ms=73382
+SNN IIR 4 idle - - - - - seq=530 time_ms=73478
+SNN IIR 4 idle - - - - - seq=531 time_ms=73584
+SNN IIR 4 idle - - - - - seq=532 time_ms=73680
+SNN IIR 4 idle - - - - - seq=533 time_ms=73785
+SNN IIR 4 idle - - - - - seq=534 time_ms=73882
+SNN IIR 4 idle - - - - - seq=535 time_ms=73978
+SNN IIR 4 idle - - - - - seq=536 time_ms=74084
+SNN IIR 4 idle - - - - - seq=537 time_ms=74180
+SNN IIR 4 idle - - - - - seq=538 time_ms=74285
+SNN IIR 4 idle - - - - - seq=539 time_ms=74382
+SNN IIR 4 idle - - - - - seq=540 time_ms=74478
+SNN IIR 4 idle - - - - - seq=541 time_ms=74584
+SNN IIR 4 idle - - - - - seq=542 time_ms=74680
+SNN IIR 4 idle - - - - - seq=543 time_ms=74785
+SNN IIR 4 idle - - - - - seq=544 time_ms=74882
+SNN IIR 4 idle - - - - - seq=545 time_ms=74978
+SNN IIR 4 idle - - - - - seq=546 time_ms=75084
+SNN IIR 4 idle - - - - - seq=547 time_ms=75180
+SNN IIR 4 idle - - - - - seq=548 time_ms=75285
+SNN IIR 4 idle - - - - - seq=549 time_ms=75382
+SNN IIR 4 idle - - - - - seq=550 time_ms=75478
+SNN IIR 4 idle - - - - - seq=551 time_ms=75584
+SNN IIR 4 idle - - - - - seq=552 time_ms=75680
+SNN IIR 4 idle - - - - - seq=553 time_ms=75785
+SNN IIR 4 idle - - - - - seq=554 time_ms=75882
+SNN IIR 4 idle - - - - - seq=555 time_ms=75978
+SNN IIR 4 idle - - - - - seq=556 time_ms=76084
+SNN IIR 4 idle - - - - - seq=557 time_ms=76180
+SNN IIR 4 idle - - - - - seq=558 time_ms=76285
+SNN IIR 4 idle - - - - - seq=559 time_ms=76382
+SNN IIR 4 idle - - - - - seq=560 time_ms=76478
+SNN IIR 4 idle - - - - - seq=561 time_ms=76584
+SNN IIR 4 idle - - - - - seq=562 time_ms=76680
+SNN IIR 4 idle - - - - - seq=563 time_ms=76785
+SNN IIR 4 idle - - - - - seq=564 time_ms=76882
+SNN IIR 4 idle - - - - - seq=565 time_ms=76978
+SNN IIR 4 idle - - - - - seq=566 time_ms=77084
+SNN IIR 4 idle - - - - - seq=567 time_ms=77180
+SNN IIR 4 idle - - - - - seq=568 time_ms=77285
+SNN IIR 4 idle - - - - - seq=569 time_ms=77382
+SNN IIR 4 idle - - - - - seq=570 time_ms=77478
+SNN IIR 4 idle - - - - - seq=571 time_ms=77584
+SNN IIR 4 idle - - - - - seq=572 time_ms=77680
+SNN IIR 4 idle - - - - - seq=573 time_ms=77785
+SNN IIR 4 idle - - - - - seq=574 time_ms=77882
+SNN IIR 4 idle - - - - - seq=575 time_ms=77978
+SNN IIR 4 idle - - - - - seq=576 time_ms=78084
+SNN IIR 4 idle - - - - - seq=577 time_ms=78180
+SNN IIR 4 idle - - - - - seq=578 time_ms=78285
+SNN IIR 4 idle - - - - - seq=579 time_ms=78382
+SNN IIR 4 idle - - - - - seq=580 time_ms=78478
+SNN IIR 4 idle - - - - - seq=581 time_ms=78584
+SNN IIR 4 idle - - - - - seq=582 time_ms=78680
+SNN IIR 4 idle - - - - - seq=583 time_ms=78785
+SNN IIR 4 idle - - - - - seq=584 time_ms=78882
+SNN IIR 4 idle - - - - - seq=585 time_ms=78978
+SNN IIR 4 idle - - - - - seq=586 time_ms=79084
+SNN IIR 4 idle - - - - - seq=587 time_ms=79180
+SNN IIR 4 idle - - - - - seq=588 time_ms=79285
+SNN IIR 4 idle - - - - - seq=589 time_ms=79382
+SNN IIR 4 idle - - - - - seq=590 time_ms=79478
+SNN IIR 4 idle - - - - - seq=591 time_ms=79584
+SNN IIR 4 idle - - - - - seq=592 time_ms=79680
+SNN IIR 4 idle - - - - - seq=593 time_ms=79785
+SNN IIR 4 idle - - - - - seq=594 time_ms=79882
+SNN IIR 4 idle - - - - - seq=595 time_ms=79978
+SNN IIR 4 idle - - - - - seq=596 time_ms=80084
+SNN IIR 4 idle - - - - - seq=597 time_ms=80180
+SNN IIR 4 idle - - - - - seq=598 time_ms=80285
+SNN IIR 4 idle - - - - - seq=599 time_ms=80382
+SNN IIR 4 idle - - - - - seq=600 time_ms=80478
+SNN IIR 4 idle - - - - - seq=601 time_ms=80584
+SAMPLES total=1238 repeated=0 missed=0
+TIMING network SNN IIR
+TIMING step n mean_us std_us min_us max_us
+TIMING sample-interval 1269 9615.38 0.21 9614.74 9616.04
+TIMING window 100 1364.94 18.06 1341.50 1406.82
+TIMING prepare 100 2599.21 9.43 2593.70 2619.83
+TIMING transfer 100 212.54 0.27 212.04 213.36
+TIMING inference 100 898.11 0.25 897.81 898.87
+TIMING output 100 4168.30 2.38 4163.98 4172.55
+TIMING total 100 9246.64 19.65 9214.51 9287.36
+TIMING newest-sample-to-output 100 13989.51 2778.25 9243.70 17939.31
+OK TIMING
+
+> TIMING DFX 20  (CNN RAW)
+Loading MANY RAW partial bitstream
+DFX MANY RAW bytes 1415264 transfer_us 11986.29 isolated_us 14916.47
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=602 time_ms=83007
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13899.99 isolated_us 16858.67
+SNN RAW 4 idle - - - - - seq=603 time_ms=83035
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13900.54 isolated_us 16835.20
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=604 time_ms=83074
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13869.82 isolated_us 16804.47
+SNN RAW 4 idle - - - - - seq=605 time_ms=83112
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13866.71 isolated_us 16801.66
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=606 time_ms=83151
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13896.45 isolated_us 16831.09
+SNN RAW 4 idle - - - - - seq=607 time_ms=83180
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13880.42 isolated_us 16839.07
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=608 time_ms=83218
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13902.93 isolated_us 16837.76
+SNN RAW 4 idle - - - - - seq=609 time_ms=83257
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13862.93 isolated_us 16797.77
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=610 time_ms=83295
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13863.29 isolated_us 16798.24
+SNN RAW 4 idle - - - - - seq=611 time_ms=83334
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13892.77 isolated_us 16851.14
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=612 time_ms=83362
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13876.95 isolated_us 16811.46
+SNN RAW 4 idle - - - - - seq=613 time_ms=83401
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13896.83 isolated_us 16831.66
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=614 time_ms=83439
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13864.59 isolated_us 16799.56
+SNN RAW 4 idle - - - - - seq=615 time_ms=83478
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13863.44 isolated_us 16821.43
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=616 time_ms=83507
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13854.15 isolated_us 16812.32
+SNN RAW 4 idle - - - - - seq=617 time_ms=83545
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13881.86 isolated_us 16816.42
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=618 time_ms=83584
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13872.25 isolated_us 16807.09
+SNN RAW 4 idle - - - - - seq=619 time_ms=83622
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13861.29 isolated_us 16819.50
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=620 time_ms=83651
+Loading SNN RAW partial bitstream
+DFX SNN RAW bytes 1636128 transfer_us 13883.60 isolated_us 16841.50
+SNN RAW 4 idle - - - - - seq=621 time_ms=83689
+Loading CNN RAW partial bitstream
+DFX CNN RAW bytes 1636128 transfer_us 13874.06 isolated_us 16808.91
+CNN RAW 4 idle -1332 -3036 -4015 1492 3171 seq=622 time_ms=83728
+TIMING step n mean_us std_us min_us max_us
+TIMING dfx-transfer 20 13878.24 15.40 13854.15 13902.93
+TIMING dfx-isolated 20 16821.25 18.45 16797.77 16858.67
+TIMING downtime-to-cnn 10 22627.01 27.05 22591.81 22667.90
+TIMING downtime-to-snn 10 21847.02 29.36 21813.32 21899.43
+TIMING sample-interval 315 9615.39 0.21 9614.66 9615.98
+SAMPLES total=284 repeated=0 missed=0
+OK TIMING DFX
+
+> SAMPLE TEST  (IMU RAW)
+TIMING step n mean_us std_us min_us max_us
+TIMING bram-update-interval 415 9615.38 5.69 9605.54 9620.29
+TIMING sample-interval 207 9615.38 0.25 9614.76 9616.12
+SAMPLE TEST missed_before=0 interrupts_blocked_ms=50 missed_after=4
+SAMPLES total=265 repeated=1 missed=4
+OK SAMPLE TEST
+
+> TIMING DFX 20  (CNN FIR)
+Loading MANY FIR partial bitstream
+DFX MANY FIR bytes 1415264 transfer_us 11996.02 isolated_us 14926.31
+CNN FIR 4 idle -1135 -1678 -1810 187 2610 seq=623 time_ms=92766
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13900.11 isolated_us 16858.87
+SNN FIR 4 idle - - - - - seq=624 time_ms=92795
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13866.45 isolated_us 16801.21
+CNN FIR 4 idle -1133 -1677 -1810 186 2610 seq=625 time_ms=92834
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13873.13 isolated_us 16807.69
+SNN FIR 4 idle - - - - - seq=626 time_ms=92872
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13888.48 isolated_us 16823.29
+CNN FIR 4 idle -1136 -1677 -1810 187 2611 seq=627 time_ms=92910
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13882.63 isolated_us 16817.61
+SNN FIR 4 idle - - - - - seq=628 time_ms=92939
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13895.70 isolated_us 16830.77
+CNN FIR 4 idle -1132 -1679 -1810 186 2610 seq=629 time_ms=92978
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13860.71 isolated_us 16795.34
+SNN FIR 4 idle - - - - - seq=630 time_ms=93016
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13868.50 isolated_us 16803.36
+CNN FIR 4 idle -1134 -1677 -1810 185 2612 seq=631 time_ms=93055
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13885.50 isolated_us 16820.42
+SNN FIR 4 idle - - - - - seq=632 time_ms=93093
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13898.67 isolated_us 16857.29
+CNN FIR 4 idle -1134 -1679 -1811 185 2613 seq=633 time_ms=93122
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13863.83 isolated_us 16798.72
+SNN FIR 4 idle - - - - - seq=634 time_ms=93160
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13895.59 isolated_us 16830.38
+CNN FIR 4 idle -1134 -1679 -1811 187 2613 seq=635 time_ms=93199
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13884.09 isolated_us 16819.18
+SNN FIR 4 idle - - - - - seq=636 time_ms=93237
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13893.32 isolated_us 16851.38
+CNN FIR 4 idle -1135 -1679 -1813 187 2614 seq=637 time_ms=93266
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13877.85 isolated_us 16812.74
+SNN FIR 4 idle - - - - - seq=638 time_ms=93305
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13894.32 isolated_us 16829.58
+CNN FIR 4 idle -1137 -1680 -1815 188 2616 seq=639 time_ms=93343
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13881.11 isolated_us 16815.92
+SNN FIR 4 idle - - - - - seq=640 time_ms=93382
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13898.69 isolated_us 16857.09
+CNN FIR 4 idle -1137 -1680 -1814 187 2616 seq=641 time_ms=93410
+Loading SNN FIR partial bitstream
+DFX SNN FIR bytes 1636128 transfer_us 13879.96 isolated_us 16837.78
+SNN FIR 4 idle - - - - - seq=642 time_ms=93449
+Loading CNN FIR partial bitstream
+DFX CNN FIR bytes 1636128 transfer_us 13882.33 isolated_us 16817.02
+CNN FIR 4 idle -1136 -1679 -1813 187 2614 seq=643 time_ms=93487
+TIMING step n mean_us std_us min_us max_us
+TIMING dfx-transfer 20 13883.55 12.26 13860.71 13900.11
+TIMING dfx-isolated 20 16824.28 19.82 16795.34 16858.87
+TIMING downtime-to-cnn 10 22633.06 28.49 22593.23 22670.85
+TIMING downtime-to-snn 10 21842.58 27.75 21809.78 21897.07
+TIMING sample-interval 315 9615.38 0.22 9614.63 9616.45
+SAMPLES total=284 repeated=0 missed=0
+OK TIMING DFX
+
+> TIMING DFX 20  (CNN IIR)
+Loading MANY IIR partial bitstream
+DFX MANY IIR bytes 1415264 transfer_us 11992.64 isolated_us 14922.68
+CNN IIR 4 idle -787 -1398 -2349 265 2417 seq=644 time_ms=95901
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13890.18 isolated_us 16848.60
+SNN IIR 4 idle - - - - - seq=645 time_ms=95930
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13897.76 isolated_us 16832.44
+CNN IIR 4 idle -790 -1397 -2348 266 2416 seq=646 time_ms=95968
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13860.70 isolated_us 16795.46
+SNN IIR 4 idle - - - - - seq=647 time_ms=96007
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13891.24 isolated_us 16825.97
+CNN IIR 4 idle -786 -1397 -2347 263 2415 seq=648 time_ms=96045
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13867.15 isolated_us 16825.52
+SNN IIR 4 idle - - - - - seq=649 time_ms=96074
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13894.21 isolated_us 16829.19
+CNN IIR 4 idle -781 -1397 -2346 260 2415 seq=650 time_ms=96112
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13877.67 isolated_us 16812.41
+SNN IIR 4 idle - - - - - seq=651 time_ms=96151
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13900.45 isolated_us 16835.35
+CNN IIR 4 idle -782 -1396 -2345 261 2412 seq=652 time_ms=96189
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13860.90 isolated_us 16795.76
+SNN IIR 4 idle - - - - - seq=653 time_ms=96218
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13871.60 isolated_us 16806.40
+CNN IIR 4 idle -786 -1395 -2344 261 2413 seq=654 time_ms=96257
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13872.44 isolated_us 16807.66
+SNN IIR 4 idle - - - - - seq=655 time_ms=96295
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13899.50 isolated_us 16834.14
+CNN IIR 4 idle -786 -1397 -2348 263 2416 seq=656 time_ms=96334
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13861.92 isolated_us 16796.26
+SNN IIR 4 idle - - - - - seq=657 time_ms=96372
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13895.34 isolated_us 16853.78
+CNN IIR 4 idle -779 -1396 -2342 258 2411 seq=658 time_ms=96401
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13877.47 isolated_us 16812.25
+SNN IIR 4 idle - - - - - seq=659 time_ms=96439
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13892.55 isolated_us 16827.18
+CNN IIR 4 idle -782 -1396 -2343 259 2411 seq=660 time_ms=96478
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13890.33 isolated_us 16825.49
+SNN IIR 4 idle - - - - - seq=661 time_ms=96516
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13896.53 isolated_us 16855.06
+CNN IIR 4 idle -787 -1397 -2349 263 2417 seq=662 time_ms=96545
+Loading SNN IIR partial bitstream
+DFX SNN IIR bytes 1636128 transfer_us 13876.98 isolated_us 16811.78
+SNN IIR 4 idle - - - - - seq=663 time_ms=96584
+Loading CNN IIR partial bitstream
+DFX CNN IIR bytes 1636128 transfer_us 13893.35 isolated_us 16827.82
+CNN IIR 4 idle -787 -1395 -2346 263 2415 seq=664 time_ms=96622
+TIMING step n mean_us std_us min_us max_us
+TIMING dfx-transfer 20 13883.41 13.84 13860.70 13900.45
+TIMING dfx-isolated 20 16822.93 18.03 16795.46 16855.06
+TIMING downtime-to-cnn 10 22628.87 20.19 22609.91 22662.77
+TIMING downtime-to-snn 10 21837.86 25.01 21809.95 21888.11
+TIMING sample-interval 315 9615.39 0.21 9614.54 9616.34
+SAMPLES total=284 repeated=0 missed=0
+OK TIMING DFX

@@ -55,6 +55,47 @@ static bool has_pending_input(void)
     return XUartPs_IsReceiveData(UART_CONSOLE_BASEADDR) != 0U;
 }
 
+// Waits until the last character has left the UART.
+static void wait_until_sent(void)
+{
+    while ((XUartPs_ReadReg(UART_CONSOLE_BASEADDR, XUARTPS_SR_OFFSET) &
+            (XUARTPS_SR_TXEMPTY | XUARTPS_SR_TACTIVE)) != XUARTPS_SR_TXEMPTY) {
+    }
+}
+
+// Parses "<command>" or "<command> <count>". Returns false if the line is neither.
+static bool parse_count_command(
+    const char *line,
+    const char *command,
+    u32 default_count,
+    u32 maximum,
+    u32 *count)
+{
+    while (*command != '\0') {
+        if (tolower(static_cast<unsigned char>(*line)) !=
+            tolower(static_cast<unsigned char>(*command))) {
+            return false;
+        }
+        ++line;
+        ++command;
+    }
+    *count = default_count;
+    if (*line == '\0') {
+        return true;
+    }
+    if (*line != ' ' || !isdigit(static_cast<unsigned char>(line[1]))) {
+        return false;
+    }
+    char *end = NULL;
+    errno = 0;
+    const unsigned long value = strtoul(line + 1, &end, 10);
+    if (errno == ERANGE || *end != '\0' || value < 1U || value > maximum) {
+        return false;
+    }
+    *count = (u32)value;
+    return true;
+}
+
 static Network parse_network_command(const char *line)
 {
     if (command_equals(line, "CNN RAW")) {

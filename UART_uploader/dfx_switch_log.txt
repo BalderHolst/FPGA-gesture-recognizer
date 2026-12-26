@@ -1,0 +1,9 @@
+CNN/SNN switching test on the PYNQ-Z2, 2026-12-26. After each switch, 10 test windows are uploaded and compared with results_208.csv.
+The board was running SNN IIR before the first switch. The time in ms is limited by the 50 ms serial polling of the script and is not a DFX measurement.
+PASS after switch to CNN RAW: 10/10 windows match replay (command to OK 50 ms incl. UART)
+PASS after switch to SNN RAW: 10/10 windows match replay (command to OK 50 ms incl. UART)
+PASS after switch to CNN RAW: 10/10 windows match replay (command to OK 51 ms incl. UART)
+PASS after switch to SNN FIR: 10/10 windows match replay (command to OK 51 ms incl. UART)
+PASS after switch to CNN FIR: 10/10 windows match replay (command to OK 51 ms incl. UART)
+PASS after switch to SNN IIR: 10/10 windows match replay (command to OK 50 ms incl. UART)
+PASS after switch to CNN IIR: 10/10 windows match replay (command to OK 50 ms incl. UART)

@@ -1,8 +1,10 @@
 #include "app_config.h"
-#include "cnn_inference.h"
+#include "dfx_loader.h"
 #include "imu_interface.h"
+#include "inference.h"
 #include "live_inference.h"
-#include "snn_inference.h"
+#include "sampler.h"
+#include "timing.h"
 #include "uart_interface.h"
 
 #include "xil_cache.h"
@@ -22,15 +24,21 @@ int main(void)
         return XST_FAILURE;
     }
     TimerInst.XTimer_ModifyInterval(&TimerInst, 1, XTIMER_DELAY_USEC);
+    timing::boot_time = timing::now();
     Xil_DCacheDisable();
     Xil_Out32(XPAR_XGPIO_0_BASEADDR + DFX_GPIO_TRI_OFFSET, 0x0U);
     Xil_Out32(
         XPAR_XGPIO_0_BASEADDR + DFX_GPIO_DATA_OFFSET,
         DFX_NETWORK_RESET_RELEASED_MASK | IMU_READER_ENABLE_MASK
     );
+    if (sampler::initialize() != XST_SUCCESS) {
+        xil_printf("ERROR sample timer initialization failed\r\n");
+        return XST_FAILURE;
+    }
     xil_printf(
         "UART ready; send ping, CNN/SNN RAW|FIR|IIR, "
-        "IMU RAW|FIR|IIR|STOP, infer-imu, STOP, BRAM TEST, or infer-upload\r\n"
+        "IMU RAW|FIR|IIR|STOP, infer-imu, STOP, BRAM TEST, SAMPLE TEST, "
+        "TIMING [n], TIMING DFX [n], or infer-upload\r\n"
     );
 
     for (;;) {
@@ -61,8 +69,23 @@ int main(void)
             imu::run_bram_test();
             continue;
         }
+        if (uart::command_equals(line, "SAMPLE TEST")) {
+            sampler::run_test();
+            continue;
+        }
+        u32 count;
+        if (uart::parse_count_command(line, "TIMING DFX", 20U, 1000U, &count)) {
+            live::measure_swaps(active_network, count);
+            continue;
+        }
+        if (uart::parse_count_command(line, "TIMING", 100U, 10000U, &count)) {
+            if (live::start(active_network, count) != XST_SUCCESS) {
+                xil_printf("ERROR failed to start timing\r\n");
+            }
+            continue;
+        }
         if (uart::command_equals(line, "infer-imu")) {
-            if (live::start(active_network) != XST_SUCCESS) {
+            if (live::start(active_network, 0U) != XST_SUCCESS) {
                 xil_printf("ERROR failed to start live inference\r\n");
             }
             continue;
@@ -118,16 +141,8 @@ int main(void)
                 continue;
             }
             for (u32 channel = 0; channel < input_channels; ++channel) {
-                if (is_snn(active_network)) {
-                    snn::store_sample(sample_index, channel, sample[channel]);
-                } else {
-                    cnn::store_sample(
-                        active_network,
-                        sample_index,
-                        channel,
-                        sample[channel]
-                    );
-                }
+                inference::window[sample_index * input_channels + channel] =
+                    sample[channel];
             }
         }
         if (invalid_sample >= 0) {
@@ -139,12 +154,7 @@ int main(void)
         }
 
         xil_printf("OK upload-complete\r\n");
-        const int inference_status = is_snn(active_network)
-            ? snn::infer(active_network)
-            : cnn::infer(active_network);
-        if (inference_status != XST_SUCCESS && !is_snn(active_network)) {
-            xil_printf(
-                "ERROR CNN inference failed or returned invalid output\r\n");
-        }
+        inference::StepTimes times;
+        inference::run(active_network, timing::now(), &times);
     }
 }

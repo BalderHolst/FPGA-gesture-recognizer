@@ -6,10 +6,14 @@ The board uses line-oriented commands and a binary sample payload:
   infer-upload <sample-count>
   READY <sample-count> <channel-count> f32le
   ... little-endian IEEE-754 float32 sample bytes
+  <model> <filter> <class index> <class name> <five scores> seq=<n> time_ms=<n>
 
-CNN samples come from the post-filter, pre-normalization exports made by
-train_CNN/train_CNNs.ipynb. SNN samples are raw six-channel windows from the
-shared test split; the board applies the selected SNN preprocessing.
+The scores are "-" for the SNN, because they cannot be read from the hardware.
+They are left empty in the results file.
+
+The samples are the post-filter, pre-normalization test windows exported by
+train_CNN/train_CNNs.ipynb and train_SNN/train_SNNs.ipynb. Both networks use
+the same six-channel windows; the board normalizes them.
 
 Examples:
   python UART_uploader/run_test_data.py --port /dev/ttyUSB0
@@ -28,13 +32,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_ROOT = ROOT / "train_CNN" / "test_signals"
-DEFAULT_SNN_DATA_ROOT = ROOT / "Data_augment" / "data_split"
+DEFAULT_SNN_DATA_ROOT = ROOT / "train_SNN" / "test_signals"
 CLASS_NAMES = ("circle", "square", "triangle", "stroke", "idle")
-CNN_CHANNEL_NAMES = ("ACC_X", "ACC_Y", "GYRO_Y")
-SNN_CHANNEL_NAMES = ("ACC_X", "ACC_Y", "ACC_Z", "GYRO_X", "GYRO_Y", "GYRO_Z")
-CNN_INPUT_SAMPLES = 350
-SNN_INPUT_SAMPLES = 208
-SNN_SAMPLE_RATE = 104.0
+CHANNEL_NAMES = ("ACC_X", "ACC_Y", "ACC_Z", "GYRO_X", "GYRO_Y", "GYRO_Z")
+INPUT_SAMPLES = 208
 FILTER_NAMES = ("RAW", "FIR", "IIR")
 NETWORK_NAMES = ("CNN", "SNN")
 DEFAULT_RESULTS_PATH = Path(__file__).resolve().parent / "results.csv"
@@ -72,7 +73,7 @@ def limit_samples_per_class(
     )
 
 
-def load_cnn_test_signals(
+def load_test_signals(
     data_root: Path,
     network_filter: str,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -96,8 +97,8 @@ def load_cnn_test_signals(
 
     expected_shape = (
         len(labels),
-        CNN_INPUT_SAMPLES,
-        len(CNN_CHANNEL_NAMES),
+        INPUT_SAMPLES,
+        len(CHANNEL_NAMES),
     )
     if samples.shape != expected_shape:
         raise ValueError(
@@ -113,119 +114,6 @@ def load_cnn_test_signals(
     if not np.isfinite(samples).all():
         raise ValueError(f"{path}: samples contain non-finite values")
     return samples, labels, filenames
-
-
-def _read_recording(path: Path) -> np.ndarray:
-    with path.open(encoding="utf-8") as recording_file:
-        header = recording_file.readline().strip().split(",")
-    try:
-        columns = [header.index(name) for name in SNN_CHANNEL_NAMES]
-    except ValueError as error:
-        raise ValueError(f"{path} has an unexpected CSV header: {header}") from error
-
-    samples = np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2)
-    samples = samples[:, columns].astype(np.float32)
-    keep = np.ones(len(samples), dtype=bool)
-    keep[1:] = np.any(samples[1:] != samples[:-1], axis=1)
-    return samples[keep]
-
-
-def _find_gesture(samples: np.ndarray) -> tuple[int, int]:
-    gyro = np.linalg.norm(
-        samples[:, 3:] - np.median(samples[:, 3:], axis=0),
-        axis=1,
-    )
-    moving_average_length = max(int(0.1 * SNN_SAMPLE_RATE), 1)
-    gyro = np.convolve(
-        gyro,
-        np.ones(moving_average_length) / moving_average_length,
-        mode="same",
-    )
-    active = np.where(gyro > 0.25 * gyro.max())[0]
-    if len(active) == 0:
-        return 0, len(samples) - 1
-    return int(active[0]), int(active[-1])
-
-
-def _make_window(
-    samples: np.ndarray,
-    class_name: str,
-    gesture_start: int,
-    gesture_end: int,
-    rng: np.random.Generator,
-) -> np.ndarray:
-    padding = max(0, SNN_INPUT_SAMPLES - len(samples))
-    offset = padding // 2
-    if padding:
-        samples = np.pad(
-            samples,
-            ((offset, padding - offset), (0, 0)),
-            mode="edge",
-        )
-
-    sample_count = len(samples)
-    if class_name != "idle":
-        centre = offset + (gesture_start + gesture_end) // 2
-    else:
-        centre = int(
-            rng.integers(
-                SNN_INPUT_SAMPLES // 2,
-                sample_count - SNN_INPUT_SAMPLES // 2 + 1,
-            )
-        )
-    centre += int(rng.uniform(-0.2, 0.2) * SNN_SAMPLE_RATE)
-    start = int(
-        np.clip(
-            centre - SNN_INPUT_SAMPLES // 2,
-            0,
-            sample_count - SNN_INPUT_SAMPLES,
-        )
-    )
-    return samples[start:start + SNN_INPUT_SAMPLES]
-
-
-def load_snn_test_signals(
-    data_root: Path,
-    seed: int = 7,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    if not (data_root / "test").is_dir():
-        raise ValueError(
-            f"missing SNN test split: {data_root / 'test'}; "
-            "provide Data_augment/data_split with --snn-data-root"
-        )
-
-    rng = np.random.default_rng(seed)
-    recordings: list[np.ndarray] = []
-    labels: list[int] = []
-    filenames: list[str] = []
-    for split_name in ("train", "val", "test"):
-        split_root = data_root / split_name
-        for label, class_name in enumerate(CLASS_NAMES):
-            paths = sorted((split_root / class_name).glob("*.csv"))
-            for path in paths:
-                samples = _read_recording(path)
-                gesture_start, gesture_end = _find_gesture(samples)
-                window = _make_window(
-                    samples,
-                    class_name,
-                    gesture_start,
-                    gesture_end,
-                    rng,
-                )
-                if split_name == "test":
-                    recordings.append(window)
-                    labels.append(label)
-                    filenames.append(f"{class_name}/{path.name}")
-
-    if not recordings:
-        raise ValueError(f"no SNN CSV recordings found under {data_root / 'test'}")
-    windows = np.asarray(recordings, dtype=np.float32)
-    if windows.shape[1:] != (SNN_INPUT_SAMPLES, len(SNN_CHANNEL_NAMES)):
-        raise ValueError(
-            f"SNN windows have shape {windows.shape}, expected "
-            f"(N, {SNN_INPUT_SAMPLES}, {len(SNN_CHANNEL_NAMES)})"
-        )
-    return windows, np.asarray(labels, dtype=np.int32), np.asarray(filenames)
 
 
 def read_response(serial_port, expected_prefix: str, timeout: float) -> str:
@@ -330,6 +218,8 @@ def run(
         "predicted_index",
         "predicted_class",
         *(f"logit_{class_name}" for class_name in CLASS_NAMES),
+        "sequence",
+        "time_ms",
     ]
     with (
         serial.Serial(
@@ -344,18 +234,10 @@ def run(
         writer.writeheader()
         connection.reset_input_buffer()
         for network, network_filter in configs:
-            if network == "CNN":
-                samples, labels, filenames = load_cnn_test_signals(
-                    data_root,
-                    network_filter,
-                )
-                input_samples = CNN_INPUT_SAMPLES
-                channel_names = CNN_CHANNEL_NAMES
-            else:
-                samples, labels, filenames = load_snn_test_signals(snn_data_root)
-                input_samples = SNN_INPUT_SAMPLES
-                channel_names = SNN_CHANNEL_NAMES
-
+            samples, labels, filenames = load_test_signals(
+                data_root if network == "CNN" else snn_data_root,
+                network_filter,
+            )
             samples, labels, filenames = limit_samples_per_class(
                 samples,
                 labels,
@@ -381,8 +263,8 @@ def run(
             ):
                 request_upload(
                     connection,
-                    input_samples,
-                    len(channel_names),
+                    INPUT_SAMPLES,
+                    len(CHANNEL_NAMES),
                     timeout,
                 )
 
@@ -393,7 +275,7 @@ def run(
                 ).tobytes(
                     order="C",
                 )
-                expected_bytes = input_samples * len(channel_names) * 4
+                expected_bytes = INPUT_SAMPLES * len(CHANNEL_NAMES) * 4
                 if len(payload) != expected_bytes:
                     raise RuntimeError(
                         f"{command}: encoded {len(payload)} bytes, "
@@ -404,7 +286,11 @@ def run(
 
                 read_response(connection, "OK upload-complete", timeout)
                 result = read_response(connection, f"{network} {network_filter} ", timeout).split()
-                if len(result) != 4 + len(CLASS_NAMES):
+                if (
+                    len(result) != 6 + len(CLASS_NAMES)
+                    or not result[-2].startswith("seq=")
+                    or not result[-1].startswith("time_ms=")
+                ):
                     raise RuntimeError(
                         f"malformed board result for {recording_name}: "
                         f"{' '.join(result)}"
@@ -437,9 +323,11 @@ def run(
                     "predicted_index": predicted,
                     "predicted_class": CLASS_NAMES[predicted],
                     **{
-                        f"logit_{class_name}": result[index + 4]
+                        f"logit_{class_name}": "" if result[index + 4] == "-" else result[index + 4]
                         for index, class_name in enumerate(CLASS_NAMES)
                     },
+                    "sequence": result[-2].removeprefix("seq="),
+                    "time_ms": result[-1].removeprefix("time_ms="),
                 })
                 results_file.flush()
                 print(
@@ -518,7 +406,7 @@ def main() -> int:
         "--snn-data-root",
         type=Path,
         default=DEFAULT_SNN_DATA_ROOT,
-        help="SNN split root containing test/<class>/*.csv",
+        help="SNN test_signals root containing raw/, fir/, and iir/ exports",
     )
     parser.add_argument(
         "--networks",

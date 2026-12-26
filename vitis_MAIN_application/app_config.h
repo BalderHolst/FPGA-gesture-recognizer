@@ -55,14 +55,13 @@
 #define CNN_LOGITS_OFFSET 0x1cU
 #define SNN_SPIKES_OFFSET 0x10U
 #define SNN_PREDICTION_OFFSET 0x1cU
-#define SNN_SCORES_OFFSET 0x40U
 #define IMU_SAMPLE_BUFFER_OFFSET 0x20U
 #define SNN_SPIKE_BUFFER_OFFSET 0x100U
 #define SNN_SPIKE_BUFFER_CPU_ADDR \
     (BRAM_BASEADDR + SNN_SPIKE_BUFFER_OFFSET)
 #define SNN_SPIKE_BUFFER_IP_ADDR SNN_SPIKE_BUFFER_CPU_ADDR
-#define APP_CNN_INPUT_SAMPLES 350U
-#define APP_CNN_INPUT_CHANNELS 3U
+#define APP_CNN_INPUT_SAMPLES 208U
+#define APP_CNN_INPUT_CHANNELS 6U
 #define APP_CNN_CLASS_COUNT 5U
 #define SNN_INPUT_SAMPLES 208U
 #define SNN_INPUT_CHANNELS 6U
@@ -145,6 +144,12 @@ static u32 network_input_channels(Network network)
     return is_snn(network) ? SNN_INPUT_CHANNELS : APP_CNN_INPUT_CHANNELS;
 }
 
+static_assert(
+    APP_CNN_INPUT_SAMPLES == SNN_INPUT_SAMPLES &&
+    APP_CNN_INPUT_CHANNELS == SNN_INPUT_CHANNELS &&
+    APP_CNN_CLASS_COUNT == SNN_CLASS_COUNT,
+    "both networks must use the same windows and classes"
+);
 static_assert(
     IMU_SAMPLE_BUFFER_OFFSET + 6U * sizeof(u32) <= SNN_SPIKE_BUFFER_OFFSET,
     "live IMU samples overlap the SNN spike buffer"
