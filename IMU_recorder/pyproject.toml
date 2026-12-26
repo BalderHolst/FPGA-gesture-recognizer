@@ -15,7 +15,6 @@ dependencies = [
 
 [project.scripts]
 imu-monitor = "monitor:main"
-imu-accelerometer-plot = "accelerometer_plot:main"
 
 [tool.setuptools]
-py-modules = ["accelerometer_plot", "data_collector", "monitor"]
+py-modules = ["data_collector", "monitor"]

@@ -6,11 +6,11 @@
   },
   "metadata": {
     "title": "FPGA gesture recognizer report data",
-    "generated_at_utc": "2026-12-26T16:10:01.904556+00:00",
+    "generated_at_utc": "2026-12-26T16:18:46.221036+00:00",
     "repository": "BalderHolst/FPGA-gesture-recognizer",
-    "git_commit": "51bf0cbeeee12156baca5b6cb927234df06e6b2b",
+    "git_commit": "c0e27216aef14199627031648f70d72068ce8581",
     "git_uncommitted_changes": true,
-    "git_commit_date": "2026-12-26T17:10:01+01:00",
+    "git_commit_date": "2026-12-26T17:10:20+01:00",
     "requirements_source": "project-description.pdf",
     "generation_script": "Summary/generate_summary.py",
     "scope": "Checked-in repository, exported Vitis HLS IP, DFX artifacts, Vivado block-design source, and the external assign3_vitis CNN HLS projects.",
@@ -3874,10 +3874,7 @@
     ],
     "trained_cnn_models": [
       "train_CNN/models/gesture_cnn_1d_fir.keras",
-      "train_CNN/models/gesture_cnn_1d_fir_8hz.keras",
-      "train_CNN/models/gesture_cnn_1d_fir_8hz_tuned_31taps.keras",
       "train_CNN/models/gesture_cnn_1d_iir.keras",
-      "train_CNN/models/gesture_cnn_1d_iir_8hz.keras",
       "train_CNN/models/gesture_cnn_1d_raw.keras"
     ],
     "trained_snn_models": [

@@ -5,10 +5,13 @@ description = "Python projects for FPGA gesture recognition"
 requires-python = ">=3.10"
 dependencies = [
     "imu-recorder",
-    "imu-to-image",
-    "snn-imu",
     "gesture-filters",
+    "matplotlib",
+    "numpy",
+    "scipy",
+    "snntorch",
     "tensorflow",
+    "torch",
     "ipykernel",
 ]
 
@@ -18,13 +21,9 @@ package = false
 [tool.uv.workspace]
 members = [
     "IMU_recorder",
-    "IMU_to_image",
-    "SNN_Test",
     "Filters",
 ]
 
 [tool.uv.sources]
 imu-recorder = { workspace = true }
-imu-to-image = { workspace = true }
-snn-imu = { workspace = true }
 gesture-filters = { workspace = true }

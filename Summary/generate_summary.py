@@ -173,16 +173,6 @@ def parse_threshold_sweep() -> list[dict]:
     ]
 
 
-def parse_legacy_snn_results() -> dict:
-    source = read_json(ROOT / "SNN_Test/snn_imu_out/results.json")
-    return {
-        "conditions": source["conditions"],
-        "threshold_sweep": source["threshold_sweep"],
-        "config": source["config"],
-        "provenance": "Older SNN_Test training/export artifacts, separate from the current train_SNN notebook.",
-    }
-
-
 def dataset_summary() -> dict:
     raw_root = ROOT / "IMU_recorder/recordings"
     raw = {}
