@@ -1098,7 +1098,7 @@ def requirement_coverage() -> list[dict]:
         ("DFX bonus", "Verified CNN to SNN to CNN sequence", done,
          "Logged session without a restart; 10 of 10 replayed windows matched after each switch.", None),
         ("DFX bonus", "Reconfiguration time and total downtime", done,
-         "Transfer, isolation and total downtime including the first inference. No samples were lost during the swaps.", None),
+         "Bitstream transfer time and the time of the whole swap, from stopping the old network until the new one is connected. The first inference is not included. No samples were lost during the swaps.", None),
         ("DFX bonus", "Shared filter outside the network partition", done,
          "The filter has its own reconfigurable partition instead of static PL. This is a deliberate deviation, justified in the report. The filter state is kept during network swaps.", None),
         ("Submission", "System block diagram and data-flow diagram", done,

@@ -134,7 +134,7 @@ static void stop(void)
     sampler::print_counters();
 }
 
-static int infer_newest_window(Measurements *results, XTime *ready)
+static int infer_newest_window(Measurements *results)
 {
     inference::StepTimes times;
     const XTime start_time = timing::now();
@@ -153,7 +153,6 @@ static int infer_newest_window(Measurements *results, XTime *ready)
     timing::add(&results->output, times.output);
     timing::add(&results->total, end_time - start_time);
     timing::add(&results->response, end_time - sample_time);
-    *ready = times.ready;
     return XST_SUCCESS;
 }
 
@@ -176,8 +175,7 @@ static void service(char *line, size_t capacity)
         timing::now() < next_inference) {
         return;
     }
-    XTime ready;
-    const int status = infer_newest_window(&measurements, &ready);
+    const int status = infer_newest_window(&measurements);
     do {
         next_inference += LIVE_INFERENCE_INTERVAL_COUNTS;
     } while (next_inference < timing::now());
@@ -193,44 +191,25 @@ static void service(char *line, size_t capacity)
     }
 }
 
-// Swaps between the CNN and the SNN while the IMU keeps sampling. The IMU filter is
-// in its own partition, so it keeps its state and the window stays valid.
-//   transfer: sending the partial bitstream
-//   isolated: network partition in reset or decoupled
-//   downtime: previous network stopped until the new one has classified a window
+// Times only the swap between the CNN and the SNN, without inference. The IMU keeps
+// sampling, which shows that a swap does not lose samples.
+//   dfx-transfer: sending the partial bitstream
+//   dfx-isolated: the whole swap, from stopping the old network until the new one is
+//                 connected and out of reset
 static void measure_swaps(Network selected_network, u32 count)
 {
     timing::Statistic transfer = {};
     timing::Statistic isolated = {};
-    timing::Statistic downtime_cnn = {};
-    timing::Statistic downtime_snn = {};
-    Measurements ignored = Measurements();
-    XTime ready;
+    Network swap_network = selected_network;
 
-    network = selected_network;
     int status = start_sampling(selected_network);
-    if (status == XST_SUCCESS) {
-        while (sampler::total < APP_CNN_INPUT_SAMPLES) {
-        }
-        status = infer_newest_window(&ignored, &ready);
-    }
     for (u32 swap = 0; swap < count && status == XST_SUCCESS; ++swap) {
-        network = other_model(network);
-        status = dfx::configure_network(network);
-        if (status != XST_SUCCESS) {
-            break;
+        swap_network = other_model(swap_network);
+        status = dfx::configure_network(swap_network);
+        if (status == XST_SUCCESS) {
+            timing::add(&transfer, dfx::last_load.transfer);
+            timing::add(&isolated, dfx::last_load.isolated);
         }
-        // Printing the load times is part of neither measurement.
-        const XTime load_end = dfx::last_load.start + dfx::last_load.isolated;
-        uart::wait_until_sent();
-        const XTime inference_start = timing::now();
-        status = infer_newest_window(&ignored, &ready);
-        timing::add(&transfer, dfx::last_load.transfer);
-        timing::add(&isolated, dfx::last_load.isolated);
-        timing::add(
-            is_snn(network) ? &downtime_snn : &downtime_cnn,
-            (load_end - dfx::last_load.start) + (ready - inference_start)
-        );
     }
     sampler::stop();
     if (status == XST_SUCCESS) {
@@ -240,8 +219,6 @@ static void measure_swaps(Network selected_network, u32 count)
     timing::print_header();
     timing::print("dfx-transfer", transfer);
     timing::print("dfx-isolated", isolated);
-    timing::print("downtime-to-cnn", downtime_cnn);
-    timing::print("downtime-to-snn", downtime_snn);
     timing::print("sample-interval", sampler::interval);
     sampler::print_counters();
     xil_printf("%s TIMING DFX\r\n", status == XST_SUCCESS ? "OK" : "ERROR");

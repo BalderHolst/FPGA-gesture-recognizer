@@ -10,8 +10,8 @@
 )
 
 // Renders the requirement coverage table; call to embed its content in
-// another document. The heading is labeled "sec:rc" to avoid colliding
-// with the host document's labels.
+// another document. The heading is labeled "requirement-coverage" to avoid
+// colliding with the host document's labels.
 #let requirement-coverage() = [
   #show heading.where(level: 1): set text(fill: rgb("#16324f"))
 
@@ -25,7 +25,7 @@
   #let names = (complete: [Complete], partial: [Partial], incomplete: [Incomplete])
   #let count(status) = coverage.filter(row => row.status == status).len()
 
-  = Requirement Coverage <sec:rc>
+  = Requirement Coverage <requirement-coverage>
   #v(2mm)
 
 

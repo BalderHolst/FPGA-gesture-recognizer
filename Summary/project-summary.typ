@@ -10,21 +10,16 @@
 )
 
 #import "system-overview.typ": system-overview
+#import "helpers.typ": *
 
 // Renders the project summary report; call to embed its content (headings,
 // tables, figures) in another document. Headings are labeled "sec:ps-..."
 // and figures "fig:ps-..." to avoid colliding with the host document's labels.
+#let variants = ("raw", "fir", "iir")
 #let project-summary() = [
   #set figure(placement: none)
   #show heading.where(level: 1): set text(fill: rgb("#16324f"))
 
-  #let report = json("summary.json")
-
-  #let label(value) = value.replace("_", " ").replace("-", " ")
-
-  #let num(value, digits: 2) = str(calc.round(value, digits: digits))
-  #let pct(value, digits: 1) = [#num(100 * value, digits: digits)%]
-  #let variants = ("raw", "fir", "iir")
 
 
   = System overview <sec:ps-system-overview>
@@ -41,11 +36,13 @@
   = Results <sec:ps-results>
 
   #let board = report.hardware.checked_in_uart_replay.results
+  #let dfx-configs = report.hardware.vivado_dfx_implementation.configurations.values()
+  #let power-of = power-of.with(dfx-configs)
 
   #let accuracy-table = table(
     columns: (auto, auto, auto, auto, auto),
     align: (left, left, right, right, right),
-    table.header([Model], [Filter], [Software accuracy], [Board accuracy], [Test windows]),
+    table.header([Model], [Filter], [Software accuracy], [Board accuracy], [Est. Power]),
     ..for row in report.software_comparison.conditions {
       let board-row = board.at(lower(row.model) + "_" + lower(row.filter))
       let chosen = report.deployment_filter.at(lower(row.model)) == lower(row.filter)
@@ -54,13 +51,11 @@
         if chosen [*#upper(row.filter) (chosen)*] else { upper(row.filter) },
         [#calc.round(100 * row.accuracy, digits: 2)% (#row.correct)],
         [#calc.round(100 * board-row.accuracy, digits: 2)% (#board-row.correct)],
-        str(row.total),
+        num(power-of(row.model, row.filter), digits: 2),
       )
     },
   )
   #accuracy-table
-
-  "Chosen" marks the filter selected for deployment with each network. #link(<sec:ps-chosen-filter>)[Chosen filter] gives the reasons.
 
   The current software evaluation contains
   #strong[#report.software_comparison.identical_test_windows_per_condition]
@@ -82,9 +77,8 @@
   #let hls-snn = report.hardware.hls.snn_current_packaged_ip
   #let cores = report.hardware.network_core_utilization
   #let clock = report.platform.accelerator_clock_frequency_mhz
-  #let per(f) = variants.map(f).join(" / ")
+  #let per = per.with(variants)
   #let timing = report.hardware.board_timing
-  #let ms(us) = num(us / 1000)
 
   #table(
     columns: (1.3fr, 1fr, 1fr),
@@ -143,23 +137,9 @@
 
   == Key figures for choosing a network <sec:ps-key-figures-for-choosing-a-network>
 
-  #let fixed(value, digits) = {
-    let parts = str(calc.round(value, digits: digits)).split(".")
-    parts.first() + "." + parts.at(1, default: "") + "0" * (digits - parts.at(1, default: "").len())
-  }
-  #let key-figure(name, cnn-value, snn-value, show-value, higher-is-better: false) = (
-    name,
-    show-value(cnn-value),
-    show-value(snn-value),
-    if cnn-value == snn-value [Equal] else if (cnn-value > snn-value) == higher-is-better [CNN] else [SNN],
-  )
-  #let chosen-of(model) = model + "_" + report.deployment_filter.at(model)
-  #let pooled(model) = {
-    let results = variants.map(v => board.at(model + "_" + v))
-    (correct: results.map(r => r.correct).sum(), total: results.map(r => r.total).sum())
-  }
-  #let pooled-share(p) = p.correct / p.total
-  #let core(model) = cores.at(chosen-of(model))
+  #let chosen-of = chosen-of.with(report)
+  #let pooled = pooled.with(variants, board)
+  #let core = core.with(report, cores)
 
   #table(
     columns: 4,
@@ -169,7 +149,7 @@
       [Board accuracy with the chosen filter (#upper(report.deployment_filter.cnn))],
       board.at(chosen-of("cnn")).accuracy,
       board.at(chosen-of("snn")).accuracy,
-      v => [#fixed(100 * v, 1)%],
+      v => [#padded-decimal(100 * v, 1)%],
       higher-is-better: true,
     ),
     ..key-figure(
@@ -178,7 +158,7 @@
       pooled-share(pooled("snn")),
       v => {
         let p = if v == pooled-share(pooled("cnn")) { pooled("cnn") } else { pooled("snn") }
-        [#fixed(100 * v, 1)% (#p.correct/#p.total)]
+        [#padded-decimal(100 * v, 1)% (#p.correct/#p.total)]
       },
       higher-is-better: true,
     ),
@@ -186,7 +166,7 @@
       [Inference time (ms)],
       timing.steps.at(chosen-of("cnn")).inference.mean_us,
       timing.steps.at(chosen-of("snn")).inference.mean_us,
-      v => fixed(v / 1000, 2),
+      v => padded-decimal(v / 1000, 2),
     ),
     ..key-figure([LUTs, network core], core("cnn").lut, core("snn").lut, v => str(calc.round(v))),
     ..key-figure([BRAM tiles, network core], core("cnn").bram, core("snn").bram, str),
@@ -210,8 +190,13 @@
       grid(
         columns: (1fr, 1fr),
         column-gutter: 4mm,
-        image("figures/software_confusion_matrices.png", width: 100%),
-        image("figures/board_confusion_matrices.png", width: 100%),
+        row-gutter: 2mm,
+        image("figures/confusion_cnn_raw.png", width: 100%),
+        image("figures/confusion_snn_raw.png", width: 100%),
+        image("figures/confusion_cnn_fir.png", width: 100%),
+        image("figures/confusion_snn_fir.png", width: 100%),
+        image("figures/confusion_cnn_iir.png", width: 100%),
+        image("figures/confusion_snn_iir.png", width: 100%),
       )
     },
     caption: [Confusion matrices for the held-out test set, in software and on the board (UART replay).],
@@ -237,14 +222,7 @@
 
   == Errors and variation in the gestures <sec:ps-errors-and-variation-in-the-gestures>
 
-  #let errors(from, to) = (
-    board
-      .values()
-      .map(r => {
-        r.confusion_matrix.at(r.class_order.position(c => c == from)).at(r.class_order.position(c => c == to))
-      })
-      .sum()
-  )
+  #let errors = errors.with(board)
   #let all-errors = board.values().map(r => r.total - r.correct).sum()
   The most common error on the board is a square read as a triangle: #errors("square", "triangle") of #all-errors errors across
   the six networks.
@@ -261,7 +239,6 @@
   (no fixed number of attempts per class, no replay for reproducibility) and are not comparable to the
   test-set accuracy above, but they surface failure modes that a fixed test set may not.
 
-  #let tally(right, wrong) = [#right / #(right + wrong)]
   #table(
     columns: (auto, auto, auto, auto, auto),
     align: (left, left, right, right, left),
@@ -418,7 +395,6 @@
   #report.filters.common.cutoff_frequency_hz Hz, applied before the window is cut. The FIR has
   #fir.taps taps (Hamming window). The IIR is a Butterworth filter of order #iir.order.
 
-  #let gain(f, hz) = num(f.theoretical_response.point_response.at(hz).gain_db, digits: 1)
   #table(
     columns: 3,
     align: (left, right, right),
@@ -493,11 +469,6 @@
     caption: [Vivado simulation of the FIR (left) and IIR (right) filter cores, each filtering a noisy sine wave
       in fixed point.],
   ) <fig:ps-filter-testbench>
-
-  #figure(
-    image("figures/iir_bode.png", width: 55%),
-    caption: [Frequency response of the IIR filter, from the floating-point design.],
-  ) <fig:ps-iir-bode>
 
   The IIR filter core itself is implemented as its own FSM, computing the feedforward and feedback
   sums before scaling the result back to fixed point:
@@ -857,7 +828,6 @@
 
   == Measured timing <sec:ps-measured-timing>
 
-  #let stat(x) = [#num(x.mean_us, digits: 1) ± #num(x.std_us, digits: 1)]
   #let networks = ("cnn_raw", "cnn_fir", "cnn_iir", "snn_raw", "snn_fir", "snn_iir")
   The board timed #timing.steps.cnn_raw.total.n live predictions per network. The table shows mean ± standard deviation in µs.
   The minimum and maximum are in #raw("UART_uploader/timing_results.csv").
@@ -922,22 +892,23 @@
     table.header([Mean ± deviation (ms)], [Swaps], ..variants.map(upper)),
     ..for (step, name) in (
       ("dfx-transfer", [Bitstream transfer]),
-      ("dfx-isolated", [Partition isolated]),
-      ("downtime-to-cnn", [Total downtime, SNN to CNN]),
-      ("downtime-to-snn", [Total downtime, CNN to SNN]),
+      ("dfx-isolated", [Whole swap]),
     ) {
       (
         name,
         [#timing.swaps.raw.at(step).n per filter],
         ..variants.map(v => {
           let x = timing.swaps.at(v).at(step)
-          [#ms(x.mean_us) ± #num(x.std_us / 1000)]
+          [#ms(x.mean_us) ± #calc.round(x.std_us / 1000, digits: 3)]
         }),
       )
     },
   )
 
-  Total downtime is from stopping the old network until the new one has classified a window. It excludes UART printing.
+  The whole swap is from stopping the old network until the new one is connected and out of reset. It does not include
+  the first inference of the new network.
+  Besides the transfer, it includes stopping and disconnecting the old network, setting up the configuration port, and a
+  short fixed wait before the new network is connected.
   Sampling continued during these swaps, and no samples were repeated or missed. Starting live inference with a command
   instead refills the window, which takes 2.0 s, or about 2.3 s if the filter also changes. Loading a filter takes
   #ms(timing.filter_load.transfer_mean_us) ms, and its partition is isolated for #ms(timing.filter_load.isolated_mean_us) ms.

@@ -19,7 +19,6 @@ struct StepTimes {
     XTime transfer;   // input copy and register setup
     XTime inference;  // accelerator start to done, including its own AXI transfers
     XTime output;     // reading and printing the result until the UART is idle
-    XTime ready;      // time at which the accelerator was done
 };
 
 static float window[APP_CNN_INPUT_SAMPLES * APP_CNN_INPUT_CHANNELS];
@@ -99,7 +98,6 @@ static int run(Network network, XTime sample_time, StepTimes *times)
     times->transfer = transferred - prepared;
     times->inference = inferred - transferred;
     times->output = sent - inferred;
-    times->ready = inferred;
     return XST_SUCCESS;
 }
 

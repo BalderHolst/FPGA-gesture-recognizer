@@ -73,33 +73,33 @@ def save(figure, name: str) -> None:
     print(f"Wrote Summary/figures/{name}.png")
 
 
-def confusion_figure(results: dict, title: str, cmap, name: str) -> None:
-    """One column per model, one row per filter, sized for half the page width.
-
-    Cells show counts; shading is the share of the true class.
-    """
+def confusion_combo_figure(software: dict, board: dict, model: str, variant: str) -> None:
+    """Software and board confusion matrices for one model/filter combo, side by side."""
     figure, axes = plt.subplots(
-        3, 2, figsize=(4.4, 5.9), layout="constrained", sharex=True, sharey=True
+        1, 2, figsize=(4.4, 2.6), layout="constrained", sharex=True, sharey=True
     )
-    for row, variant in enumerate(VARIANTS):
-        for column, model in enumerate(MODELS):
-            axis = axes[row, column]
-            item = results[f"{model}_{variant}"]
-            matrix = np.array(item["confusion_matrix"])
-            classes = item["class_order"]
-            heatmap(
-                axis, matrix / matrix.sum(axis=1, keepdims=True), classes, classes,
-                lambda true, predicted: str(matrix[true, predicted]), (0, 1), cmap,
-            )
-            axis.set_title(
-                f"{model.upper()} {variant.upper()} ({100 * item['accuracy']:.1f}%)",
-                fontsize=10, fontweight="bold",
-            )
-            axis.tick_params(labelsize=8.5)
-            axis.tick_params(axis="x", rotation=35)
+    key = f"{model}_{variant}"
+    for axis, results, cmap, label in (
+        (axes[0], software, SOFTWARE_MAP, "Software"),
+        (axes[1], board, BOARD_MAP, "Board"),
+    ):
+        item = results[key]
+        matrix = np.array(item["confusion_matrix"])
+        classes = item["class_order"]
+        heatmap(
+            axis, matrix / matrix.sum(axis=1, keepdims=True), classes, classes,
+            lambda true, predicted: str(matrix[true, predicted]), (0, 1), cmap,
+        )
+        axis.set_title(
+            f"{label} ({100 * item['accuracy']:.1f}%)",
+            fontsize=9, fontweight="bold",
+        )
+        axis.tick_params(labelsize=8.5)
+        axis.tick_params(axis="x", rotation=35)
     figure.supxlabel("Predicted class", fontsize=9.5, color=MUTED)
     figure.supylabel("True class", fontsize=9.5, color=MUTED)
-    figure.suptitle(title, fontsize=11, fontweight="bold")
+    figure.suptitle(f"{model.upper()} {variant.upper()}", fontsize=11, fontweight="bold")
+    name = f"confusion_{model}_{variant}"
     figure.savefig(FIGURES / f"{name}.png", dpi=300, facecolor="white")
     plt.close(figure)
     print(f"Wrote Summary/figures/{name}.png")
@@ -273,8 +273,9 @@ def main() -> None:
     }
     replay = report["hardware"]["checked_in_uart_replay"]
     board = replay["results"]
-    confusion_figure(software, SOFTWARE_LABEL, SOFTWARE_MAP, "software_confusion_matrices")
-    confusion_figure(board, BOARD_LABEL, BOARD_MAP, "board_confusion_matrices")
+    for model in MODELS:
+        for variant in VARIANTS:
+            confusion_combo_figure(software, board, model, variant)
     large_confusion_figure(software, f"Confusion matrices: {SOFTWARE_LABEL}", SOFTWARE_MAP, "software_confusion_matrices_large")
     large_confusion_figure(board, f"Confusion matrices: {BOARD_LABEL}", BOARD_MAP, "board_confusion_matrices_large")
     accuracy_figure(software, board)

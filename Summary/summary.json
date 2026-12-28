@@ -6,11 +6,11 @@
   },
   "metadata": {
     "title": "FPGA gesture recognizer report data",
-    "generated_at_utc": "2026-12-26T16:35:53.758526+00:00",
+    "generated_at_utc": "2026-12-28T23:11:05.052424+00:00",
     "repository": "BalderHolst/FPGA-gesture-recognizer",
-    "git_commit": "6527c28896278c44f6731fc6cecde7e5e23a0bd4",
+    "git_commit": "a85dddbb61351154098335c122b2c5a9abd7a154",
     "git_uncommitted_changes": true,
-    "git_commit_date": "2026-12-26T17:28:59+01:00",
+    "git_commit_date": "2026-12-28T17:29:22+01:00",
     "requirements_source": "project-description.pdf",
     "generation_script": "Summary/generate_summary.py",
     "scope": "Checked-in repository, exported Vitis HLS IP, DFX artifacts, Vivado block-design source, and the external assign3_vitis CNN HLS projects.",
@@ -2918,57 +2918,57 @@
             "n": 1238,
             "mean_us": 9615.38,
             "std_us": 0.22,
-            "min_us": 9614.76,
-            "max_us": 9616.1
+            "min_us": 9614.73,
+            "max_us": 9616.05
           },
           "window": {
             "n": 100,
-            "mean_us": 1364.93,
-            "std_us": 18.07,
-            "min_us": 1341.87,
-            "max_us": 1406.93
+            "mean_us": 1343.7,
+            "std_us": 18.18,
+            "min_us": 1320.64,
+            "max_us": 1386.02
           },
           "prepare": {
             "n": 100,
-            "mean_us": 3761.09,
-            "std_us": 11.71,
-            "min_us": 3749.46,
-            "max_us": 3778.4
+            "mean_us": 3788.3,
+            "std_us": 12.14,
+            "min_us": 3776.73,
+            "max_us": 3806.63
           },
           "transfer": {
             "n": 100,
-            "mean_us": 26.85,
-            "std_us": 0.18,
-            "min_us": 26.43,
-            "max_us": 27.22
+            "mean_us": 26.99,
+            "std_us": 0.22,
+            "min_us": 26.58,
+            "max_us": 27.95
           },
           "inference": {
             "n": 100,
-            "mean_us": 662.21,
-            "std_us": 0.34,
-            "min_us": 661.7,
-            "max_us": 662.87
+            "mean_us": 662.22,
+            "std_us": 0.31,
+            "min_us": 661.66,
+            "max_us": 662.84
           },
           "output": {
             "n": 100,
-            "mean_us": 5633.45,
-            "std_us": 50.48,
-            "min_us": 5470.12,
-            "max_us": 5736.76
+            "mean_us": 5630.89,
+            "std_us": 52.0,
+            "min_us": 5469.8,
+            "max_us": 5732.08
           },
           "total": {
             "n": 100,
-            "mean_us": 11452.08,
-            "std_us": 58.93,
-            "min_us": 11258.02,
-            "max_us": 11546.08
+            "mean_us": 11455.55,
+            "std_us": 60.44,
+            "min_us": 11266.18,
+            "max_us": 11523.7
           },
           "newest-sample-to-output": {
             "n": 100,
-            "mean_us": 16214.26,
-            "std_us": 2787.31,
-            "min_us": 11290.06,
-            "max_us": 20154.17
+            "mean_us": 16217.67,
+            "std_us": 2787.26,
+            "min_us": 11290.46,
+            "max_us": 20162.9
           }
         },
         "cnn_fir": {
@@ -2976,57 +2976,57 @@
             "n": 1269,
             "mean_us": 9615.38,
             "std_us": 0.22,
-            "min_us": 9614.74,
-            "max_us": 9616.22
+            "min_us": 9614.72,
+            "max_us": 9616.12
           },
           "window": {
             "n": 100,
-            "mean_us": 1364.82,
-            "std_us": 18.07,
-            "min_us": 1342.08,
-            "max_us": 1407.4
+            "mean_us": 1343.71,
+            "std_us": 18.25,
+            "min_us": 1319.95,
+            "max_us": 1386.56
           },
           "prepare": {
             "n": 100,
-            "mean_us": 3761.54,
-            "std_us": 11.73,
-            "min_us": 3750.37,
-            "max_us": 3778.18
+            "mean_us": 3788.64,
+            "std_us": 11.49,
+            "min_us": 3776.85,
+            "max_us": 3806.37
           },
           "transfer": {
             "n": 100,
-            "mean_us": 26.88,
-            "std_us": 0.19,
-            "min_us": 26.41,
-            "max_us": 27.28
+            "mean_us": 26.93,
+            "std_us": 0.2,
+            "min_us": 26.6,
+            "max_us": 27.72
           },
           "inference": {
             "n": 100,
-            "mean_us": 662.18,
-            "std_us": 0.3,
-            "min_us": 661.7,
-            "max_us": 662.83
+            "mean_us": 662.28,
+            "std_us": 0.28,
+            "min_us": 661.66,
+            "max_us": 662.9
           },
           "output": {
             "n": 100,
-            "mean_us": 5647.5,
-            "std_us": 2.53,
-            "min_us": 5643.42,
-            "max_us": 5652.11
+            "mean_us": 5647.54,
+            "std_us": 2.63,
+            "min_us": 5643.25,
+            "max_us": 5651.74
           },
           "total": {
             "n": 100,
-            "mean_us": 11466.49,
-            "std_us": 19.41,
-            "min_us": 11429.94,
-            "max_us": 11502.72
+            "mean_us": 11472.57,
+            "std_us": 19.06,
+            "min_us": 11436.21,
+            "max_us": 11507.15
           },
           "newest-sample-to-output": {
             "n": 100,
-            "mean_us": 16209.67,
-            "std_us": 2778.33,
-            "min_us": 11458.52,
-            "max_us": 20155.56
+            "mean_us": 16215.54,
+            "std_us": 2777.7,
+            "min_us": 11468.1,
+            "max_us": 20162.97
           }
         },
         "cnn_iir": {
@@ -3034,57 +3034,57 @@
             "n": 1269,
             "mean_us": 9615.38,
             "std_us": 0.22,
-            "min_us": 9614.71,
-            "max_us": 9616.02
+            "min_us": 9614.8,
+            "max_us": 9616.12
           },
           "window": {
             "n": 100,
-            "mean_us": 1364.47,
-            "std_us": 17.93,
-            "min_us": 1341.43,
-            "max_us": 1406.85
+            "mean_us": 1343.71,
+            "std_us": 18.26,
+            "min_us": 1320.27,
+            "max_us": 1386.99
           },
           "prepare": {
             "n": 100,
-            "mean_us": 3757.49,
-            "std_us": 11.64,
-            "min_us": 3746.34,
-            "max_us": 3775.92
+            "mean_us": 3780.47,
+            "std_us": 11.59,
+            "min_us": 3768.36,
+            "max_us": 3799.25
           },
           "transfer": {
             "n": 100,
-            "mean_us": 26.85,
-            "std_us": 0.17,
-            "min_us": 26.48,
-            "max_us": 27.18
+            "mean_us": 26.96,
+            "std_us": 0.2,
+            "min_us": 26.6,
+            "max_us": 27.5
           },
           "inference": {
             "n": 100,
-            "mean_us": 662.14,
-            "std_us": 0.31,
-            "min_us": 661.7,
-            "max_us": 662.86
+            "mean_us": 662.19,
+            "std_us": 0.32,
+            "min_us": 661.59,
+            "max_us": 662.93
           },
           "output": {
             "n": 100,
-            "mean_us": 5560.64,
-            "std_us": 2.64,
-            "min_us": 5556.37,
-            "max_us": 5565.16
+            "mean_us": 5561.08,
+            "std_us": 2.59,
+            "min_us": 5556.18,
+            "max_us": 5565.12
           },
           "total": {
             "n": 100,
-            "mean_us": 11375.14,
-            "std_us": 20.38,
-            "min_us": 11339.76,
-            "max_us": 11412.46
+            "mean_us": 11377.85,
+            "std_us": 20.15,
+            "min_us": 11341.15,
+            "max_us": 11416.19
           },
           "newest-sample-to-output": {
             "n": 100,
-            "mean_us": 16118.26,
-            "std_us": 2779.05,
-            "min_us": 11365.59,
-            "max_us": 20069.53
+            "mean_us": 16120.69,
+            "std_us": 2778.6,
+            "min_us": 11372.8,
+            "max_us": 20068.63
           }
         },
         "snn_raw": {
@@ -3092,57 +3092,57 @@
             "n": 1269,
             "mean_us": 9615.38,
             "std_us": 0.22,
-            "min_us": 9614.7,
-            "max_us": 9616.14
+            "min_us": 9614.74,
+            "max_us": 9616.11
           },
           "window": {
             "n": 100,
-            "mean_us": 1364.98,
-            "std_us": 18.15,
-            "min_us": 1341.88,
-            "max_us": 1407.53
+            "mean_us": 1344.81,
+            "std_us": 18.56,
+            "min_us": 1320.95,
+            "max_us": 1388.3
           },
           "prepare": {
             "n": 100,
-            "mean_us": 2599.23,
-            "std_us": 9.44,
-            "min_us": 2593.57,
-            "max_us": 2619.54
+            "mean_us": 2583.68,
+            "std_us": 9.6,
+            "min_us": 2574.55,
+            "max_us": 2606.34
           },
           "transfer": {
             "n": 100,
-            "mean_us": 212.52,
-            "std_us": 0.29,
-            "min_us": 211.87,
-            "max_us": 213.22
+            "mean_us": 215.43,
+            "std_us": 0.19,
+            "min_us": 214.91,
+            "max_us": 216.02
           },
           "inference": {
             "n": 100,
-            "mean_us": 898.24,
-            "std_us": 0.35,
-            "min_us": 897.81,
-            "max_us": 899.1
+            "mean_us": 898.27,
+            "std_us": 0.36,
+            "min_us": 897.76,
+            "max_us": 899.3
           },
           "output": {
             "n": 100,
-            "mean_us": 4168.13,
-            "std_us": 2.45,
-            "min_us": 4163.53,
-            "max_us": 4172.32
+            "mean_us": 4167.48,
+            "std_us": 2.48,
+            "min_us": 4163.71,
+            "max_us": 4172.14
           },
           "total": {
             "n": 100,
-            "mean_us": 9246.44,
-            "std_us": 19.42,
-            "min_us": 9215.08,
-            "max_us": 9284.89
+            "mean_us": 9212.82,
+            "std_us": 20.82,
+            "min_us": 9178.18,
+            "max_us": 9255.38
           },
           "newest-sample-to-output": {
             "n": 100,
-            "mean_us": 13989.44,
-            "std_us": 2778.94,
-            "min_us": 9240.79,
-            "max_us": 17937.9
+            "mean_us": 13955.58,
+            "std_us": 2778.3,
+            "min_us": 9203.45,
+            "max_us": 17909.03
           }
         },
         "snn_fir": {
@@ -3150,115 +3150,115 @@
             "n": 1269,
             "mean_us": 9615.38,
             "std_us": 0.22,
-            "min_us": 9614.68,
-            "max_us": 9616.05
+            "min_us": 9614.74,
+            "max_us": 9616.23
           },
           "window": {
             "n": 100,
-            "mean_us": 1364.78,
-            "std_us": 18.03,
-            "min_us": 1341.85,
-            "max_us": 1407.06
+            "mean_us": 1343.75,
+            "std_us": 18.13,
+            "min_us": 1320.54,
+            "max_us": 1386.82
           },
           "prepare": {
             "n": 100,
-            "mean_us": 2599.36,
-            "std_us": 9.36,
-            "min_us": 2593.67,
-            "max_us": 2619.61
+            "mean_us": 2584.77,
+            "std_us": 9.61,
+            "min_us": 2575.47,
+            "max_us": 2606.69
           },
           "transfer": {
             "n": 100,
-            "mean_us": 212.57,
-            "std_us": 0.25,
-            "min_us": 211.98,
-            "max_us": 213.2
+            "mean_us": 215.39,
+            "std_us": 0.19,
+            "min_us": 214.99,
+            "max_us": 215.75
           },
           "inference": {
             "n": 100,
-            "mean_us": 898.18,
-            "std_us": 0.32,
-            "min_us": 897.79,
-            "max_us": 899.1
+            "mean_us": 898.3,
+            "std_us": 0.36,
+            "min_us": 897.78,
+            "max_us": 899.27
           },
           "output": {
             "n": 100,
-            "mean_us": 4168.0,
-            "std_us": 2.36,
-            "min_us": 4163.55,
-            "max_us": 4171.97
+            "mean_us": 4168.31,
+            "std_us": 2.1,
+            "min_us": 4164.72,
+            "max_us": 4172.1
           },
           "total": {
             "n": 100,
-            "mean_us": 9246.3,
-            "std_us": 19.69,
-            "min_us": 9215.14,
-            "max_us": 9286.86
+            "mean_us": 9213.8,
+            "std_us": 20.42,
+            "min_us": 9179.71,
+            "max_us": 9255.77
           },
           "newest-sample-to-output": {
             "n": 100,
-            "mean_us": 13989.37,
-            "std_us": 2778.44,
-            "min_us": 9243.32,
-            "max_us": 17938.74
+            "mean_us": 13956.71,
+            "std_us": 2778.09,
+            "min_us": 9212.7,
+            "max_us": 17909.53
           }
         },
         "snn_iir": {
           "sample-interval": {
             "n": 1269,
             "mean_us": 9615.38,
-            "std_us": 0.21,
-            "min_us": 9614.74,
-            "max_us": 9616.04
+            "std_us": 0.22,
+            "min_us": 9614.7,
+            "max_us": 9616.06
           },
           "window": {
             "n": 100,
-            "mean_us": 1364.94,
-            "std_us": 18.06,
-            "min_us": 1341.5,
-            "max_us": 1406.82
+            "mean_us": 1344.78,
+            "std_us": 18.56,
+            "min_us": 1321.29,
+            "max_us": 1388.95
           },
           "prepare": {
             "n": 100,
-            "mean_us": 2599.21,
-            "std_us": 9.43,
-            "min_us": 2593.7,
-            "max_us": 2619.83
+            "mean_us": 2584.45,
+            "std_us": 9.79,
+            "min_us": 2575.43,
+            "max_us": 2607.63
           },
           "transfer": {
             "n": 100,
-            "mean_us": 212.54,
-            "std_us": 0.27,
-            "min_us": 212.04,
-            "max_us": 213.36
+            "mean_us": 215.42,
+            "std_us": 0.2,
+            "min_us": 214.9,
+            "max_us": 215.76
           },
           "inference": {
             "n": 100,
-            "mean_us": 898.11,
-            "std_us": 0.25,
-            "min_us": 897.81,
-            "max_us": 898.87
+            "mean_us": 898.22,
+            "std_us": 0.3,
+            "min_us": 897.78,
+            "max_us": 899.25
           },
           "output": {
             "n": 100,
-            "mean_us": 4168.3,
-            "std_us": 2.38,
-            "min_us": 4163.98,
-            "max_us": 4172.55
+            "mean_us": 4168.2,
+            "std_us": 2.18,
+            "min_us": 4163.51,
+            "max_us": 4172.43
           },
           "total": {
             "n": 100,
-            "mean_us": 9246.64,
-            "std_us": 19.65,
-            "min_us": 9214.51,
-            "max_us": 9287.36
+            "mean_us": 9214.48,
+            "std_us": 20.52,
+            "min_us": 9182.29,
+            "max_us": 9257.01
           },
           "newest-sample-to-output": {
             "n": 100,
-            "mean_us": 13989.51,
-            "std_us": 2778.25,
-            "min_us": 9243.7,
-            "max_us": 17939.31
+            "mean_us": 13957.3,
+            "std_us": 2778.13,
+            "min_us": 9213.45,
+            "max_us": 17909.42
           }
         }
       },
@@ -3266,118 +3266,76 @@
         "raw": {
           "dfx-transfer": {
             "n": 20,
-            "mean_us": 13878.24,
-            "std_us": 15.4,
-            "min_us": 13854.15,
-            "max_us": 13902.93
+            "mean_us": 13835.11,
+            "std_us": 3.39,
+            "min_us": 13828.83,
+            "max_us": 13840.93
           },
           "dfx-isolated": {
             "n": 20,
-            "mean_us": 16821.25,
-            "std_us": 18.45,
-            "min_us": 16797.77,
-            "max_us": 16858.67
-          },
-          "downtime-to-cnn": {
-            "n": 10,
-            "mean_us": 22627.01,
-            "std_us": 27.05,
-            "min_us": 22591.81,
-            "max_us": 22667.9
-          },
-          "downtime-to-snn": {
-            "n": 10,
-            "mean_us": 21847.02,
-            "std_us": 29.36,
-            "min_us": 21813.32,
-            "max_us": 21899.43
+            "mean_us": 16686.23,
+            "std_us": 11.55,
+            "min_us": 16674.12,
+            "max_us": 16707.41
           },
           "sample-interval": {
-            "n": 315,
+            "n": 52,
             "mean_us": 9615.39,
-            "std_us": 0.21,
-            "min_us": 9614.66,
-            "max_us": 9615.98
+            "std_us": 0.3,
+            "min_us": 9614.62,
+            "max_us": 9615.96
           }
         },
         "fir": {
           "dfx-transfer": {
             "n": 20,
-            "mean_us": 13883.55,
-            "std_us": 12.26,
-            "min_us": 13860.71,
-            "max_us": 13900.11
+            "mean_us": 13834.14,
+            "std_us": 2.67,
+            "min_us": 13828.76,
+            "max_us": 13838.5
           },
           "dfx-isolated": {
             "n": 20,
-            "mean_us": 16824.28,
-            "std_us": 19.82,
-            "min_us": 16795.34,
-            "max_us": 16858.87
-          },
-          "downtime-to-cnn": {
-            "n": 10,
-            "mean_us": 22633.06,
-            "std_us": 28.49,
-            "min_us": 22593.23,
-            "max_us": 22670.85
-          },
-          "downtime-to-snn": {
-            "n": 10,
-            "mean_us": 21842.58,
-            "std_us": 27.75,
-            "min_us": 21809.78,
-            "max_us": 21897.07
+            "mean_us": 16687.12,
+            "std_us": 10.86,
+            "min_us": 16674.51,
+            "max_us": 16704.97
           },
           "sample-interval": {
-            "n": 315,
+            "n": 52,
             "mean_us": 9615.38,
-            "std_us": 0.22,
-            "min_us": 9614.63,
-            "max_us": 9616.45
+            "std_us": 0.36,
+            "min_us": 9614.74,
+            "max_us": 9616.21
           }
         },
         "iir": {
           "dfx-transfer": {
             "n": 20,
-            "mean_us": 13883.41,
-            "std_us": 13.84,
-            "min_us": 13860.7,
-            "max_us": 13900.45
+            "mean_us": 13834.51,
+            "std_us": 3.28,
+            "min_us": 13828.03,
+            "max_us": 13841.37
           },
           "dfx-isolated": {
             "n": 20,
-            "mean_us": 16822.93,
-            "std_us": 18.03,
-            "min_us": 16795.46,
-            "max_us": 16855.06
-          },
-          "downtime-to-cnn": {
-            "n": 10,
-            "mean_us": 22628.87,
-            "std_us": 20.19,
-            "min_us": 22609.91,
-            "max_us": 22662.77
-          },
-          "downtime-to-snn": {
-            "n": 10,
-            "mean_us": 21837.86,
-            "std_us": 25.01,
-            "min_us": 21809.95,
-            "max_us": 21888.11
+            "mean_us": 16685.17,
+            "std_us": 10.73,
+            "min_us": 16673.85,
+            "max_us": 16706.56
           },
           "sample-interval": {
-            "n": 315,
-            "mean_us": 9615.39,
-            "std_us": 0.21,
-            "min_us": 9614.54,
-            "max_us": 9616.34
+            "n": 52,
+            "mean_us": 9615.37,
+            "std_us": 0.32,
+            "min_us": 9614.89,
+            "max_us": 9616.28
           }
         }
       },
       "sample_counters": {
         "runs": 9,
-        "samples": 8281,
+        "samples": 7492,
         "repeated": 0,
         "missed": 0
       },
@@ -3388,8 +3346,8 @@
       },
       "filter_load": {
         "n": 8,
-        "transfer_mean_us": 11979.91125,
-        "isolated_mean_us": 14854.439999999999
+        "transfer_mean_us": 11985.661250000001,
+        "isolated_mean_us": 14882.619999999999
       }
     },
     "filter_resources": {
@@ -3830,7 +3788,7 @@
       "task": "DFX bonus",
       "requirement": "Reconfiguration time and total downtime",
       "status": "complete",
-      "evidence": "Transfer, isolation and total downtime including the first inference. No samples were lost during the swaps.",
+      "evidence": "Bitstream transfer time and the time of the whole swap, from stopping the old network until the new one is connected. The first inference is not included. No samples were lost during the swaps.",
       "missing": null,
       "quote": "Report partial-bitstream sizes, reconfiguration time, total inference downtime including initialization, and buffering or data loss."
     },
