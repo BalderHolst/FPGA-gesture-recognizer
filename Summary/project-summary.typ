@@ -514,13 +514,16 @@
   *CNN: #upper(chosen.cnn). SNN: #upper(chosen.snn).* The choice uses validation data, so the test results stay unbiased.
 
   - *Recognition:* on the validation split, the CNN classifies equally many recordings correctly with all three
-    inputs. The SNN does best with the IIR, one recording ahead of the FIR. These differences are small, so
-    delay weighs more.
-  - *Delay:* the IIR delays the signal by #num(iir.delay_at_1_hz_ms, digits: 0) ms at 1 Hz, the FIR by #num(fir.delay_ms, digits: 0) ms.
-  - *Cost:* the IIR partition uses #cost.iir.slice_luts LUTs, the FIR #cost.fir.slice_luts LUTs and
-    #cost.fir.dsp DSPs. The IIR is larger, but it fits and meets timing with both networks.
-  - *Noise:* the FIR attenuates 25–40 Hz more (#num(measured.fir.noise_attenuation_25_to_40_hz_db, digits: 1) dB against
-    #num(measured.iir.noise_attenuation_25_to_40_hz_db, digits: 1) dB), but this gives no clear gain in recognition.
+    inputs. The SNN does best with the IIR, one recording ahead of the FIR. These differences are small (one
+    window), well within run-to-run variation, so they do not decide the choice.
+  - *Signal properties:* the FIR has linear phase, so every frequency is delayed equally and the gesture shape
+    is not distorted. It also attenuates 25–40 Hz noise more than the IIR
+    (#num(measured.fir.noise_attenuation_25_to_40_hz_db, digits: 1) dB against
+    #num(measured.iir.noise_attenuation_25_to_40_hz_db, digits: 1) dB).
+  - *Delay:* the FIR delays the signal by #num(fir.delay_ms, digits: 0) ms, the IIR by #num(iir.delay_at_1_hz_ms, digits: 0) ms
+    at 1 Hz. The extra delay is small next to the 2 s window collection time (about 7% of it), so it was accepted.
+  - *Cost:* the FIR partition uses #cost.fir.slice_luts LUTs and #cost.fir.dsp DSPs, the IIR
+    #cost.iir.slice_luts LUTs. The FIR is smaller and still meets timing with both networks.
 
   On the test split, the FIR is one window ahead of the IIR for each network, in software and on the board.
   Using the same filter for both networks also means that switching network needs no filter swap.

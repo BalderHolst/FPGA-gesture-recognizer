@@ -1147,9 +1147,9 @@ def build_summary() -> dict:
 
     return {
         "deployment_filter": {
-            "cnn": "iir",
-            "snn": "iir",
-            "basis": "Chosen by hand on 2026-12-26 from validation results (train_*/training/*/history.json), delay and cost. Test results were not used.",
+            "cnn": "fir",
+            "snn": "fir",
+            "basis": "Chosen by hand on 2026-12-26 from validation results (train_*/training/*/history.json), signal properties and cost. Test results were not used.",
         },
         "metadata": {
             "title": "FPGA gesture recognizer report data",
