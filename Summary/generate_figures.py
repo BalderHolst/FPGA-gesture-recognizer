@@ -202,6 +202,45 @@ def training_figure() -> None:
     save(figure, "training_curves")
 
 
+def pole_zero_figure(iir: dict) -> None:
+    """Pole-zero plot of the floating-point IIR design."""
+    zeros = np.roots(iir["transfer_function_b"])
+    poles = np.array([p["real"] + 1j * p["imaginary"] for p in iir["poles"]])
+
+    figure, axis = plt.subplots(figsize=(4.6, 4.6), layout="constrained")
+    circle = plt.Circle((0, 0), 1, fill=False, linestyle=":", color=MUTED, linewidth=1)
+    axis.add_patch(circle)
+    axis.axhline(0, color=MUTED, linewidth=1, zorder=0)
+    axis.axvline(0, color=MUTED, linewidth=1, zorder=0)
+
+    axis.scatter(
+        zeros.real, zeros.imag, marker="o", s=130, facecolors="none",
+        edgecolors="#008a6e", linewidths=2, label="Zero", zorder=3,
+    )
+    axis.scatter(
+        poles.real, poles.imag, marker="x", s=130, color="#008a6e", linewidths=2,
+        label="Pole", zorder=3,
+    )
+    # The two zeros coincide at z = -1; annotate the multiplicity.
+    axis.annotate(
+        "2", (zeros.real[0], zeros.imag[0]), textcoords="offset points", xytext=(10, 6),
+        fontsize=11, color="#008a6e",
+    )
+
+    axis.set_xlim(-1.3, 1.3)
+    axis.set_ylim(-1.3, 1.3)
+    axis.set_aspect("equal")
+    axis.set_xlabel("Real part")
+    axis.set_ylabel("Imaginary part")
+    axis.grid(color=GRID, linewidth=0.8)
+    axis.set_axisbelow(True)
+    for side in ("top", "right", "bottom", "left"):
+        axis.spines[side].set_visible(False)
+    axis.set_title("IIR pole-zero plot", fontsize=13, fontweight="bold")
+    axis.legend(loc="upper left", frameon=False, fontsize=9.5)
+    save(figure, "iir_pole_zero")
+
+
 def trace_figure() -> None:
     path = sorted((HERE.parent / "Data_augment/data_split/val/square").glob("*.csv"))[0]
     header = path.open(encoding="utf-8").readline().strip().split(",")
@@ -245,6 +284,7 @@ def main() -> None:
     f1_figure(software, low, f"F1 per class: {SOFTWARE_LABEL}", SOFTWARE_MAP, "f1_per_class_software")
     training_figure()
     trace_figure()
+    pole_zero_figure(report["filters"]["iir"])
     f1_figure(board, low, f"F1 per class: {BOARD_LABEL}", BOARD_MAP, "f1_per_class_board")
 
 
