@@ -27,12 +27,6 @@
   #let variants = ("raw", "fir", "iir")
 
 
-  // #set text(size: 9pt)
-
-  Generated from commit #raw(report.metadata.git_commit) on
-  #raw(report.metadata.git_commit_date)#if report.metadata.git_uncommitted_changes [, with uncommitted changes].
-  All numbers are read from #raw("summary.json").
-
   = System overview <sec:ps-system-overview>
 
   #figure(
@@ -479,6 +473,11 @@
   )
   after quantization, so it is stable in both cases.
 
+  #figure(
+    image("figures/iir_pole_zero.png", width: 55%),
+    caption: [Both poles of the IIR filter lie inside the unit circle, so it is stable.],
+  ) <fig:ps-iir-pole-zero>
+
   == Verification details <sec:ps-verification-details>
 
   Each filter was first simulated against a noisy sine wave in isolation, before hardware integration:
@@ -496,16 +495,9 @@
   ) <fig:ps-filter-testbench>
 
   #figure(
-    {
-      grid(
-        columns: (1fr, 1fr),
-        column-gutter: 4mm,
-        image("figures/iir_pole_zero.png", width: 100%), image("figures/iir_bode.png", width: 100%),
-      )
-    },
-    caption: [Pole-zero plot and frequency response of the IIR filter, from the floating-point design.
-      Both poles lie inside the unit circle, so the filter is stable.],
-  ) <fig:ps-iir-pole-zero-bode>
+    image("figures/iir_bode.png", width: 55%),
+    caption: [Frequency response of the IIR filter, from the floating-point design.],
+  ) <fig:ps-iir-bode>
 
   The IIR filter core itself is implemented as its own FSM, computing the feedforward and feedback
   sums before scaling the result back to fixed point:
